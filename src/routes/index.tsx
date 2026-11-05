@@ -1,24 +1,88 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { Screen, useT } from "@/components/AppShell";
+import { Flag, IconAuto, IconMoon, IconSun } from "@/components/sketch/Icons";
+import { SketchBox, SketchFrame } from "@/components/sketch/Sketch";
+import { actions, useAppState, type Theme } from "@/lib/store";
+import { LANGS } from "@/lib/i18n";
+import { haptic } from "@/lib/telegram";
+import bullCow from "@/assets/bull-cow.png";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Быки и Коровы — игра в Телеграме" },
+      { name: "description", content: "Угадай 4 цифры: быки и коровы, нарисованные шариковой ручкой." },
+      { property: "og:title", content: "Быки и Коровы" },
+      { property: "og:description", content: "Логическая игра в стиле тетради в клетку." },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const THEMES: { id: Theme; Icon: typeof IconSun }[] = [
+  { id: "light", Icon: IconSun },
+  { id: "dark", Icon: IconMoon },
+  { id: "system", Icon: IconAuto },
+];
+
+function Home() {
+  const t = useT();
+  const { lang, theme, game } = useAppState();
+  const nav = useNavigate();
+  const [langOpen, setLangOpen] = useState(false);
+
+  const play = () => {
+    haptic.tap();
+    if (!game || game.status !== "playing") actions.newGame();
+    nav({ to: "/game" });
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <Screen>
+      <div className="flex items-start justify-between">
+        <div className="relative">
+          <button onClick={() => setLangOpen((v) => !v)} className="relative p-2" aria-label="language">
+            <Flag lang={lang} />
+          </button>
+          {langOpen && (
+            <SketchBox seed="langs" className="absolute left-0 top-12 z-20 flex flex-col bg-card p-1">
+              {LANGS.map((l) => (
+                <button
+                  key={l}
+                  onClick={() => {
+                    actions.setLang(l);
+                    setLangOpen(false);
+                  }}
+                  className="flex items-center gap-2 px-3 py-1 font-hand text-xl uppercase"
+                >
+                  <Flag lang={l} size={28} /> {l}
+                </button>
+              ))}
+            </SketchBox>
+          )}
+        </div>
+        <div className="relative flex gap-1 p-1" aria-label={t("theme")}>
+          {THEMES.map(({ id, Icon }) => (
+            <button key={id} onClick={() => actions.setTheme(id)} className="relative p-1.5" aria-label={id}>
+              {theme === id && <SketchFrame seed={"th" + id} round={30} />}
+              <Icon size={24} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-6">
+        <h1 className="font-hand text-6xl font-bold leading-none">{t("title")}</h1>
+        <img src={bullCow} alt="" width={1024} height={768} className="sketch-img anim-wiggle w-72 max-w-full" />
+        <button onClick={play} className="anim-breathe flex flex-col items-center text-ink" aria-label={t("play")}>
+          <svg width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 4.5 C8.3 12 8.2 20 8 27.6 C14.6 23.8 21 20 27.4 16 C21 12.2 14.6 8.4 8 4.5 Z" strokeWidth={1.4} />
+            <path d="M10.6 9.2 C10.8 14 10.7 18.4 10.6 23 C15 20.6 19 18.2 23 16 C19 13.8 14.8 11.4 10.6 9.2 Z" strokeWidth={1} />
+          </svg>
+          <span className="font-hand text-4xl">{t("play")}</span>
+        </button>
+      </div>
+    </Screen>
   );
 }

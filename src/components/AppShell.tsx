@@ -1,0 +1,86 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+import { actions, useAppState } from "@/lib/store";
+import { translate, type Key } from "@/lib/i18n";
+import { initTelegram } from "@/lib/telegram";
+import { SketchFrame } from "@/components/sketch/Sketch";
+import { IconChat, IconFriends, IconGame, IconStats } from "@/components/sketch/Icons";
+import { cn } from "@/lib/utils";
+
+export function useT() {
+  const { lang } = useAppState();
+  return (k: Key) => translate(lang, k);
+}
+
+function ThemeSync() {
+  const { theme } = useAppState();
+  useEffect(() => {
+    initTelegram();
+  }, []);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const dark = theme === "dark" || (theme === "system" && mq.matches);
+      document.documentElement.classList.toggle("dark", dark);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+  return null;
+}
+
+const NAV: { to: "/" | "/friends" | "/stats" | "/chat"; key: Key; Icon: typeof IconGame; match: string[] }[] = [
+  { to: "/", key: "navGame", Icon: IconGame, match: ["/", "/game"] },
+  { to: "/friends", key: "navFriends", Icon: IconFriends, match: ["/friends"] },
+  { to: "/stats", key: "navStats", Icon: IconStats, match: ["/stats"] },
+  { to: "/chat", key: "navChat", Icon: IconChat, match: ["/chat"] },
+];
+
+export function BottomNav() {
+  const t = useT();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { game } = useAppState();
+  return (
+    <nav className="relative mx-3 mb-3 grid grid-cols-4 gap-1 px-1 py-1 text-ink" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
+      <SketchFrame seed="nav" round={14} />
+      {NAV.map(({ to, key, Icon, match }) => {
+        const active = match.includes(path);
+        const target = to === "/" && game?.status === "playing" && path !== "/game" ? "/game" : to;
+        return (
+          <Link
+            key={to}
+            to={target}
+            className={cn("relative flex flex-col items-center gap-0.5 py-1.5 font-hand text-base transition-opacity", !active && "opacity-60")}
+          >
+            {active && (
+              <>
+                <span aria-hidden className="hatch-light absolute inset-1 rounded-xl" />
+                <SketchFrame seed={"nav-" + key} round={18} animate key={path} />
+              </>
+            )}
+            <Icon size={26} className="relative" />
+            <span className="relative leading-none">{t(key)}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function Screen({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className="mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden">
+      <ThemeSync />
+      <main
+        className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4", className)}
+        style={{ paddingTop: "max(0.75rem, var(--tg-content-safe-area-inset-top, 0px), env(safe-area-inset-top))" }}
+      >
+        {children}
+      </main>
+      <BottomNav />
+    </div>
+  );
+}
+
+export { actions };

@@ -32,7 +32,7 @@ type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?
 function usePress(opts: {
   onTap: (el: HTMLElement) => void;
   onLong: (el: HTMLElement) => void;
-  onDragStart?: (x: number, y: number) => void;
+  onDragStart?: ((x: number, y: number) => void) | undefined;
 }) {
   return (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
@@ -90,7 +90,7 @@ function DraggableDigit({
   children,
 }: {
   d: string;
-  mark?: Mark;
+  mark?: Mark | undefined;
   src: Src;
   onDrag: (d: string, src: Src, x: number, y: number) => void;
   onMenu: (m: Menu) => void;
@@ -448,7 +448,7 @@ function Cell({
 }: {
   index: number;
   value: string | null;
-  mark?: Mark;
+  mark?: Mark | undefined;
   hover: boolean;
   onMenu: (m: Menu) => void;
   onDrag: (d: string, src: Src, x: number, y: number) => void;

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as FriendsRouteImport } from './routes/friends'
+import { Route as GameRouteImport } from './routes/game'
 import { Route as StatsRouteImport } from './routes/stats'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const FriendsRoute = FriendsRouteImport.update({
   path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GameRoute = GameRouteImport.update({
+  id: '/game',
+  path: '/game',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatsRoute = StatsRouteImport.update({
   id: '/stats',
   path: '/stats',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/friends': typeof FriendsRoute
+  '/game': typeof GameRoute
   '/stats': typeof StatsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/friends': typeof FriendsRoute
+  '/game': typeof GameRoute
   '/stats': typeof StatsRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/friends': typeof FriendsRoute
+  '/game': typeof GameRoute
   '/stats': typeof StatsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chat' | '/friends' | '/stats'
+  fullPaths: '/' | '/chat' | '/friends' | '/game' | '/stats'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chat' | '/friends' | '/stats'
-  id: '__root__' | '/' | '/chat' | '/friends' | '/stats'
+  to: '/' | '/chat' | '/friends' | '/game' | '/stats'
+  id: '__root__' | '/' | '/chat' | '/friends' | '/game' | '/stats'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRoute: typeof ChatRoute
   FriendsRoute: typeof FriendsRoute
+  GameRoute: typeof GameRoute
   StatsRoute: typeof StatsRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/game': {
+      id: '/game'
+      path: '/game'
+      fullPath: '/game'
+      preLoaderRoute: typeof GameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stats': {
       id: '/stats'
       path: '/stats'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRoute: ChatRoute,
   FriendsRoute: FriendsRoute,
+  GameRoute: GameRoute,
   StatsRoute: StatsRoute,
 }
 export const routeTree = rootRouteImport

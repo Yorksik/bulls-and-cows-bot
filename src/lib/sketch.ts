@@ -55,10 +55,10 @@ export function wobblyRect(seed: string, inset = 3, j = 1.4, round = 10) {
   ].join(" ");
 }
 
-export function wobblyCircle(seed: string, rad = 45, j = 2) {
+export function wobblyCircle(seed: string, rad = 45, j = 0.9) {
   const r = rng(seed);
   const pts: string[] = [];
-  const n = 14;
+  const n = 20;
   const start = r() * Math.PI * 2;
   for (let i = 0; i <= n + 1; i++) {
     const a = start + (i / n) * Math.PI * 2;

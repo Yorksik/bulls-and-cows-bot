@@ -21,7 +21,7 @@ export function score(secret: string, guess: string): { bulls: number; cows: num
   let cows = 0;
   for (let i = 0; i < 4; i++) {
     if (guess[i] === secret[i]) bulls++;
-    else if (secret.includes(guess[i])) cows++;
+    else if (secret.includes(guess[i]!)) cows++;
   }
   return { bulls, cows };
 }

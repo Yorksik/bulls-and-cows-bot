@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Hand-drawn look comes from `src/components/sketch/*` (seeded wobbly SVG frames, hatching utilities); never use plain CSS borders for UI chrome — keeps the pen style consistent.
+- Pure game rules live in `src/lib/game.ts` with tests; UI/state never re-implements scoring — so server migration can reuse it.
+- Client state (settings, current game, history) is a localStorage external store in `src/lib/store.ts` until the backend exists — will be replaced by server data.
+- Keep code portable for self-hosting in Docker (no Lovable-only runtime features) — owner will host app, bot and DB on own server.

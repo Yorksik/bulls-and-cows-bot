@@ -6,7 +6,7 @@ export type Sector = { key: string; angle: number; span: number; content: ReactN
 const R = 112;
 const R0 = 34;
 
-function polar(a: number, r: number) {
+function polar(a: number, r: number): [number, number] {
   const rad = ((a - 90) * Math.PI) / 180;
   return [R + Math.cos(rad) * r, R + Math.sin(rad) * r];
 }

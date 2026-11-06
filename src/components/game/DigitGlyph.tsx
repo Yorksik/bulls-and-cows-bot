@@ -2,7 +2,7 @@ import type { Mark } from "@/lib/game";
 import { cn } from "@/lib/utils";
 
 // Digit with hand-drawn mark: no = struck, yes = ringed, maybe = "?", place = star + underline.
-export function DigitGlyph({ d, mark, className }: { d: string; mark?: Mark; className?: string }) {
+export function DigitGlyph({ d, mark, className }: { d: string; mark?: Mark | undefined; className?: string }) {
   return (
     <span className={cn("relative inline-flex h-full w-full items-center justify-center font-hand", className)}>
       <span className={cn(mark === "no" && "opacity-50")}>{d}</span>

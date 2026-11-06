@@ -118,7 +118,7 @@ function GamePage() {
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [rules, setRules] = useState(false);
-  const [name, setName] = useState<{ name: string; photo?: string } | null>(null);
+  const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 

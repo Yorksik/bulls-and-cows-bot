@@ -13,9 +13,9 @@ export function SketchFrame({
   animate,
 }: {
   seed: string;
-  variant?: Variant;
+  variant?: Variant | undefined;
   double?: boolean;
-  round?: number;
+  round?: number | undefined;
   className?: string;
   animate?: boolean;
 }) {
@@ -70,9 +70,9 @@ export function SketchRing({ seed, className, double = true }: { seed: string; c
 
 type BoxProps = HTMLAttributes<HTMLDivElement> & {
   seed: string;
-  variant?: Variant;
-  hatched?: boolean;
-  round?: number;
+  variant?: Variant | undefined;
+  hatched?: boolean | undefined;
+  round?: number | undefined;
   children?: ReactNode;
 };
 

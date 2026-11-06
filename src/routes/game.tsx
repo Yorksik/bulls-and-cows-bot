@@ -145,7 +145,7 @@ function GamePage() {
     if (!drag) return;
     const cellAt = (x: number, y: number) => {
       const el = document.elementFromPoint(x, y)?.closest("[data-cell]") as HTMLElement | null;
-      return el ? Number(el.dataset.cell) : null;
+      return el ? Number(el.dataset["cell"]) : null;
     };
     let last: number | null = null;
     const move = (e: PointerEvent) => {
@@ -164,7 +164,7 @@ function GamePage() {
         if (drag.src.kind === "cell") {
           const s = drag.src.index;
           if (target === null) next[s] = null;
-          else [next[s], next[target]] = [next[target], next[s]];
+          else { const a = next[s] ?? null; next[s] = next[target] ?? null; next[target] = a; }
         } else if (target !== null) {
           const k = next.indexOf(drag.digit);
           if (k >= 0) next[k] = null;

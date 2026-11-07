@@ -14,3 +14,4 @@
 - Pure game rules live in `src/lib/game.ts` with tests; UI/state never re-implements scoring — so server migration can reuse it.
 - Client state (settings, current game, history) is a localStorage external store in `src/lib/store.ts` until the backend exists — will be replaced by server data.
 - Keep code portable for self-hosting in Docker (no Lovable-only runtime features) — owner will host app, bot and DB on own server.
+- Telegram bot traffic enters a signature-checked public server route, with server-only transport and private delivery receipts; isolate the current connector adapter so Docker hosting can replace transport without changing commands.

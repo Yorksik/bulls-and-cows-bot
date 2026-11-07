@@ -14,7 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      telegram_bot_deliveries: {
+        Row: {
+          chat_id: number
+          command: string
+          delivered_at: string | null
+          received_at: string
+          update_id: number
+        }
+        Insert: {
+          chat_id: number
+          command: string
+          delivered_at?: string | null
+          received_at?: string
+          update_id: number
+        }
+        Update: {
+          chat_id?: number
+          command?: string
+          delivered_at?: string | null
+          received_at?: string
+          update_id?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

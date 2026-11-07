@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { telegramUpdateSchema, botCommand, botReply } from "@/lib/telegram-bot";
 
-const GAME_URL = "https://project--8d61d59b-0418-4183-bbf0-8ef8f34e8967-dev.lovable.app";
-
 export const Route = createFileRoute("/api/public/telegram/webhook")({
   server: { handlers: { POST: async ({ request }) => {
     const { verifyWebhook, telegramCall } = await import("@/lib/telegram-bot.server");
@@ -15,6 +13,8 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
     if (!parsed.success) return new Response("Invalid update", { status: 400 });
     const { update_id, message } = parsed.data;
     if (!message || message.chat.type !== "private") return Response.json({ ok: true, ignored: true });
+    const gameUrl = process.env["TELEGRAM_GAME_URL"];
+    if (!gameUrl || !gameUrl.startsWith("https://")) return new Response("Game URL not configured", { status: 503 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const command = botCommand(message.text);
     const { error: insertError } = await supabaseAdmin.from("telegram_bot_deliveries").insert({ update_id, chat_id: message.chat.id, command });
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
       await telegramCall("sendMessage", {
         chat_id: message.chat.id,
         text: botReply(command),
-        reply_markup: { inline_keyboard: [[{ text: "Играть", web_app: { url: GAME_URL } }]] },
+        reply_markup: { inline_keyboard: [[{ text: "Играть", web_app: { url: gameUrl } }]] },
       });
       const { error } = await supabaseAdmin.from("telegram_bot_deliveries").update({ delivered_at: new Date().toISOString() }).eq("update_id", update_id);
       if (error) return new Response("Storage unavailable", { status: 503 });

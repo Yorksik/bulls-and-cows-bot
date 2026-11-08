@@ -247,12 +247,12 @@ export function Flag({ lang, size = 34 }: { lang: string; size?: number }) {
       <path d="M3.4 7.4 C12 6.9 21 7.1 28.8 7.6" opacity={0.5} strokeWidth={1} />
       <text
         x="16"
-        y="20.6"
+        y="21.4"
         textAnchor="middle"
         stroke="none"
         fill="currentColor"
-        opacity={0.45}
-        fontSize="11"
+        opacity={0.55}
+        fontSize="13"
         fontFamily="'Caveat', cursive"
         fontStyle="italic"
       >

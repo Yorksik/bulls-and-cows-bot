@@ -207,42 +207,37 @@ export function Flag({ lang, size = 34 }: { lang: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-label={lang}>
       <defs>
-        <pattern id={`${id}-d`} patternUnits="userSpaceOnUse" width="2" height="2" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="2" stroke="currentColor" strokeWidth="0.9" />
+        <pattern id={`${id}-r`} patternUnits="userSpaceOnUse" width="1.8" height="1.8" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="1.8" stroke="var(--pen-red)" strokeWidth="1" />
         </pattern>
-        <pattern id={`${id}-l`} patternUnits="userSpaceOnUse" width="3.4" height="3.4" patternTransform="rotate(-30)">
-          <line x1="0" y1="0" x2="0" y2="3.4" stroke="currentColor" strokeWidth="0.6" />
+        <pattern id={`${id}-b`} patternUnits="userSpaceOnUse" width="1.8" height="1.8" patternTransform="rotate(-40)">
+          <line x1="0" y1="0" x2="0" y2="1.8" stroke="var(--pen-blue)" strokeWidth="1" />
         </pattern>
         <clipPath id={`${id}-c`}>
           <path d={frame} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id}-c)`} stroke="none">
-        {lang === "ru" && (
-          <>
-            <rect x="0" y="12.6" width="32" height="6.8" fill={`url(#${id}-l)`} />
-            <rect x="0" y="19.4" width="32" height="8" fill={`url(#${id}-d)`} />
-          </>
-        )}
-        {lang === "nl" && (
-          <>
-            <rect x="0" y="4" width="32" height="8.8" fill={`url(#${id}-d)`} />
-            <rect x="0" y="19.4" width="32" height="8" fill={`url(#${id}-l)`} />
-          </>
-        )}
-        {lang === "fr" && (
-          <>
-            <rect x="0" y="0" width="12.6" height="32" fill={`url(#${id}-d)`} />
-            <rect x="19.6" y="0" width="13" height="32" fill={`url(#${id}-l)`} />
-          </>
-        )}
-        {lang === "en" && <rect x="0" y="0" width="32" height="32" fill={`url(#${id}-l)`} />}
+        {lang === "ru" && (<>
+          <rect x="0" y="12.6" width="32" height="6.8" fill={`url(#${id}-b)`} />
+          <rect x="0" y="19.4" width="32" height="8" fill={`url(#${id}-r)`} />
+        </>)}
+        {lang === "nl" && (<>
+          <rect x="0" y="4" width="32" height="8.8" fill={`url(#${id}-r)`} />
+          <rect x="0" y="19.4" width="32" height="8" fill={`url(#${id}-b)`} />
+        </>)}
+        {lang === "fr" && (<>
+          <rect x="0" y="0" width="12.6" height="32" fill={`url(#${id}-b)`} />
+          <rect x="19.6" y="0" width="13" height="32" fill={`url(#${id}-r)`} />
+        </>)}
+        {lang === "en" && <rect x="0" y="0" width="32" height="32" fill={`url(#${id}-b)`} />}
       </g>
       {lang === "en" && (
         <g clipPath={`url(#${id}-c)`}>
-          <path d="M2 6 L30 26 M30 6 L2 26" strokeWidth={2.4} />
-          <path d="M16 5 L16.2 27 M2 16 L30 16.2" strokeWidth={4.2} stroke="var(--paper)" />
-          <path d="M14.4 5 L14.6 27 M17.8 5 L17.8 27 M2 14.4 L30 14.6 M2 17.8 L30 17.9" strokeWidth={1} />
+          <path d="M2 6 L30 26 M30 6 L2 26" strokeWidth={3.4} stroke="var(--paper)" />
+          <path d="M2 6 L30 26 M30 6 L2 26" strokeWidth={1.3} stroke="var(--pen-red)" />
+          <path d="M16 5 L16.2 27 M2 16 L30 16.2" strokeWidth={5.6} stroke="var(--paper)" />
+          <path d="M16 5 L16.2 27 M2 16 L30 16.2" strokeWidth={2.6} stroke="var(--pen-red)" />
         </g>
       )}
       {lang === "ru" && <path d="M2.6 12.6 C12 12.2 20 12.4 29.6 12.7 M2.6 19.4 C12 19 20 19.3 29.5 19.5" strokeWidth={1} />}

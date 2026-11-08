@@ -40,6 +40,8 @@
   --grid: oklch(0.82 0.04 240 / 0.55);
   --ink: oklch(0.36 0.17 264);
   --ink-soft: oklch(0.36 0.17 264 / 0.45);
+  --pen-red: oklch(0.55 0.2 27);
+  --pen-blue: oklch(0.42 0.18 262);
   --marker: oklch(0.92 0.15 100 / 0.55);
   --bull: oklch(0.55 0.16 145);
   --cow: oklch(0.65 0.17 55);
@@ -70,6 +72,8 @@
   --grid: oklch(0.45 0.06 255 / 0.35);
   --ink: oklch(0.88 0.06 250);
   --ink-soft: oklch(0.88 0.06 250 / 0.4);
+  --pen-red: oklch(0.7 0.17 25);
+  --pen-blue: oklch(0.72 0.13 250);
   --marker: oklch(0.85 0.14 100 / 0.18);
   --bull: oklch(0.75 0.17 145);
   --cow: oklch(0.78 0.15 60);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SketchFrame, SketchRing } from "@/components/sketch/Sketch";
 import { useT } from "@/components/AppShell";
 import { haptic } from "@/lib/telegram";
@@ -51,15 +52,16 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
     haptic.tick();
   };
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <aside
       aria-label={t("friendSheet")}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
-      style={{ width: `${width}%`, touchAction: "pan-y", transition: dragW === null ? "width .3s cubic-bezier(.3,1.3,.5,1)" : "none" }}
-      className="fixed bottom-28 right-0 top-28 z-30 select-none"
+      style={{ top: 150, bottom: 170, width: `${width}%`, touchAction: "pan-y", transition: dragW === null ? "width .3s cubic-bezier(.3,1.3,.5,1)" : "none" }}
+      className="fixed right-0 z-30 select-none text-ink"
     >
       <div className="absolute inset-0 rounded-l-2xl bg-card shadow-[-6px_4px_14px_-6px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
       <SketchFrame seed="friend-sheet" round={14} />
@@ -98,6 +100,7 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
           ))}
         </div>
       </div>
-    </aside>
+    </aside>,
+    document.body,
   );
 }

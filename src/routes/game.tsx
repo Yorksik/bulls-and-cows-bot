@@ -6,7 +6,8 @@ import { IconBack, IconDots, IconQuestion, IconSendArrow } from "@/components/sk
 import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { DIGIT_SECTORS_ORDER, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { actions, useAppState } from "@/lib/store";
-import { DIGITS, type Mark } from "@/lib/game";
+import { DIGITS, isValidGuess, makeSecret, score, type Mark } from "@/lib/game";
+import { FriendSheet, type FriendMove } from "@/components/game/FriendSheet";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
 import bullIcon from "@/assets/bull-icon.png";
@@ -121,6 +122,23 @@ function GamePage() {
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const [demo, setDemo] = useState<{ secret: string; moves: FriendMove[] } | null>(null);
+
+  // Demo opponent: guesses my number in "real time" until 4 bulls.
+  useEffect(() => {
+    if (!demo) return;
+    const done = demo.moves.at(-1)?.bulls === 4;
+    if (done) return;
+    const id = window.setTimeout(() => {
+      setDemo((d) => {
+        if (!d) return d;
+        const g = d.moves.length >= 7 ? d.secret : makeSecret();
+        if (!isValidGuess(g)) return d;
+        return { ...d, moves: [...d.moves, { digits: g, ...score(d.secret, g) }] };
+      });
+    }, 4000);
+    return () => clearTimeout(id);
+  }, [demo]);
 
   useEffect(() => {
     actions.ensureGame();
@@ -252,7 +270,13 @@ function GamePage() {
           <IconBack size={24} />
         </Link>
         <h1 className="text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
-        <button onClick={() => setRules(true)} className="relative flex h-11 w-11 items-center justify-center" aria-label="menu">
+        <button
+          onClick={() => setDemo((d) => (d ? null : { secret: makeSecret(), moves: [] }))}
+          className="relative flex h-11 w-11 items-center justify-center"
+          aria-label={t("demoFriend")}
+          title={t("demoFriend")}
+        >
+          {demo && <SketchFrame seed="dots-on" round={30} />}
           <IconDots size={24} />
         </button>
       </div>
@@ -393,6 +417,8 @@ function GamePage() {
           <IconQuestion size={30} />
         </button>
       </div>
+
+      {demo && <FriendSheet name={t("friendName")} secret={demo.secret} moves={demo.moves} />}
 
       {drag && (
         <div

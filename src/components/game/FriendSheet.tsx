@@ -59,20 +59,23 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
       onPointerUp={onUp}
       onPointerCancel={onUp}
       style={{ width: `${width}%`, touchAction: "pan-y", transition: dragW === null ? "width .3s cubic-bezier(.3,1.3,.5,1)" : "none" }}
-      className="absolute bottom-24 right-0 top-24 z-30 select-none"
+      className="fixed bottom-28 right-0 top-28 z-30 select-none"
     >
-      <div className="paper absolute inset-0 rounded-l-2xl bg-card shadow-[-6px_4px_14px_-6px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
+      <div className="absolute inset-0 rounded-l-2xl bg-card shadow-[-6px_4px_14px_-6px_color-mix(in_oklab,var(--ink)_45%,transparent)]" />
       <SketchFrame seed="friend-sheet" round={14} />
       {/* grip */}
       <div className="absolute left-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-ink-soft" />
 
       <div className="relative flex h-full flex-col py-2 pl-3 pr-1">
         {level === 2 && (
-          <div className="mb-1 border-b border-dashed border-ink-soft pb-1">
+          <div className="relative mb-1 pb-2">
             <div className="truncate font-hand text-xl font-bold">{name}</div>
             <div className="text-xs opacity-70">
               {t("yourNumber")}: <span className="font-hand text-lg tracking-widest">{secret}</span>
             </div>
+            <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-1.5 w-full" fill="none" stroke="currentColor">
+              <path d="M1,2 Q35,1 60,2.4 T99,1.6" strokeWidth={1.4} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+            </svg>
           </div>
         )}
         <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">

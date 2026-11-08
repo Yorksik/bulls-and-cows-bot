@@ -245,6 +245,19 @@ export function Flag({ lang, size = 34 }: { lang: string; size?: number }) {
       {lang === "fr" && <path d="M12.6 6 C12.8 13 12.6 19 12.8 26 M19.6 6.4 C19.4 13 19.6 19 19.4 25.8" strokeWidth={1} />}
       <path d={frame} />
       <path d="M3.4 7.4 C12 6.9 21 7.1 28.8 7.6" opacity={0.5} strokeWidth={1} />
+      <text
+        x="16"
+        y="21.4"
+        textAnchor="middle"
+        stroke="none"
+        fill="currentColor"
+        opacity={0.55}
+        fontSize="13"
+        fontFamily="'Caveat', cursive"
+        fontStyle="italic"
+      >
+        {lang}
+      </text>
     </svg>
   );
 }

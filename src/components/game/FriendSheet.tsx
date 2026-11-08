@@ -68,7 +68,7 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
       {/* grip */}
       <div className="absolute left-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-ink-soft" />
 
-      <div className="relative flex h-full flex-col py-2 pl-3 pr-1">
+      <div className="relative flex h-full flex-col py-2 pl-3 pr-4">
         {level === 2 && (
           <div className="relative mb-1 pb-2">
             <div className="truncate font-hand text-xl font-bold">{name}</div>

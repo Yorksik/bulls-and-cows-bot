@@ -22,6 +22,7 @@ export type Database = {
           received_at: string
           update_id: number
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           command: string

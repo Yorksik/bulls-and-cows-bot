@@ -42,7 +42,6 @@ function Home() {
 
   return (
     <Screen>
-      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
       <div className="flex items-start justify-between">
         <div className="relative">
           <button onClick={() => setLangOpen((v) => !v)} className="relative p-2" aria-label="language">
@@ -75,7 +74,15 @@ function Home() {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 pb-6">
+        <h1 className="w-80 max-w-full" aria-label={t("title")}>
+          <svg viewBox="0 0 320 90" className="w-full" aria-hidden>
+            <path id="title-arc" d="M20,82 Q160,-10 300,82" fill="none" />
+            <text className="font-hand" fill="currentColor" fontSize="42" fontWeight="700" textAnchor="middle">
+              <textPath href="#title-arc" startOffset="50%">{t("title")}</textPath>
+            </text>
+          </svg>
+        </h1>
         <img src={bullCow} alt="" width={1024} height={768} className="sketch-img anim-wiggle w-72 max-w-full" />
         <button onClick={play} className="anim-breathe flex flex-col items-center text-ink" aria-label={t("play")}>
           <svg width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">

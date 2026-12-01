@@ -266,25 +266,19 @@ function GamePage() {
   return (
     <Screen className="px-3">
       {/* header */}
-      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
-      <div className="mt-1 flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5 text-lg opacity-80">
-          {t("hello")}
-          {name?.photo && (
-            <span className="relative inline-block h-7 w-7">
-              <img src={name.photo} alt="" className="h-7 w-7 rounded-full object-cover" />
-              <SketchRing seed="me" />
-            </span>
-          )}
-          <span>{name?.name || t("player")}!</span>
-        </div>
-        <div className="font-hand text-2xl">
-          {t("moves")}: {game.guesses.length}
-        </div>
-      </div>
+      <h1 className="flex shrink-0 items-center justify-center gap-2 font-hand text-3xl font-bold leading-none">
+        {t("hello")}
+        {name?.photo && (
+          <span className="relative inline-block h-8 w-8">
+            <img src={name.photo} alt="" className="h-8 w-8 rounded-full object-cover" />
+            <SketchRing seed="me" />
+          </span>
+        )}
+        <span>{name?.name || t("player")}!</span>
+      </h1>
 
       {/* digit row */}
-      <div className="mt-1 grid shrink-0 grid-cols-10 gap-1">
+      <div className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
         {DIGITS.map((d) => (
           <DraggableDigit
             key={d}

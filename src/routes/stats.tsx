@@ -13,6 +13,8 @@ export const Route = createFileRoute("/stats")({
       { name: "description", content: "Твои победы, средний ход и диаграмма партий." },
       { property: "og:title", content: "Статистика — Быки и Коровы" },
       { property: "og:description", content: "Твои победы и рекорды." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Stats,
@@ -81,8 +83,8 @@ function Stats() {
   const dash = "—";
   return (
     <Screen>
-      <h1 className="py-2 font-hand text-4xl font-bold">{t("navStats")}</h1>
-      <div className="flex flex-col gap-3 pb-4">
+      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("navStats")}</h1>
+      <div className="mt-2 flex flex-col gap-3 pb-4">
         <Card seed="s-total" label={t("totalGames")} value={s.total} big />
         <div className="grid grid-cols-2 gap-3">
           <Card seed="s-wins" label={t("wins")} value={s.wins} />

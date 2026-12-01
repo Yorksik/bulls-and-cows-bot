@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton, SketchFrame, SketchRing } from "@/components/sketch/Sketch";
-import { IconBack, IconDots, IconQuestion, IconSendArrow } from "@/components/sketch/Icons";
+import { IconQuestion, IconSendArrow } from "@/components/sketch/Icons";
 import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { DIGIT_SECTORS_ORDER, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { actions, useAppState } from "@/lib/store";
@@ -20,6 +20,8 @@ export const Route = createFileRoute("/game")({
       { name: "description", content: "Угадай загаданное число из 4 разных цифр." },
       { property: "og:title", content: "Партия — Быки и Коровы" },
       { property: "og:description", content: "Угадай загаданное число из 4 разных цифр." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: GamePage,
@@ -264,22 +266,7 @@ function GamePage() {
   return (
     <Screen className="px-3">
       {/* header */}
-      <div className="grid grid-cols-[44px_1fr_44px] items-center">
-        <Link to="/" className="relative flex h-11 w-11 items-center justify-center" aria-label="back">
-          <SketchFrame seed="back" round={30} />
-          <IconBack size={24} />
-        </Link>
-        <h1 className="text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
-        <button
-          onClick={() => setDemo((d) => (d ? null : { secret: makeSecret(), moves: [] }))}
-          className="relative flex h-11 w-11 items-center justify-center"
-          aria-label={t("demoFriend")}
-          title={t("demoFriend")}
-        >
-          {demo && <SketchFrame seed="dots-on" round={30} />}
-          <IconDots size={24} />
-        </button>
-      </div>
+      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
       <div className="mt-1 flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5 text-lg opacity-80">
           {t("hello")}
@@ -297,7 +284,7 @@ function GamePage() {
       </div>
 
       {/* digit row */}
-      <div className="mt-2 grid grid-cols-10 gap-1">
+      <div className="mt-1 grid shrink-0 grid-cols-10 gap-1">
         {DIGITS.map((d) => (
           <DraggableDigit
             key={d}
@@ -312,7 +299,7 @@ function GamePage() {
           </DraggableDigit>
         ))}
       </div>
-      <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="my-2 h-2 w-full" fill="none" stroke="currentColor">
+      <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="my-1 h-2 w-full shrink-0" fill="none" stroke="currentColor">
         <path d="M0.5,2 Q30,1.2 60,2.3 T99.5,1.8" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
 
@@ -404,18 +391,16 @@ function GamePage() {
       </div>
 
       {/* actions */}
-      <div className="pb-2 pt-1">
-        <div className="grid grid-cols-2 gap-3">
-          <SketchButton seed="new" onClick={() => actions.newGame()}>
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 pb-2 pt-1">
+          <SketchButton seed="new" className="h-11 min-w-0 px-1 text-lg leading-tight" onClick={() => actions.newGame()}>
             {t("newGame")}
           </SketchButton>
-          <SketchButton seed="giveup" onClick={() => actions.giveUp()} disabled={!playing}>
+          <SketchButton seed="giveup" className="h-11 min-w-0 px-1 text-lg leading-tight" onClick={() => actions.giveUp()} disabled={!playing}>
             {t("giveUp")}
           </SketchButton>
-        </div>
-        <button onClick={() => setRules(true)} className="relative ml-1 mt-2 flex h-11 w-11 items-center justify-center" aria-label={t("rules")}>
+        <SketchButton seed="rules" onClick={() => setRules(true)} className="h-11 w-11 p-0" aria-label={t("rules")} title={t("rules")}>
           <IconQuestion size={30} />
-        </button>
+        </SketchButton>
       </div>
 
       {demo && <FriendSheet name={t("friendName")} secret={demo.secret} moves={demo.moves} />}

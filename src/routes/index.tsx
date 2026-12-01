@@ -15,6 +15,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Угадай 4 цифры: быки и коровы, нарисованные шариковой ручкой." },
       { property: "og:title", content: "Быки и Коровы" },
       { property: "og:description", content: "Логическая игра в стиле тетради в клетку." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Home,
@@ -40,6 +42,7 @@ function Home() {
 
   return (
     <Screen>
+      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("title")}</h1>
       <div className="flex items-start justify-between">
         <div className="relative">
           <button onClick={() => setLangOpen((v) => !v)} className="relative p-2" aria-label="language">
@@ -73,7 +76,6 @@ function Home() {
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-6">
-        <h1 className="font-hand text-6xl font-bold leading-none">{t("title")}</h1>
         <img src={bullCow} alt="" width={1024} height={768} className="sketch-img anim-wiggle w-72 max-w-full" />
         <button onClick={play} className="anim-breathe flex flex-col items-center text-ink" aria-label={t("play")}>
           <svg width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">

@@ -74,7 +74,7 @@ export function Screen({ children, className }: { children: ReactNode; className
       <ThemeSync />
       <main
         className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4", className)}
-        style={{ paddingTop: "max(0.75rem, var(--tg-content-safe-area-inset-top, 0px), env(safe-area-inset-top))" }}
+        style={{ paddingTop: "max(0.25rem, var(--tg-content-safe-area-inset-top, 0px), env(safe-area-inset-top))" }}
       >
         {children}
       </main>

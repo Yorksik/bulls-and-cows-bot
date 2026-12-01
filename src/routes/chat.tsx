@@ -9,6 +9,8 @@ export const Route = createFileRoute("/chat")({
       { name: "description", content: "Переписка с друзьями прямо в игре." },
       { property: "og:title", content: "Чат — Быки и Коровы" },
       { property: "og:description", content: "Переписка с друзьями прямо в игре." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Chat,
@@ -18,7 +20,7 @@ function Chat() {
   const t = useT();
   return (
     <Screen>
-      <h1 className="py-2 font-hand text-4xl font-bold">{t("navChat")}</h1>
+      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("navChat")}</h1>
       <SketchBox seed="chat-empty" variant="dashed" className="mt-6 p-6 text-center font-hand text-2xl opacity-80">
         {t("chatSoon")}
       </SketchBox>

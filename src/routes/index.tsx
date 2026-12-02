@@ -42,13 +42,13 @@ function Home() {
 
   return (
     <Screen>
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-center gap-8">
         <div className="relative">
           <button onClick={() => setLangOpen((v) => !v)} className="relative p-2" aria-label="language">
             <Flag lang={lang} />
           </button>
           {langOpen && (
-            <SketchBox seed="langs" className="absolute left-0 top-12 z-20 flex flex-col bg-card p-1">
+            <SketchBox seed="langs" className="absolute left-1/2 -translate-x-1/2 top-12 z-20 flex flex-col bg-card p-1">
               {LANGS.map((l) => (
                 <button
                   key={l}

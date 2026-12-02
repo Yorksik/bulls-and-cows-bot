@@ -126,6 +126,11 @@ function GamePage() {
   const listRef = useRef<HTMLDivElement>(null);
   const [demo, setDemo] = useState<{ secret: string; moves: FriendMove[] } | null>(null);
 
+  // Simulated friend (until real 1v1 exists): new secret with every game of mine.
+  useEffect(() => {
+    if (game?.id) setDemo({ secret: makeSecret(), moves: [] });
+  }, [game?.id]);
+
   // Demo opponent: guesses my number in "real time" until 4 bulls.
   useEffect(() => {
     if (!demo) return;
@@ -138,7 +143,7 @@ function GamePage() {
         if (!isValidGuess(g)) return d;
         return { ...d, moves: [...d.moves, { digits: g, ...score(d.secret, g) }] };
       });
-    }, 4000);
+    }, 4000 + Math.random() * 3000);
     return () => clearTimeout(id);
   }, [demo]);
 

@@ -37,7 +37,7 @@ export function computeStats(games: FinishedGame[]) {
     total: games.length,
     wins: won.length,
     gaveUp: games.length - won.length,
-    avg: moves.length ? Math.round((moves.reduce((a, b) => a + b, 0) / moves.length) * 10) / 10 : null,
+    avg: moves.length ? Math.round((moves.reduce((a, b) => a + b, 0) / moves.length) * 1000) / 1000 : null,
     shortest: moves.length ? Math.min(...moves) : null,
     longest: moves.length ? Math.max(...moves) : null,
     histogram,

@@ -8,3 +8,4 @@
 - [ ] 5. Chat
 - [ ] 6. Docker deploy kit (Dockerfile, compose, guide)
 - [x] Compact screens: remove game back/ellipsis buttons, center titles at the top, raise content, place New game / Give up / ? in one row
+- [x] Statistics redesign from reference: six compact cards, chart tap values, average to three decimals

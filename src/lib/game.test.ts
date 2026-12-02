@@ -25,4 +25,12 @@ describe("game rules", () => {
     expect(s).toMatchObject({ total: 3, wins: 2, gaveUp: 1, avg: 6, shortest: 5, longest: 7 });
     expect(s.histogram).toEqual({ 5: 1, 7: 1 });
   });
+  it("rounds the average winning move count to three decimal places", () => {
+    const s = computeStats([
+      { id: "a", moves: 5, result: "won", at: 1 },
+      { id: "b", moves: 6, result: "won", at: 2 },
+      { id: "c", moves: 8, result: "won", at: 3 },
+    ]);
+    expect(s.avg).toBe(6.333);
+  });
 });

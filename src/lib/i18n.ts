@@ -42,7 +42,9 @@ const dict = {
     fr: "Moyenne, plus courte et plus longue : victoires seulement",
   },
   playFirst: { ru: "Сыграйте первую игру!", en: "Play your first game!", nl: "Speel je eerste spel!", fr: "Joue ta première partie !" },
-  chartTitle: { ru: "Партии по числу ходов", en: "Games by moves", nl: "Spellen per zetten", fr: "Parties par coups" },
+  chartTitle: { ru: "Победы по числу ходов", en: "Wins by number of moves", nl: "Overwinningen per aantal zetten", fr: "Victoires par nombre de coups" },
+  chartGames: { ru: "партии", en: "games", nl: "spellen", fr: "parties" },
+  chartMoves: { ru: "ходы", en: "moves", nl: "zetten", fr: "coups" },
   soon: { ru: "Скоро здесь будет", en: "Coming soon", nl: "Binnenkort", fr: "Bientôt" },
   friendsSoon: {
     ru: "Друзья появятся, когда подключим бота в Телеграме",

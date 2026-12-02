@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox } from "@/components/sketch/Sketch";
 import { computeStats } from "@/lib/game";
 import { useAppState } from "@/lib/store";
 import { rng, wobblyLine } from "@/lib/sketch";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/stats")({
   head: () => ({
@@ -20,90 +21,199 @@ export const Route = createFileRoute("/stats")({
   component: Stats,
 });
 
-function Card({ seed, label, value, big }: { seed: string; label: string; value: string | number; big?: boolean }) {
+function Card({
+  seed,
+  label,
+  value,
+  tone,
+}: {
+  seed: string;
+  label: string;
+  value: string | number;
+  tone?: "bull" | "cow";
+}) {
   return (
-    <SketchBox seed={seed} className="px-4 py-3">
-      <div className="text-sm opacity-75">{label}</div>
-      <div className={"font-hand font-bold " + (big ? "text-5xl" : "text-4xl")}>{value}</div>
+    <SketchBox seed={seed} className="flex min-h-[92px] items-center justify-center px-1.5 py-2 text-center">
+      <div>
+        <div className={cn("font-hand text-5xl font-bold leading-none", tone === "bull" && "text-bull", tone === "cow" && "text-cow")}>
+          {value}
+        </div>
+        <div className="mt-2 font-hand text-base leading-[1.05] opacity-75">{label}</div>
+      </div>
     </SketchBox>
   );
 }
 
 function Chart({ histogram }: { histogram: Record<number, number> }) {
+  const t = useT();
+  const [selected, setSelected] = useState<{ move: number; id: number } | null>(null);
+  const tapId = useRef(0);
   const keys = Object.keys(histogram).map(Number);
   const max = Math.max(...Object.values(histogram));
-  const from = Math.min(...keys);
-  const to = Math.max(...keys);
+  const from = 1;
+  const to = Math.max(8, ...keys);
   const cols = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const W = 300;
-  const H = 160;
-  const bw = (W - 30) / cols.length;
+  const W = 320;
+  const H = 184;
+  const left = 34;
+  const right = 12;
+  const top = 28;
+  const plotW = W - left - right;
+  const colW = plotW / cols.length;
   const r = rng("chart");
+
+  useEffect(() => {
+    if (!selected) return;
+    const timer = window.setTimeout(() => setSelected(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [selected]);
+
+  const showValue = (move: number) => {
+    tapId.current += 1;
+    setSelected({ move, id: tapId.current });
+  };
+
   return (
-    <svg viewBox={`0 0 ${W} ${H + 24}`} className="w-full" fill="none" stroke="currentColor" strokeLinecap="round">
+    <svg
+      viewBox={`0 0 ${W} ${H + 34}`}
+      className="w-full overflow-visible"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      aria-label={t("chartTitle")}
+    >
       <defs>
         <pattern id="bar-h" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeWidth="1" />
+        </pattern>
+        <pattern id="bar-cross" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(-45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeWidth="0.8" />
         </pattern>
       </defs>
-      <path d={wobblyLine(22, H, W - 4, H, r, 1)} strokeWidth={1.8} />
-      <path d={wobblyLine(22, 6, 22, H, r, 1)} strokeWidth={1.8} />
-      {[...Array(max)].map((_, i) => (
-        <text key={i} x={14} y={H - ((i + 1) / max) * (H - 14) + 4} fontSize="11" fill="currentColor" stroke="none" textAnchor="end" className="font-hand">
-          {i + 1}
-        </text>
-      ))}
-      {cols.map((c, i) => {
-        const v = histogram[c] ?? 0;
-        const h = (v / max) * (H - 14);
-        const x = 26 + i * bw + bw * 0.15;
-        const w = bw * 0.7;
+
+      <text x={left + 3} y={14} fontSize="13" fill="currentColor" stroke="none" className="font-hand" opacity={0.7}>
+        {t("chartGames")}
+      </text>
+      {[...Array(max)].map((_, i) => {
+        const y = H - ((i + 1) / max) * (H - top);
         return (
-          <g key={c}>
-            {v > 0 && (
-              <g style={{ transformOrigin: `0 ${H}px`, animation: `row-in 0.5s ease-out ${i * 0.06}s both` }}>
-                <rect x={x} y={H - h} width={w} height={h} fill="url(#bar-h)" stroke="none" />
-                <path d={`${wobblyLine(x, H, x, H - h, r, 0.8)} ${wobblyLine(x, H - h, x + w, H - h, r, 0.8)} ${wobblyLine(x + w, H - h, x + w, H, r, 0.8)}`} strokeWidth={1.6} />
-              </g>
-            )}
-            <text x={x + w / 2} y={H + 16} fontSize="12" fill="currentColor" stroke="none" textAnchor="middle" className="font-hand">
-              {c}
+          <g key={i}>
+            <path d={wobblyLine(left, y, W - right, y, r, 0.45)} strokeWidth={0.8} strokeDasharray="3 5" opacity={0.2} />
+            <text x={left - 9} y={y + 4} fontSize="12" fill="currentColor" stroke="none" textAnchor="end" className="font-hand">
+              {i + 1}
             </text>
           </g>
         );
       })}
+      <text x={left - 9} y={H + 4} fontSize="12" fill="currentColor" stroke="none" textAnchor="end" className="font-hand">
+        0
+      </text>
+      <path d={wobblyLine(left, H, W - right, H, r, 0.8)} strokeWidth={1.8} />
+      <path d={wobblyLine(left, top - 8, left, H, r, 0.8)} strokeWidth={1.8} />
+      <path d={`M ${left - 4} ${top - 2} L ${left} ${top - 9} L ${left + 4} ${top - 2}`} strokeWidth={1.5} />
+      <path d={`M ${W - right - 7} ${H - 4} L ${W - right} ${H} L ${W - right - 7} ${H + 4}`} strokeWidth={1.5} />
+
+      {cols.map((c, i) => {
+        const v = histogram[c] ?? 0;
+        const h = (v / max) * (H - top);
+        const x = left + i * colW + colW * 0.25;
+        const w = colW * 0.5;
+        const center = x + w / 2;
+        const isSelected = selected?.move === c;
+        return (
+          <g
+            key={c}
+            role={v > 0 ? "button" : undefined}
+            tabIndex={v > 0 ? 0 : undefined}
+            aria-label={v > 0 ? `${c}: ${v}` : undefined}
+            className={v > 0 ? "cursor-pointer outline-none" : undefined}
+            onClick={v > 0 ? () => showValue(c) : undefined}
+            onKeyDown={
+              v > 0
+                ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      showValue(c);
+                    }
+                  }
+                : undefined
+            }
+          >
+            {v > 0 && (
+              <g style={{ transformOrigin: `0 ${H}px`, animation: `row-in 0.5s ease-out ${i * 0.06}s both` }}>
+                <rect x={x} y={H - h} width={w} height={h} fill="url(#bar-h)" stroke="none" />
+                <rect x={x} y={H - h} width={w} height={h} fill="url(#bar-cross)" stroke="none" opacity={0.55} />
+                <path
+                  d={`${wobblyLine(x, H, x, H - h, r, 0.8)} ${wobblyLine(x, H - h, x + w, H - h, r, 0.8)} ${wobblyLine(x + w, H - h, x + w, H, r, 0.8)}`}
+                  strokeWidth={isSelected ? 2.4 : 1.6}
+                />
+              </g>
+            )}
+            {isSelected && v > 0 && (
+              <text
+                x={center}
+                y={Math.max(17, H - h - 9)}
+                fontSize="18"
+                fontWeight="bold"
+                fill="currentColor"
+                stroke="var(--paper)"
+                strokeWidth={3}
+                paintOrder="stroke"
+                textAnchor="middle"
+                className="font-hand anim-pop"
+              >
+                {v}
+              </text>
+            )}
+            <text x={center} y={H + 18} fontSize="13" fill="currentColor" stroke="none" textAnchor="middle" className="font-hand" opacity={0.75}>
+              {c}
+            </text>
+            {v > 0 && <rect x={left + i * colW} y={top} width={colW} height={H - top} fill="transparent" stroke="none" />}
+          </g>
+        );
+      })}
+      <text x={W - right} y={H + 31} fontSize="13" fill="currentColor" stroke="none" textAnchor="end" className="font-hand" opacity={0.7}>
+        {t("chartMoves")} →
+      </text>
     </svg>
   );
 }
 
 function Stats() {
   const t = useT();
-  const { history } = useAppState();
+  const { history, lang } = useAppState();
   const s = useMemo(() => computeStats(history), [history]);
   const dash = "—";
+  const locale = { ru: "ru-RU", en: "en-US", nl: "nl-NL", fr: "fr-FR" }[lang];
+  const average = s.avg === null ? dash : s.avg.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   return (
     <Screen>
-      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("navStats")}</h1>
+      <div className="shrink-0 text-center">
+        <h1 className="font-hand text-4xl font-bold leading-none">{t("navStats")}</h1>
+        <svg viewBox="0 0 180 10" className="mx-auto mt-1 h-2.5 w-44" fill="none" stroke="currentColor" aria-hidden>
+          <path d={wobblyLine(4, 5, 176, 5, rng("stats-title"), 0.8)} strokeWidth={1.8} strokeLinecap="round" />
+        </svg>
+      </div>
       <div className="mt-2 flex flex-col gap-3 pb-4">
-        <Card seed="s-total" label={t("totalGames")} value={s.total} big />
-        <div className="grid grid-cols-2 gap-3">
-          <Card seed="s-wins" label={t("wins")} value={s.wins} />
-          <Card seed="s-gu" label={t("gaveUp")} value={s.gaveUp} />
-        </div>
-        <Card seed="s-avg" label={t("avg")} value={s.avg ?? dash} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
+          <Card seed="s-total" label={t("totalGames")} value={s.total} />
+          <Card seed="s-wins" label={t("wins")} value={s.wins} tone="bull" />
+          <Card seed="s-gu" label={t("gaveUp")} value={s.gaveUp} tone="cow" />
+          <Card seed="s-avg" label={t("avg")} value={average} />
           <Card seed="s-sh" label={t("shortest")} value={s.shortest ?? dash} />
           <Card seed="s-lo" label={t("longest")} value={s.longest ?? dash} />
         </div>
-        <p className="text-center text-sm opacity-70">{t("statsNote")}</p>
         {s.wins > 0 ? (
-          <SketchBox seed="s-chart" className="px-3 py-3">
-            <div className="mb-1 font-hand text-xl">{t("chartTitle")}</div>
+          <SketchBox seed="s-chart" className="mt-1 px-3 py-3">
+            <div className="mb-1 font-hand text-2xl font-bold leading-none">{t("chartTitle")}</div>
             <Chart histogram={s.histogram} />
           </SketchBox>
         ) : (
-          <p className="text-center font-hand text-2xl opacity-80">{t("playFirst")}</p>
+          <SketchBox seed="s-empty" className="mt-1 px-4 py-8">
+            <p className="text-center font-hand text-2xl opacity-80">{t("playFirst")}</p>
+          </SketchBox>
         )}
+        <p className="text-center font-hand text-base leading-tight opacity-65">{t("statsNote")}</p>
       </div>
     </Screen>
   );

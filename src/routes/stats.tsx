@@ -205,7 +205,7 @@ function Stats() {
         </div>
         {s.wins > 0 ? (
           <SketchBox seed="s-chart" className="mt-1 px-3 py-3">
-            <div className="mb-1 font-hand text-2xl font-bold leading-none">{t("chartTitle")}</div>
+            <div className="mb-1 text-center font-hand text-2xl font-bold leading-none">{t("chartTitle")}</div>
             <Chart histogram={s.histogram} />
           </SketchBox>
         ) : (

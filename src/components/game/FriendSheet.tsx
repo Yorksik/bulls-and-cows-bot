@@ -10,7 +10,7 @@ import cowIcon from "@/assets/cow-icon.png";
 export type FriendMove = { digits: string; bulls: number; cows: number };
 
 // Widths (px) of the 3 positions, sized to their content: number / number+result / full row.
-const STOPS = [46, 138, 252];
+const STOPS = [52, 162, 292];
 
 export function FriendSheet({ name, secret, moves }: { name: string; secret: string; moves: FriendMove[] }) {
   const t = useT();
@@ -67,7 +67,7 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
-      style={{ top: 150, bottom: 170, width: `min(${width}px, 64vw)`, touchAction: "pan-y", transition: dragW === null ? "width .3s cubic-bezier(.3,1.3,.5,1)" : "none" }}
+      style={{ top: 150, bottom: 170, width: `min(${width}px, 76vw)`, touchAction: "pan-y", transition: dragW === null ? "width .3s cubic-bezier(.3,1.3,.5,1)" : "none" }}
       className="fixed right-0 z-30 select-none text-ink"
     >
       <div ref={sheetRef} className="absolute inset-0">
@@ -76,7 +76,7 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
       {/* grip */}
       <div className="absolute left-1 top-1/2 h-12 w-1 -translate-y-1/2 rounded-full bg-ink-soft" />
 
-      <div className="relative flex h-full flex-col py-2 pl-3 pr-2">
+      <div className="relative flex h-full flex-col pb-2 pt-3 pl-3 pr-5">
         {level === 2 && (
           <div className="relative mb-1 pb-2">
             <div className="truncate font-hand text-xl font-bold">{name}</div>

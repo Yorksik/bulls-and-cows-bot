@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox } from "@/components/sketch/Sketch";
-import { computeStats } from "@/lib/game";
+import { chartAxisRange, computeStats } from "@/lib/game";
 import { useAppState } from "@/lib/store";
 import { rng, wobblyLine } from "@/lib/sketch";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,15 @@ export const Route = createFileRoute("/stats")({
   component: Stats,
 });
 
+const BASE_SIZE = 48;
+
+function guessSize(text: string) {
+  if (text.length <= 3) return BASE_SIZE;
+  if (text.length === 4) return 40;
+  if (text.length === 5) return 32;
+  return 26;
+}
+
 function Card({
   seed,
   label,
@@ -32,11 +41,58 @@ function Card({
   value: string | number;
   tone?: "bull" | "cow";
 }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLSpanElement>(null);
+  const text = String(value);
+  const [size, setSize] = useState(() => guessSize(text));
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const probe = probeRef.current;
+    if (!box || !probe) return;
+    let alive = true;
+    const fit = () => {
+      if (!alive) return;
+      const avail = box.clientWidth - 20;
+      const w = probe.scrollWidth;
+      if (avail <= 0 || w <= 0) return;
+      setSize(w > avail ? Math.max(15, Math.floor((BASE_SIZE * avail) / w)) : BASE_SIZE);
+    };
+    setSize(guessSize(text));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
+  }, [text]);
+
   return (
-    <SketchBox seed={seed} className="flex min-h-[92px] items-center justify-center px-1.5 py-2 text-center">
+    <SketchBox
+      ref={boxRef}
+      seed={seed}
+      className="flex min-h-[92px] items-center justify-center px-1.5 py-2 text-center"
+    >
       <div>
-        <div className={cn("font-hand text-5xl font-bold leading-none", tone === "bull" && "text-bull", tone === "cow" && "text-cow")}>
-          {value}
+        <span
+          ref={probeRef}
+          aria-hidden
+          style={{ fontSize: BASE_SIZE }}
+          className="pointer-events-none absolute left-0 top-0 whitespace-nowrap font-hand font-bold leading-none opacity-0"
+        >
+          {text}
+        </span>
+        <div
+          className={cn(
+            "font-hand font-bold leading-none",
+            tone === "bull" && "text-bull",
+            tone === "cow" && "text-cow",
+          )}
+          style={{ fontSize: size }}
+        >
+          {text}
         </div>
         <div className="mt-2 font-hand text-base leading-[1.05] opacity-75">{label}</div>
       </div>
@@ -48,10 +104,8 @@ function Chart({ histogram }: { histogram: Record<number, number> }) {
   const t = useT();
   const [selected, setSelected] = useState<{ move: number; id: number } | null>(null);
   const tapId = useRef(0);
-  const keys = Object.keys(histogram).map(Number);
   const max = Math.max(...Object.values(histogram));
-  const from = 1;
-  const to = Math.max(8, ...keys);
+  const { from, to } = chartAxisRange(histogram);
   const cols = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const W = 320;
   const H = 184;
@@ -204,7 +258,7 @@ function Stats() {
           <Card seed="s-lo" label={t("longest")} value={s.longest ?? dash} />
         </div>
         {s.wins > 0 ? (
-          <SketchBox seed="s-chart" className="mt-1 px-3 py-3">
+          <SketchBox seed="s-chart" paper className="mt-1 px-3 py-3">
             <div className="mb-1 text-center font-hand text-2xl font-bold leading-none">{t("chartTitle")}</div>
             <Chart histogram={s.histogram} />
           </SketchBox>

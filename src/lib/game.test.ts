@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeStats, isValidGuess, makeSecret, score } from "./game";
+import { chartAxisRange, computeStats, isValidGuess, makeSecret, score } from "./game";
 
 describe("game rules", () => {
   it("secret has 4 distinct digits and may start with 0", () => {
@@ -32,5 +32,10 @@ describe("game rules", () => {
       { id: "c", moves: 8, result: "won", at: 3 },
     ]);
     expect(s.avg).toBe(6.333);
+  });
+  it("chart axis starts at the shortest win and leaves room ahead", () => {
+    expect(chartAxisRange({ 5: 1, 7: 1 })).toEqual({ from: 5, to: 10 });
+    expect(chartAxisRange({ 12: 2 })).toEqual({ from: 12, to: 15 });
+    expect(chartAxisRange({})).toEqual({ from: 1, to: 8 });
   });
 });

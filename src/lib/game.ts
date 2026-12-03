@@ -26,6 +26,16 @@ export function score(secret: string, guess: string): { bulls: number; cows: num
   return { bulls, cows };
 }
 
+export function chartAxisRange(histogram: Record<number, number>, ahead = 3) {
+  const keys = Object.keys(histogram)
+    .map(Number)
+    .filter((k) => Number.isFinite(k));
+  if (!keys.length) return { from: 1, to: 8 };
+  const from = Math.min(...keys);
+  const to = Math.max(Math.max(...keys) + ahead, from + 3);
+  return { from, to };
+}
+
 export type FinishedGame = { id: string; moves: number; result: "won" | "gave_up"; at: number };
 
 export function computeStats(games: FinishedGame[]) {

@@ -72,16 +72,28 @@ type BoxProps = HTMLAttributes<HTMLDivElement> & {
   seed: string;
   variant?: Variant | undefined;
   hatched?: boolean | undefined;
+  paper?: boolean | undefined;
   round?: number | undefined;
   children?: ReactNode;
 };
 
 export const SketchBox = forwardRef<HTMLDivElement, BoxProps>(function SketchBox(
-  { seed, variant, hatched, round, className, children, ...rest },
+  { seed, variant, hatched, paper, round, className, children, ...rest },
   ref,
 ) {
+  const ink = useMemo(() => wobblyRect(seed, 3, 1.3, round), [seed, round]);
   return (
     <div ref={ref} className={cn("relative", className)} {...rest}>
+      {paper && (
+        <svg
+          aria-hidden
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <path d={ink} className="fill-paper" stroke="none" />
+        </svg>
+      )}
       {hatched && <div aria-hidden className="hatch-light absolute inset-[5px] rounded-lg" />}
       <SketchFrame seed={seed} variant={variant} round={round} />
       <div className="relative">{children}</div>

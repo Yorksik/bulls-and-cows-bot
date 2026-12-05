@@ -26,13 +26,13 @@ export function score(secret: string, guess: string): { bulls: number; cows: num
   return { bulls, cows };
 }
 
-export function chartAxisRange(histogram: Record<number, number>, ahead = 3) {
+export function chartAxisRange(histogram: Record<number, number>) {
   const keys = Object.keys(histogram)
     .map(Number)
     .filter((k) => Number.isFinite(k));
   if (!keys.length) return { from: 1, to: 8 };
   const from = Math.min(...keys);
-  const to = Math.max(Math.max(...keys) + ahead, from + 3);
+  const to = Math.max(...keys);
   return { from, to };
 }
 

@@ -303,7 +303,8 @@ function GamePage() {
       </svg>
 
       {/* history + current */}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
+      <div className="relative flex min-h-0 flex-1 pr-9">
+      <div ref={listRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
         {game.guesses.map((g, i) => {
           const last = i === game.guesses.length - 1;
           return (
@@ -388,6 +389,8 @@ function GamePage() {
           </SketchBox>
         )}
       </div>
+      {demo && <FriendSheet name={t("friendName")} secret={demo.secret} moves={demo.moves} />}
+      </div>
 
       {/* actions */}
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 pb-2 pt-1">
@@ -401,8 +404,6 @@ function GamePage() {
           <IconQuestion size={30} />
         </SketchButton>
       </div>
-
-      {demo && <FriendSheet name={t("friendName")} secret={demo.secret} moves={demo.moves} />}
 
       {drag && (
         <div

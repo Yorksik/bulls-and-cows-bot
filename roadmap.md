@@ -10,3 +10,4 @@
 - [x] Compact screens: remove game back/ellipsis buttons, center titles at the top, raise content, place New game / Give up / ? in one row
 - [x] Statistics redesign from reference: six compact cards, chart tap values, average to three decimals
 - [x] Compact opponent sheet: narrow pen-drawn torn edge, smaller move numbers, reserved space beside player moves
+- [x] Opponent sheet: dim only the move area when expanded, close by tapping the shade, swipe both directions, compact stacked bull/cow results

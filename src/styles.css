@@ -33,10 +33,12 @@
   --color-marker: var(--marker);
   --color-bull: var(--bull);
   --color-cow: var(--cow);
+  --color-game-scrim: var(--game-scrim);
 }
 
 :root {
   --paper: oklch(0.97 0.012 85);
+  --game-scrim: oklch(0.12 0.025 264 / 0.42);
   --grid: oklch(0.82 0.04 240 / 0.55);
   --ink: oklch(0.36 0.17 264);
   --ink-soft: oklch(0.36 0.17 264 / 0.45);

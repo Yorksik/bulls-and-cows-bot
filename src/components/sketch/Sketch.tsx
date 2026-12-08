@@ -6,10 +6,16 @@ type Variant = "solid" | "dashed" | "soft";
 
 export function SketchSheet() {
   return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-      <path d="M8,1 L97,1.4 L98,98.6 L8,99 L5,95 L9,91 L5,86 L8,81 L4,76 L8,71 L5,66 L9,61 L5,56 L8,51 L4,46 L8,41 L5,36 L9,31 L5,26 L8,21 L4,16 L8,11 L5,6 Z" className="fill-card" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      <path d="M12,2.5 L95,2.8 M95.5,3 L96,97 M12,97.5 L94,97.2" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.5" vectorEffect="non-scaling-stroke" />
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <span className="absolute inset-y-0 left-2.5 right-0 bg-card" />
+    <svg viewBox="0 0 14 600" preserveAspectRatio="none" className="absolute inset-y-0 left-0 h-full w-3.5 overflow-hidden">
+      <path d="M210,0 L9,0 L5,19 L10,31 L4,48 L8,65 L3,81 L9,101 L5,117 L10,139 L4,158 L8,181 L3,202 L9,223 L5,249 L10,268 L4,291 L8,318 L3,340 L9,362 L5,389 L10,409 L4,432 L8,455 L3,481 L9,505 L5,529 L10,552 L4,576 L8,600 L210,600 Z" className="fill-card" stroke="none" />
+      <path d="M210,0 L9,0 L5,19 L10,31 L4,48 L8,65 L3,81 L9,101 L5,117 L10,139 L4,158 L8,181 L3,202 L9,223 L5,249 L10,268 L4,291 L8,318 L3,340 L9,362 L5,389 L10,409 L4,432 L8,455 L3,481 L9,505 L5,529 L10,552 L4,576 L8,600 L210,600" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-y-0 left-2.5 h-full w-full" fill="none" stroke="currentColor">
+      <path d="M0,0.2 L110,0.3 M0,99.8 L110,99.7" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+    </svg>
+    </span>
   );
 }
 

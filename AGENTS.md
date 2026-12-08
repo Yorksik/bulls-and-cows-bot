@@ -17,3 +17,5 @@
 - Telegram bot traffic enters a signature-checked public server route, with server-only transport and private delivery receipts; isolate the current connector adapter so Docker hosting can replace transport without changing commands.
 - Anchor the opponent sheet inside the game move area and reserve space for its collapsed width; this keeps results and submit controls accessible and confines expanded sheets to the game area.
 - Keep opponent-sheet gesture settling in a tested browser-safe helper; directional swipes and slow width snapping must behave consistently without changing game rules.
+
+- Keep opponent reveal geometry continuous with measured sheet width and lock pointer direction before handling horizontal pulls or vertical scrolling; this avoids browser gesture cancellation and threshold content jumps.

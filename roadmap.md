@@ -11,3 +11,5 @@
 - [x] Statistics redesign from reference: six compact cards, chart tap values, average to three decimals
 - [x] Compact opponent sheet: narrow pen-drawn torn edge, smaller move numbers, reserved space beside player moves
 - [x] Opponent sheet: dim only the move area when expanded, close by tapping the shade, swipe both directions, compact stacked bull/cow results
+
+- [x] Opponent sheet refinement: open-ended paper, continuous reveal, whole-surface dragging and overflow scrolling

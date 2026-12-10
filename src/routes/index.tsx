@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { Flag, IconAuto, IconMoon, IconSun } from "@/components/sketch/Icons";
 import { SketchBox, SketchFrame } from "@/components/sketch/Sketch";
@@ -33,6 +33,20 @@ function Home() {
   const { lang, theme, game } = useAppState();
   const nav = useNavigate();
   const [langOpen, setLangOpen] = useState(false);
+  const langMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!langOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !langMenu.current?.contains(event.target)) setLangOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setLangOpen(false); };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [langOpen]);
 
   const play = () => {
     haptic.tap();
@@ -41,14 +55,14 @@ function Home() {
   };
 
   return (
-    <Screen>
-      <div className="flex items-start justify-center gap-8">
-        <div className="relative">
-          <button onClick={() => setLangOpen((v) => !v)} className="relative p-2" aria-label="language">
-            <Flag lang={lang} />
+    <Screen header={
+      <div className="flex items-center justify-between gap-2">
+        <div className="relative shrink-0" ref={langMenu}>
+          <button onClick={() => setLangOpen((v) => !v)} className="relative flex h-11 w-11 items-center justify-center" aria-label="language" aria-expanded={langOpen} aria-controls="language-list">
+            <Flag lang={lang} size={40} />
           </button>
           {langOpen && (
-            <SketchBox seed="langs" className="absolute left-1/2 -translate-x-1/2 top-12 z-20 flex flex-col bg-card p-1">
+            <SketchBox seed="langs" id="language-list" role="group" aria-label="Languages" className="absolute left-0 top-12 z-20 flex flex-col bg-card p-1">
               {LANGS.map((l) => (
                 <button
                   key={l}
@@ -56,24 +70,25 @@ function Home() {
                     actions.setLang(l);
                     setLangOpen(false);
                   }}
-                  className="flex items-center gap-2 px-3 py-1 font-hand text-xl uppercase"
+                  aria-label={l}
+                  className="flex h-11 w-12 items-center justify-center"
                 >
-                  <Flag lang={l} size={28} /> {l}
+                  <Flag lang={l} size={40} />
                 </button>
               ))}
             </SketchBox>
           )}
         </div>
-        <div className="relative flex gap-1 p-1" aria-label={t("theme")}>
+        <div className="relative flex shrink-0" aria-label={t("theme")}>
           {THEMES.map(({ id, Icon }) => (
-            <button key={id} onClick={() => actions.setTheme(id)} className="relative p-1.5" aria-label={id}>
+            <button key={id} onClick={() => actions.setTheme(id)} className="relative flex h-11 w-7 items-center justify-center" aria-label={id} aria-pressed={theme === id}>
               {theme === id && <SketchFrame seed={"th" + id} round={30} />}
               <Icon size={24} />
             </button>
           ))}
         </div>
       </div>
-
+    }>
       <div className="flex flex-1 flex-col items-center justify-center gap-2 pb-6">
         <h1 className="w-80 max-w-full" aria-label={t("title")}>
           <svg viewBox="0 0 320 90" className="w-full" aria-hidden>

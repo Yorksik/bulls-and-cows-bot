@@ -115,6 +115,32 @@
   font-family: var(--font-hand);
 }
 
+/* Device cutouts and Telegram's overlay are separate safe areas. */
+.notebook-controls {
+  padding-top: max(env(safe-area-inset-top, 0px), var(--app-device-top, 0px));
+  padding-left: max(1rem, var(--app-device-left, 0px));
+  padding-right: max(1rem, var(--app-device-right, 0px));
+}
+.notebook-content {
+  padding-top: max(0.25rem, calc(var(--app-device-top, env(safe-area-inset-top, 0px)) + var(--app-content-top, var(--tg-content-safe-area-inset-top, 0px))));
+}
+.notebook-content-with-header { padding-top: 0.25rem; }
+html[data-telegram-fullscreen="true"] .notebook-controls {
+  padding-left: max(96px, calc(var(--app-device-left, 0px) + var(--app-content-left, 0px)));
+  padding-right: max(72px, calc(var(--app-device-right, 0px) + var(--app-content-right, 0px)));
+}
+html[data-telegram-fullscreen="true"] .notebook-content-with-header {
+  padding-top: max(0.25rem, calc(var(--app-content-top, 44px) - 44px));
+}
+@media (max-width: 319px) {
+  html[data-telegram-fullscreen="true"] .notebook-controls {
+    padding-top: calc(var(--app-device-top, 0px) + var(--app-content-top, 44px));
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  html[data-telegram-fullscreen="true"] .notebook-content-with-header { padding-top: 0.25rem; }
+}
+
 @utility hatch {
   background-image: repeating-linear-gradient(
     -45deg,

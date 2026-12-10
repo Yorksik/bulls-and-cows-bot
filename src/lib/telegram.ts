@@ -4,6 +4,13 @@ type TgWebApp = {
   expand: () => void;
   requestFullscreen?: () => void;
   disableVerticalSwipes?: () => void;
+  isFullscreen?: boolean;
+  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  onEvent?: (event: string, callback: () => void) => void;
+  offEvent?: (event: string, callback: () => void) => void;
+  setHeaderColor?: (color: string) => void;
+  setBackgroundColor?: (color: string) => void;
   initDataUnsafe?: { user?: TgUser };
   HapticFeedback?: {
     impactOccurred: (s: "light" | "medium" | "heavy" | "rigid" | "soft") => void;
@@ -29,6 +36,40 @@ export function initTelegram() {
   } catch {
     /* not inside Telegram */
   }
+}
+
+// Native Telegram colors require hex, while the notebook uses CSS color tokens.
+export function syncTelegramTheme() {
+  const w = tg();
+  if (!w) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  ctx.fillRect(0, 0, 1, 1);
+  const rgb = ctx.getImageData(0, 0, 1, 1).data;
+  const color = "#" + Array.from(rgb).slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
+  for (const update of [w.setHeaderColor, w.setBackgroundColor]) {
+    try { update?.call(w, color); } catch { /* Older Telegram clients may reject custom colors. */ }
+  }
+}
+
+export function watchTelegramInsets() {
+  const w = tg();
+  if (!w) return;
+  const root = document.documentElement;
+  const update = () => {
+    root.dataset["telegramFullscreen"] = String(w.isFullscreen === true);
+    for (const side of ["top", "bottom", "left", "right"] as const) {
+      root.style.setProperty(`--app-device-${side}`, `${w.safeAreaInset?.[side] ?? 0}px`);
+      root.style.setProperty(`--app-content-${side}`, `${w.contentSafeAreaInset?.[side] ?? 0}px`);
+    }
+  };
+  const events = ["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"];
+  update();
+  for (const event of events) w.onEvent?.(event, update);
+  return () => { for (const event of events) w.offEvent?.(event, update); };
 }
 
 export function tgUser(): TgUser | undefined {

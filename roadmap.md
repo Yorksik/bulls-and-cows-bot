@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Telegram-themed home controls: readable flags, outside-tap dismissal, paper-colored native chrome and adaptive safe areas
+
 - [x] 1. Pen style, themes, bottom menu, home screen, single-player game (drag, radial digit/mark menus), stats + chart
 - [ ] Page-turn transition that follows the finger (Android-like) — next step
 - [ ] 2. Move secret + scoring to server (needs Lovable Cloud)

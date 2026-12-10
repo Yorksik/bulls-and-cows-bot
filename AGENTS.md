@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Keep Telegram color and inset synchronization in the shared shell; use paper tokens and native inset events so all screens avoid Telegram chrome without changing game logic.
 - Hand-drawn look comes from `src/components/sketch/*` (seeded wobbly SVG frames, hatching utilities); never use plain CSS borders for UI chrome — keeps the pen style consistent.
 - Pure game rules live in `src/lib/game.ts` with tests; UI/state never re-implements scoring — so server migration can reuse it.
 - Client state (settings, current game, history) is a localStorage external store in `src/lib/store.ts` until the backend exists — will be replaced by server data.

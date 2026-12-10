@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { actions, useAppState } from "@/lib/store";
 import { translate, type Key } from "@/lib/i18n";
-import { initTelegram } from "@/lib/telegram";
+import { initTelegram, syncTelegramTheme, watchTelegramInsets } from "@/lib/telegram";
 import { SketchFrame } from "@/components/sketch/Sketch";
 import { IconChat, IconFriends, IconGame, IconStats } from "@/components/sketch/Icons";
 import { cn } from "@/lib/utils";
@@ -16,12 +16,14 @@ function ThemeSync() {
   const { theme } = useAppState();
   useEffect(() => {
     initTelegram();
+    return watchTelegramInsets();
   }, []);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && mq.matches);
       document.documentElement.classList.toggle("dark", dark);
+      syncTelegramTheme();
     };
     apply();
     mq.addEventListener("change", apply);
@@ -68,13 +70,13 @@ export function BottomNav() {
   );
 }
 
-export function Screen({ children, className }: { children: ReactNode; className?: string }) {
+export function Screen({ children, className, header }: { children: ReactNode; className?: string; header?: ReactNode }) {
   return (
     <div className="mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden">
       <ThemeSync />
+      {header && <header className="notebook-controls relative z-30 shrink-0">{header}</header>}
       <main
-        className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4", className)}
-        style={{ paddingTop: "max(0.25rem, var(--tg-content-safe-area-inset-top, 0px), env(safe-area-inset-top))" }}
+        className={cn("notebook-content flex min-h-0 flex-1 flex-col overflow-y-auto px-4", header && "notebook-content-with-header", className)}
       >
         {children}
       </main>

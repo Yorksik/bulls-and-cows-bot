@@ -18,5 +18,10 @@ jobs:
           TOKEN: ${{ secrets.BROADCAST_TOKEN }}
           HOST: github.com
         run: |
-          git push "https://${TOKEN}@${HOST}/rovvoim107/telegram-bull-cow-showdown.git" HEAD:refs/heads/main
-
+          git config user.name "Main Repo Sync"
+          git config user.email "actions@github.com"
+          git clone "https://${TOKEN}@${HOST}/rovvoim107/telegram-bull-cow-showdown.git" dev_repo
+          rsync -av --delete --exclude='.git' --exclude='.github' ./ dev_repo/
+          cd dev_repo
+          git add .
+          git diff-index --quiet HEAD || (git commit -m "Sync updates from main repo" && git push)

@@ -1,0 +1,21 @@
+name: Sync Main to Dev Repos
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to dev repositories
+        env:
+          TOKEN: ${{ secrets.BROADCAST_TOKEN }}
+          HOST: github.com
+        run: |
+          git push "https://${TOKEN}@${HOST}/rovvoim107/telegram-bull-cow-showdown.git" HEAD:refs/heads/main --force

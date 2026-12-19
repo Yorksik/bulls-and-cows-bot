@@ -1,0 +1,24 @@
+name: Auto Merge Dev Branches to Main
+on:
+  push:
+    branches:
+      - 'dev-*'
+
+jobs:
+  merge-to-main:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge dev branch into main
+        run: |
+          git config user.name "GitHub Auto-Merge"
+          git config user.email "actions@github.com"
+          git fetch origin ${{ github.ref_name }}
+          git merge origin/${{ github.ref_name }} --allow-unrelated-histories -X theirs --no-edit
+          git push origin main

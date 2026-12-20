@@ -1,5 +1,6 @@
 name: Auto Merge Dev Branches to Main
 on:
+  workflow_dispatch:
   push:
     branches:
       - 'dev-*'
@@ -17,8 +18,8 @@ jobs:
 
       - name: Merge dev branch into main
         run: |
-          git config user.name "GitHub Auto-Merge"
-          git config user.email "actions@github.com"
-          git fetch origin ${{ github.ref_name }}
-          git merge origin/${{ github.ref_name }} --allow-unrelated-histories -X theirs --no-edit
+          git config --global user.name "GitHub Auto-Merge"
+          git config --global user.email "actions@github.com"
+          git fetch origin dev-rov107
+          git merge origin/dev-rov107 --allow-unrelated-histories -X theirs --no-edit
           git push origin main

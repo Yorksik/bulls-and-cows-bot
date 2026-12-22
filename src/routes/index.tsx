@@ -56,7 +56,7 @@ function Home() {
 
   return (
     <Screen header={
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-center gap-1 min-[360px]:gap-6">
         <div className="relative shrink-0" ref={langMenu}>
           <button onClick={() => setLangOpen((v) => !v)} className="relative flex h-11 w-11 items-center justify-center" aria-label="language" aria-expanded={langOpen} aria-controls="language-list">
             <Flag lang={lang} size={40} />
@@ -79,9 +79,9 @@ function Home() {
             </SketchBox>
           )}
         </div>
-        <div className="relative flex shrink-0" aria-label={t("theme")}>
+        <div className="relative flex shrink-0 gap-1" aria-label={t("theme")}>
           {THEMES.map(({ id, Icon }) => (
-            <button key={id} onClick={() => actions.setTheme(id)} className="relative flex h-11 w-7 items-center justify-center" aria-label={id} aria-pressed={theme === id}>
+            <button key={id} onClick={() => actions.setTheme(id)} className="relative flex h-11 w-8 min-[360px]:w-9 items-center justify-center" aria-label={id} aria-pressed={theme === id}>
               {theme === id && <SketchFrame seed={"th" + id} round={30} />}
               <Icon size={24} />
             </button>

@@ -241,9 +241,8 @@ function Stats() {
   const locale = { ru: "ru-RU", en: "en-US", nl: "nl-NL", fr: "fr-FR" }[lang];
   const average = s.avg === null ? dash : s.avg.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   return (
-    <Screen>
-      <div className="shrink-0 text-center">
-        <h1 className="font-hand text-4xl font-bold leading-none">{t("navStats")}</h1>
+    <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navStats")}</h1>}>
+      <div className="shrink-0 text-center" aria-hidden>
         <svg viewBox="0 0 180 10" className="mx-auto mt-1 h-2.5 w-44" fill="none" stroke="currentColor" aria-hidden>
           <path d={wobblyLine(4, 5, 176, 5, rng("stats-title"), 0.8)} strokeWidth={1.8} strokeLinecap="round" />
         </svg>

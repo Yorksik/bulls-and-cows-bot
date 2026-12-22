@@ -19,8 +19,7 @@ export const Route = createFileRoute("/chat")({
 function Chat() {
   const t = useT();
   return (
-    <Screen>
-      <h1 className="shrink-0 text-center font-hand text-4xl font-bold leading-none">{t("navChat")}</h1>
+    <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navChat")}</h1>}>
       <SketchBox seed="chat-empty" variant="dashed" className="mt-6 p-6 text-center font-hand text-2xl opacity-80">
         {t("chatSoon")}
       </SketchBox>

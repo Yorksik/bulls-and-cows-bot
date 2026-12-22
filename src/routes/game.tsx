@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton, SketchFrame, SketchRing } from "@/components/sketch/Sketch";
@@ -121,6 +122,7 @@ function GamePage() {
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [rules, setRules] = useState(false);
+  const [dismissedWin, setDismissedWin] = useState<string | null>(null);
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -370,23 +372,17 @@ function GamePage() {
               <IconSendArrow size={36} active={full} />
             </button>
           </div>
-        ) : (
+        ) : game.status === "gave_up" ? (
           <SketchBox seed="result" className="anim-pop mt-2 p-4 text-center">
-            <div className="font-hand text-4xl font-bold">{game.status === "won" ? t("won") : t("over")}</div>
+            <div className="font-hand text-4xl font-bold">{t("over")}</div>
             <div className="mt-1 text-lg">
               {t("answer")}:{" "}
               <span className={cn("relative inline-block px-2 font-hand text-3xl tracking-widest", game.status === "gave_up" && "line-through")}>
                 {game.secret}
-                {game.status === "won" && <SketchRing seed="ans" className="scale-x-125" />}
               </span>
             </div>
-            {game.status === "won" && (
-              <div className="font-hand text-2xl">
-                {game.guesses.length} {t("inMoves")}
-              </div>
-            )}
           </SketchBox>
-        )}
+        ) : null}
       </div>
       {demo && <FriendSheet name={t("friendName")} secret={demo.secret} moves={demo.moves} />}
       </div>
@@ -403,6 +399,24 @@ function GamePage() {
           <IconQuestion size={30} />
         </SketchButton>
       </div>
+
+      <Dialog.Root open={game.status === "won" && dismissedWin !== game.id} onOpenChange={(open) => { if (!open) setDismissedWin(game.id); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-game-scrim" />
+          <Dialog.Content asChild aria-describedby="win-description">
+            <SketchBox seed="win-result" paper className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 p-5 text-center">
+              <Dialog.Title className="font-hand text-4xl font-bold">{t("won")}</Dialog.Title>
+              <Dialog.Description id="win-description" asChild>
+                <div className="mt-2">
+                  <div className="text-lg">{t("answer")}: <span className="relative inline-block px-2 font-hand text-3xl tracking-widest">{game.secret}<SketchRing seed="win-answer" className="scale-x-125" /></span></div>
+                  <div className="mt-2 font-hand text-2xl">{game.guesses.length} {t("inMoves")}</div>
+                </div>
+              </Dialog.Description>
+              <SketchButton seed="win-close" className="mt-4 w-full" onClick={() => setDismissedWin(game.id)}>{t("close")}</SketchButton>
+            </SketchBox>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {drag && (
         <div

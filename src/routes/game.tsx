@@ -269,19 +269,18 @@ function GamePage() {
   if (!game) return <Screen>{null}</Screen>;
 
   return (
-    <Screen className="px-3">
-      {/* header */}
-      <h1 className="flex shrink-0 items-center justify-center gap-2 font-hand text-3xl font-bold leading-none">
-        {t("hello")}
+    <Screen className="px-3" header={
+      <h1 className="flex h-11 min-w-0 items-center justify-center gap-1 font-hand text-xl min-[360px]:text-2xl font-bold leading-none">
+        <span className="shrink-0">{t("hello")}</span>
         {name?.photo && (
-          <span className="relative inline-block h-8 w-8">
-            <img src={name.photo} alt="" className="h-8 w-8 rounded-full object-cover" />
+          <span className="relative inline-block h-6 w-6 shrink-0">
+            <img src={name.photo} alt="" className="h-6 w-6 rounded-full object-cover" />
             <SketchRing seed="me" />
           </span>
         )}
-        <span>{name?.name || t("player")}!</span>
+        <span className="min-w-0 truncate" title={name?.name || t("player")}>{name?.name || t("player")}!</span>
       </h1>
-
+    }>
       {/* digit row */}
       <div className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
         {DIGITS.map((d) => (

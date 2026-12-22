@@ -1,0 +1,51 @@
+name: Broadcast
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: broadcast
+  cancel-in-progress: false
+env:
+  REPOS: >-
+    rovvoim101/dev-rov101 rovvoim102/dev-rov102 rovvoim103/dev-rov103
+    rovvoim104/dev-rov104 rovvoim105/dev-rov105 rovvoim106/dev-rov106
+    rovvoim107/dev-rov107 rovvoim108/dev-rov108 rovvoim109/dev-rov109
+    rovvoim110/dev-rov110
+jobs:
+  broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          EXC="--exclude=.git --exclude=.github --exclude=.env --exclude=/supabase/config.toml --exclude=/src/integrations/supabase/client.ts"
+          git config --global user.name sync-bot
+          git config --global user.email sync-bot@users.noreply.github.com
+          SHA=$(git rev-parse HEAD)
+          sync_one() {
+            R=$1
+            rm -rf /tmp/dev /tmp/base
+            git clone -q https://x-access-token:$TOKEN@github.com/$R.git /tmp/dev || { echo "::warning::$R недоступен, пропуск"; return 0; }
+            BASE=$(git -C /tmp/dev log --grep='^Upstream-SHA:' -1 --format=%B | sed -n 's/^Upstream-SHA: //p')
+            if [ -z "$BASE" ]; then echo "нет метки Sync, пропуск"; return 0; fi
+            if [ "$BASE" = "$SHA" ]; then echo "уже актуально"; return 0; fi
+            git worktree add -q --detach /tmp/base $BASE || { echo "::error::$R: база не найдена"; return 1; }
+            CHANGES=$(rsync -rcni --delete $EXC /tmp/base/ /tmp/dev/)
+            git worktree remove --force /tmp/base
+            if [ -n "$CHANGES" ]; then echo "::warning::$R: есть неотправленная работа, пропуск"; return 0; fi
+            rsync -a --delete $EXC "$GITHUB_WORKSPACE/" /tmp/dev/ || return 1
+            git -C /tmp/dev add -A
+            git -C /tmp/dev commit --allow-empty -qm "Sync from main" -m "Upstream-SHA: $SHA" || return 1
+            git -C /tmp/dev push -q origin HEAD:main || return 1
+            echo "обновлён"
+          }
+          FAILED=0
+          for R in $REPOS; do
+            echo "== $R"
+            sync_one "$R" || FAILED=1
+          done
+          exit $FAILED

@@ -36,7 +36,7 @@ export function DigitGlyph({ d, mark, className }: { d: string; mark?: Mark | un
   );
 }
 
-export function MarkIcon({ mark }: { mark: Mark | "cancel" }) {
+export function MarkIcon({ mark, digit }: { mark: Mark | "cancel"; digit: string }) {
   return (
     <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
       {mark === "cancel" && (
@@ -47,25 +47,25 @@ export function MarkIcon({ mark }: { mark: Mark | "cancel" }) {
       )}
       {mark === "no" && (
         <>
-          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }} opacity={0.6}>5</text>
+          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }} opacity={0.6}>{digit}</text>
           <path d="M9 31 C16 23 24 16 31 9" strokeWidth={2.4} stroke="var(--destructive)" />
         </>
       )}
       {mark === "yes" && (
         <>
-          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>5</text>
+          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>{digit}</text>
           <path d="M20 6 C28 6 33.4 12.6 33 20.4 C32.6 28 26.6 33.4 19.6 33.2 C12 33 6.6 27 6.8 19.6 C7 12.4 12.6 6.6 21.4 6.8" strokeWidth={2} stroke="var(--bull)" />
         </>
       )}
       {mark === "maybe" && (
         <>
-          <text x="17" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>5</text>
+          <text x="17" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>{digit}</text>
           <text x="31" y="17" fontSize="18" textAnchor="middle" fill="var(--cow)" stroke="none" style={{ fontFamily: "var(--font-hand)", fontWeight: 700 }}>?</text>
         </>
       )}
       {mark === "place" && (
         <>
-          <text x="17" y="27" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>5</text>
+          <text x="17" y="27" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>{digit}</text>
           <path d="M31 4 L32.8 8.6 L37.6 9 L34 12 L35 16.6 L31 14.2 L27 16.6 L28 12 L24.4 9 L29.2 8.6 Z" fill="var(--bull)" stroke="var(--bull)" strokeWidth={0.8} />
           <path d="M8 32.5 C15 31.6 21 32 27 32.2" strokeWidth={2.2} stroke="var(--bull)" />
         </>

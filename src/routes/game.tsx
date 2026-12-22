@@ -248,7 +248,7 @@ function GamePage() {
       ["maybe", 216],
       ["no", 288],
     ];
-    return items.map(([k, a]) => ({ key: k, angle: a, span: 72, content: <MarkIcon mark={k} /> }));
+    return items.map(([k, a]) => ({ key: k, angle: a, span: 72, content: <MarkIcon mark={k} digit={menu.digit!} /> }));
   }, [menu, cells, marks]);
 
   const pick = (key: string) => {
@@ -448,7 +448,7 @@ function GamePage() {
             <div className="mt-3 flex flex-wrap gap-3 text-sm">
               {(["no", "yes", "maybe", "place"] as Mark[]).map((m) => (
                 <span key={m} className="flex items-center">
-                  <MarkIcon mark={m} />
+                  <MarkIcon mark={m} digit="5" />
                 </span>
               ))}
             </div>

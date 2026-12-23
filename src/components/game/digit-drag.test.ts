@@ -5,8 +5,9 @@ import { applyDrop, dragCardCenter, isFarFromCells, pickDropCell, type Box } fro
 const boxes: Box[] = [0, 1, 2, 3].map((i) => ({ left: 40 + i * 54, top: 300, width: 50, height: 50 }));
 
 describe("digit drag", () => {
-  it("chooses the cell under the visible card, 48px above the finger", () => {
-    const finger = { x: 65, y: 390 }; // finger is below the row, the card is on cell 0
+  it("chooses the cell under the visible card, 80px above the finger", () => {
+    const finger = { x: 65, y: 405 }; // finger is below the row, the card is on cell 0
+    expect(dragCardCenter(finger.x, finger.y)).toEqual({ x: 65, y: 325 });
     expect(pickDropCell(dragCardCenter(finger.x, finger.y), boxes, null)).toBe(0);
     expect(pickDropCell(finger, boxes, null)).toBe(null);
   });

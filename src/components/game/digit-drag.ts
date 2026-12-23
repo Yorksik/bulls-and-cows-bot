@@ -3,7 +3,7 @@ export type Box = { left: number; top: number; width: number; height: number };
 export type Point = { x: number; y: number };
 
 export const DRAG_START = 14; // px of finger travel before a press becomes a drag
-export const DRAG_LIFT = 48; // px the card floats above the finger
+export const DRAG_LIFT = 80; // px the card floats above the finger
 export const DRAG_REACH = 28; // px around a cell where the magnet starts
 export const DRAG_SWITCH = 9; // px another cell must be closer by to take over
 export const DRAG_CLEAR = 60; // px away from the row before a cell is emptied

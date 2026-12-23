@@ -11,6 +11,7 @@ import { DIGITS, isValidGuess, makeSecret, score, type Mark } from "@/lib/game";
 import { FriendSheet, type FriendMove } from "@/components/game/FriendSheet";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
+import { applyDrop, dragCardCenter, DRAG_LIFT, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 
@@ -29,14 +30,14 @@ export const Route = createFileRoute("/game")({
 });
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
-type Drag = { digit: string; src: Src; x: number; y: number };
+type Drag = { digit: string; src: Src; x: number; y: number; ox: number; oy: number; settle?: { x: number; y: number; fade: boolean } };
 type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?: number; digit?: string };
 
 // Press helper: tap / long-press (menu) / move (drag)
 function usePress(opts: {
   onTap: (el: HTMLElement) => void;
   onLong: (el: HTMLElement) => void;
-  onDragStart?: ((x: number, y: number) => void) | undefined;
+  onDragStart?: ((x: number, y: number, el: HTMLElement) => void) | undefined;
 }) {
   return (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
@@ -52,12 +53,12 @@ function usePress(opts: {
     }, 380);
     const move = (ev: PointerEvent) => {
       if (done) return;
-      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > DRAG_START) {
         done = true;
         cleanup();
         if (opts.onDragStart) {
           haptic.tap();
-          opts.onDragStart(ev.clientX, ev.clientY);
+          opts.onDragStart(ev.clientX, ev.clientY, el);
         }
       }
     };
@@ -96,7 +97,7 @@ function DraggableDigit({
   d: string;
   mark?: Mark | undefined;
   src: Src;
-  onDrag: (d: string, src: Src, x: number, y: number) => void;
+  onDrag: (d: string, src: Src, x: number, y: number, el: HTMLElement) => void;
   onMenu: (m: Menu) => void;
   className?: string;
   children?: ReactNode;
@@ -104,7 +105,7 @@ function DraggableDigit({
   const press = usePress({
     onTap: (el) => onMenu({ kind: "mark", ...center(el), drag: false, digit: d }),
     onLong: (el) => onMenu({ kind: "mark", ...center(el), drag: true, digit: d }),
-    onDragStart: (x, y) => onDrag(d, src, x, y),
+    onDragStart: (x, y, el) => onDrag(d, src, x, y, el),
   });
   return (
     <div onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
@@ -167,17 +168,16 @@ function GamePage() {
   const playing = game?.status === "playing";
   const full = cells.every(Boolean);
 
-  // drag tracking
+  // drag tracking: the visible card (not the finger) chooses the cell
+  const settling = drag?.settle != null;
   useEffect(() => {
-    if (!drag) return;
-    const cellAt = (x: number, y: number) => {
-      const el = document.elementFromPoint(x, y)?.closest("[data-cell]") as HTMLElement | null;
-      return el ? Number(el.dataset["cell"]) : null;
-    };
+    if (!drag || settling) return;
+    const boxes = Array.from(document.querySelectorAll<HTMLElement>("[data-cell]")).map((el) => el.getBoundingClientRect());
+    const fromCell = drag.src.kind === "cell" ? drag.src.index : null;
     let last: number | null = null;
     const move = (e: PointerEvent) => {
       setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY } : d));
-      const c = cellAt(e.clientX, e.clientY);
+      const c = pickDropCell(dragCardCenter(e.clientX, e.clientY), boxes, last);
       if (c !== last) {
         last = c;
         setHoverCell(c);
@@ -185,38 +185,44 @@ function GamePage() {
       }
     };
     const up = (e: PointerEvent) => {
-      const target = cellAt(e.clientX, e.clientY);
-      setCells((prev) => {
-        const next = [...prev];
-        if (drag.src.kind === "cell") {
-          const s = drag.src.index;
-          if (target === null) next[s] = null;
-          else { const a = next[s] ?? null; next[s] = next[target] ?? null; next[target] = a; }
-        } else if (target !== null) {
-          const k = next.indexOf(drag.digit);
-          if (k >= 0) next[k] = null;
-          next[target] = drag.digit;
-        }
-        return next;
-      });
+      const p = dragCardCenter(e.clientX, e.clientY);
+      const target = pickDropCell(p, boxes, last);
+      const far = isFarFromCells(p, boxes);
+      const box = target !== null ? boxes[target] : undefined;
+      const clear = !box && fromCell !== null && far;
+      const to = box
+        ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+        : clear
+          ? p
+          : { x: drag.ox, y: drag.oy };
+      setHoverCell(target);
+      setDrag((d) => (d ? { ...d, settle: { ...to, fade: clear } } : d));
       if (target !== null) haptic.tap();
+      window.setTimeout(() => {
+        setCells((prev) => applyDrop(prev, drag.digit, fromCell, target, far));
+        setDrag(null);
+        setHoverCell(null);
+      }, DRAG_SETTLE_MS);
+    };
+    const cancel = () => {
       setDrag(null);
       setHoverCell(null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    window.addEventListener("pointercancel", cancel);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointercancel", cancel);
     };
-  }, [drag?.digit, drag?.src.kind, drag?.src.index]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [drag?.digit, drag?.src.kind, drag?.src.index, settling]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startDrag = useCallback(
-    (d: string, src: Src, x: number, y: number) => {
+    (d: string, src: Src, x: number, y: number, el: HTMLElement) => {
       if (!playing) return;
-      setDrag({ digit: d, src, x, y });
+      const o = center(el);
+      setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y });
     },
     [playing],
   );
@@ -357,6 +363,8 @@ function GamePage() {
                   value={c}
                   mark={c ? marks[c] : undefined}
                   hover={hoverCell === i}
+                  preview={drag && hoverCell === i ? drag.digit : null}
+                  lifted={drag?.src.kind === "cell" && drag.src.index === i}
                   onMenu={setMenu}
                   onDrag={startDrag}
                 />
@@ -420,8 +428,18 @@ function GamePage() {
 
       {drag && (
         <div
-          className="pointer-events-none fixed z-50 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 scale-110 items-center justify-center bg-card font-hand text-4xl text-ink shadow-lg"
-          style={{ left: drag.x, top: drag.y - 24, borderRadius: 12 }}
+          data-testid="drag-card"
+          className="pointer-events-none fixed z-50 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-card font-hand text-4xl text-ink shadow-lg"
+          style={{
+            left: drag.settle ? drag.settle.x : drag.x,
+            top: drag.settle ? drag.settle.y : drag.y - DRAG_LIFT,
+            borderRadius: 12,
+            scale: drag.settle ? "1" : "1.15",
+            opacity: drag.settle?.fade ? 0 : 1,
+            transition: drag.settle
+              ? `left ${DRAG_SETTLE_MS}ms ease-out, top ${DRAG_SETTLE_MS}ms ease-out, scale ${DRAG_SETTLE_MS}ms ease-out, opacity ${DRAG_SETTLE_MS}ms ease-out`
+              : "scale 120ms ease-out",
+          }}
         >
           <SketchFrame seed="ghost" round={16} />
           {drag.digit}
@@ -467,6 +485,8 @@ function Cell({
   value,
   mark,
   hover,
+  preview,
+  lifted,
   onMenu,
   onDrag,
 }: {
@@ -474,8 +494,10 @@ function Cell({
   value: string | null;
   mark?: Mark | undefined;
   hover: boolean;
+  preview?: string | null;
+  lifted?: boolean;
   onMenu: (m: Menu) => void;
-  onDrag: (d: string, src: Src, x: number, y: number) => void;
+  onDrag: (d: string, src: Src, x: number, y: number, el: HTMLElement) => void;
 }) {
   const press = usePress({
     onTap: (el) => onMenu({ kind: "digit", ...center(el), drag: false, cell: index }),
@@ -483,7 +505,7 @@ function Cell({
       value
         ? onMenu({ kind: "mark", ...center(el), drag: true, digit: value })
         : onMenu({ kind: "digit", ...center(el), drag: true, cell: index }),
-    onDragStart: value ? (x, y) => onDrag(value, { kind: "cell", index }, x, y) : undefined,
+    onDragStart: value ? (x, y, el) => onDrag(value, { kind: "cell", index }, x, y, el) : undefined,
   });
   return (
     <div
@@ -497,11 +519,15 @@ function Cell({
     >
       <span aria-hidden className={cn("absolute inset-[5px] rounded-lg", hover ? "hatch" : "hatch-light")} />
       <SketchFrame seed={"c" + index} round={16} />
-      {value && (
-        <span key={value} className="anim-pop relative h-full w-full">
+      {preview ? (
+        <span data-testid="drop-preview" className="relative h-full w-full opacity-45">
+          <DigitGlyph d={preview} />
+        </span>
+      ) : value ? (
+        <span key={value} className={cn("anim-pop relative h-full w-full transition-opacity", lifted && "opacity-30")}>
           <DigitGlyph d={value} mark={mark} />
         </span>
-      )}
+      ) : null}
     </div>
   );
 }

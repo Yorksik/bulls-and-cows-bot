@@ -17,3 +17,5 @@
 - [x] Opponent sheet: dim only the move area when expanded, close by tapping the shade, swipe both directions, compact stacked bull/cow results
 
 - [x] Opponent sheet refinement: open-ended paper, continuous reveal, whole-surface dragging and overflow scrolling
+- [x] Digit dragging follows the visible card: 14 px start, card 48 px above the finger, magnet with preview, misses return, a cell empties only when carried far away
+- [ ] Radial menu hidden by the finger — alternatives discussed (arc above the finger, flat strip, direct input); waiting for the user's choice

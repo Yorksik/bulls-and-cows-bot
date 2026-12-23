@@ -11,7 +11,9 @@ type TgWebApp = {
   offEvent?: (event: string, callback: () => void) => void;
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
-  initDataUnsafe?: { user?: TgUser };
+  initData?: string;
+  initDataUnsafe?: { user?: TgUser; start_param?: string };
+  openTelegramLink?: (url: string) => void;
   HapticFeedback?: {
     impactOccurred: (s: "light" | "medium" | "heavy" | "rigid" | "soft") => void;
     selectionChanged: () => void;

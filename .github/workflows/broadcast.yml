@@ -23,6 +23,7 @@ jobs:
           TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           EXC="--exclude=.git --exclude=.github --exclude=.env --exclude=/supabase/config.toml --exclude=/src/integrations/supabase/client.ts"
+          if [ -z "$TOKEN" ]; then echo "::error::SYNC_TOKEN не задан"; exit 1; fi
           git config --global user.name sync-bot
           git config --global user.email sync-bot@users.noreply.github.com
           SHA=$(git rev-parse HEAD)

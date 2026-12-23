@@ -349,7 +349,7 @@ function GamePage() {
               <SketchRing seed="cur" />
               {game.guesses.length + 1}
             </div>
-            <div className="grid flex-1 grid-cols-4 gap-2">
+            <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
               {cells.map((c, i) => (
                 <Cell
                   key={i}
@@ -365,11 +365,11 @@ function GamePage() {
             <button
               onClick={submit}
               disabled={!full}
-              className={cn("relative flex h-14 w-16 shrink-0 items-center justify-center transition-colors", full ? "text-ink" : "text-ink-soft")}
+              className={cn("relative flex h-12 w-11 shrink-0 items-center justify-center transition-colors", full ? "text-ink" : "text-ink-soft")}
               aria-label="submit"
             >
               <SketchFrame seed="send" round={22} key={String(full)} animate={full} />
-              <IconSendArrow size={36} active={full} />
+              <IconSendArrow size={28} active={full} />
             </button>
           </div>
         ) : game.status === "gave_up" ? (

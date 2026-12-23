@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox } from "@/components/sketch/Sketch";
-import { chartAxisRange, computeStats } from "@/lib/game";
+import { chartAxisRange, chartYAxisValues, computeStats } from "@/lib/game";
 import { useAppState } from "@/lib/store";
 import { rng, wobblyLine } from "@/lib/sketch";
 import { cn } from "@/lib/utils";
@@ -105,6 +105,7 @@ function Chart({ histogram }: { histogram: Record<number, number> }) {
   const [selected, setSelected] = useState<{ move: number; id: number } | null>(null);
   const tapId = useRef(0);
   const max = Math.max(...Object.values(histogram));
+  const yValues = chartYAxisValues(histogram);
   const { from, to } = chartAxisRange(histogram);
   const cols = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const W = 320;
@@ -148,13 +149,13 @@ function Chart({ histogram }: { histogram: Record<number, number> }) {
       <text x={left + 3} y={14} fontSize="13" fill="currentColor" stroke="none" className="font-hand" opacity={0.7}>
         {t("chartGames")}
       </text>
-      {[...Array(max)].map((_, i) => {
-        const y = H - ((i + 1) / max) * (H - top);
+      {yValues.map((value) => {
+        const y = H - (value / max) * (H - top);
         return (
-          <g key={i}>
+          <g key={value}>
             <path d={wobblyLine(left, y, W - right, y, r, 0.45)} strokeWidth={0.8} strokeDasharray="3 5" opacity={0.2} />
             <text x={left - 9} y={y + 4} fontSize="12" fill="currentColor" stroke="none" textAnchor="end" className="font-hand">
-              {i + 1}
+              {value}
             </text>
           </g>
         );

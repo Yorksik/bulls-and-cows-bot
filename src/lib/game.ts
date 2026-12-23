@@ -36,6 +36,12 @@ export function chartAxisRange(histogram: Record<number, number>) {
   return { from, to };
 }
 
+export function chartYAxisValues(histogram: Record<number, number>) {
+  return [...new Set(Object.values(histogram).filter((value) => Number.isFinite(value) && value > 0))].sort(
+    (a, b) => a - b,
+  );
+}
+
 export type FinishedGame = { id: string; moves: number; result: "won" | "gave_up"; at: number };
 
 export function computeStats(games: FinishedGame[]) {

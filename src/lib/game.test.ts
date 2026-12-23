@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartAxisRange, computeStats, isValidGuess, makeSecret, score } from "./game";
+import { chartAxisRange, chartYAxisValues, computeStats, isValidGuess, makeSecret, score } from "./game";
 
 describe("game rules", () => {
   it("secret has 4 distinct digits and may start with 0", () => {
@@ -41,5 +41,12 @@ describe("game rules", () => {
   });
   it("chart axis keeps a fallback for empty statistics", () => {
     expect(chartAxisRange({})).toEqual({ from: 1, to: 8 });
+  });
+  it("Y axis shows only unique column heights in ascending order", () => {
+    expect(chartYAxisValues({ 5: 10, 6: 2, 7: 7, 8: 4, 9: 2 })).toEqual([2, 4, 7, 10]);
+  });
+  it("Y axis leaves zero at the origin instead of duplicating it among column heights", () => {
+    expect(chartYAxisValues({ 5: 0, 6: 4 })).toEqual([4]);
+    expect(chartYAxisValues({})).toEqual([]);
   });
 });

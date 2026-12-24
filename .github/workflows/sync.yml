@@ -1,0 +1,28 @@
+name: Sync
+on: workflow_dispatch
+permissions:
+  contents: write
+env:
+  UPSTREAM: Yorksik/bulls-and-cows-bot
+jobs:
+  sync:
+    if: github.repository != 'Yorksik/bulls-and-cows-bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - env:
+          TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          EXC="--exclude=.git --exclude=.github --exclude=.env --exclude=/supabase/config.toml --exclude=/src/integrations/supabase/client.ts"
+          if [ -z "$TOKEN" ]; then echo "::error::SYNC_TOKEN не задан"; exit 1; fi
+          git config user.name sync-bot
+          git config user.email sync-bot@users.noreply.github.com
+          git push -q origin HEAD:refs/heads/backup/$(date +%Y%m%d-%H%M%S)
+          git clone -q --depth 1 --branch main https://x-access-token:$TOKEN@github.com/$UPSTREAM.git /tmp/up
+          SHA=$(git -C /tmp/up rev-parse HEAD)
+          rsync -a --delete $EXC /tmp/up/ ./
+          git add -A
+          git commit --allow-empty -qm "Sync from main" -m "Upstream-SHA: $SHA"
+          git push -q origin main

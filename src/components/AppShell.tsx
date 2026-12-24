@@ -1,8 +1,9 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { actions, useAppState } from "@/lib/store";
 import { translate, type Key } from "@/lib/i18n";
-import { initTelegram, syncTelegramTheme, watchTelegramInsets } from "@/lib/telegram";
+import { initTelegram, syncTelegramTheme, tg, watchTelegramInsets } from "@/lib/telegram";
+import { DUEL_CODE } from "@/lib/duel";
 import { SketchFrame } from "@/components/sketch/Sketch";
 import { IconChat, IconFriends, IconGame, IconStats } from "@/components/sketch/Icons";
 import { cn } from "@/lib/utils";
@@ -14,10 +15,17 @@ export function useT() {
 
 function ThemeSync() {
   const { theme } = useAppState();
+  const navigate = useNavigate();
   useEffect(() => {
     initTelegram();
+    // A duel invitation opened through the bot lands on the duel once per launch.
+    const invite = tg()?.initDataUnsafe?.start_param?.replace(/^d_/, "").toUpperCase();
+    if (invite && DUEL_CODE.test(invite) && sessionStorage.getItem("bc-invite") !== invite) {
+      sessionStorage.setItem("bc-invite", invite);
+      void navigate({ to: "/duel/$code", params: { code: invite } });
+    }
     return watchTelegramInsets();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
@@ -47,7 +55,7 @@ export function BottomNav() {
     <nav className="relative mx-3 mb-3 grid grid-cols-4 gap-1 px-1 py-1 text-ink" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
       <SketchFrame seed="nav" round={14} />
       {NAV.map(({ to, key, Icon, match }) => {
-        const active = match.includes(path);
+        const active = match.includes(path) || (to === "/friends" && path.startsWith("/duel/"));
         const target = to === "/" && game?.status === "playing" && path !== "/game" ? "/game" : to;
         return (
           <Link

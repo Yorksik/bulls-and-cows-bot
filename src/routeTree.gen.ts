@@ -14,6 +14,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as StatsRouteImport } from './routes/stats'
+import { Route as DuelCodeRouteImport } from './routes/duel.$code'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const StatsRoute = StatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DuelCodeRoute = DuelCodeRouteImport.update({
+  id: '/duel/$code',
+  path: '/duel/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTelegramWebhookRoute =
   ApiPublicTelegramWebhookRouteImport.update({
     id: '/api/public/telegram/webhook',
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/stats': typeof StatsRoute
+  '/duel/$code': typeof DuelCodeRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/stats': typeof StatsRoute
+  '/duel/$code': typeof DuelCodeRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/stats': typeof StatsRoute
+  '/duel/$code': typeof DuelCodeRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/friends'
     | '/game'
     | '/stats'
+    | '/duel/$code'
     | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/friends'
     | '/game'
     | '/stats'
+    | '/duel/$code'
     | '/api/public/telegram/webhook'
   id:
     | '__root__'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/friends'
     | '/game'
     | '/stats'
+    | '/duel/$code'
     | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   FriendsRoute: typeof FriendsRoute
   GameRoute: typeof GameRoute
   StatsRoute: typeof StatsRoute
+  DuelCodeRoute: typeof DuelCodeRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
@@ -146,6 +159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/duel/$code': {
+      id: '/duel/$code'
+      path: '/duel/$code'
+      fullPath: '/duel/$code'
+      preLoaderRoute: typeof DuelCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/webhook': {
       id: '/api/public/telegram/webhook'
       path: '/api/public/telegram/webhook'
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   FriendsRoute: FriendsRoute,
   GameRoute: GameRoute,
   StatsRoute: StatsRoute,
+  DuelCodeRoute: DuelCodeRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { createHmac, generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { verifyInitData } from "./telegram-auth.server";

@@ -6,14 +6,9 @@ on:
 concurrency:
   group: broadcast
   cancel-in-progress: false
-env:
-  REPOS: >-
-    rovvoim101/dev-rov101 rovvoim102/dev-rov102 rovvoim103/dev-rov103
-    rovvoim104/dev-rov104 rovvoim105/dev-rov105 rovvoim106/dev-rov106
-    rovvoim107/dev-rov107 rovvoim108/dev-rov108 rovvoim109/dev-rov109
-    rovvoim110/dev-rov110
 jobs:
   broadcast:
+    if: github.repository == 'Yorksik/bulls-and-cows-bot'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,28 +16,57 @@ jobs:
           fetch-depth: 0
       - env:
           TOKEN: ${{ secrets.SYNC_TOKEN }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           EXC="--exclude=.git --exclude=.github --exclude=.env --exclude=/supabase/config.toml --exclude=/src/integrations/supabase/client.ts"
           if [ -z "$TOKEN" ]; then echo "::error::SYNC_TOKEN не задан"; exit 1; fi
           git config --global user.name sync-bot
           git config --global user.email sync-bot@users.noreply.github.com
           SHA=$(git rev-parse HEAD)
+          VER=$(git tag --points-at "$SHA" | head -1)
+          for ID in $(gh api user/repository_invitations --jq '.[] | select(.repository.name | startswith("dev-rov")) | .id'); do
+            gh api -X PATCH "user/repository_invitations/$ID" --silent && echo "принято приглашение $ID"
+          done
+          REPOS=$(gh api --paginate "user/repos?affiliation=collaborator&per_page=100" --jq '.[].full_name' | grep '/dev-rov' | tr '\n' ' ' || true)
+          echo "Репозитории: $REPOS"
+          copy_wf() {
+            mkdir -p /tmp/dev/.github/workflows
+            cp "$GITHUB_WORKSPACE/.github/workflows/handoff.yml" "$GITHUB_WORKSPACE/.github/workflows/sync.yml" /tmp/dev/.github/workflows/
+            rm -f /tmp/dev/.github/workflows/broadcast.yml
+          }
           sync_one() {
             R=$1
             rm -rf /tmp/dev /tmp/base
             git clone -q https://x-access-token:$TOKEN@github.com/$R.git /tmp/dev || { echo "::warning::$R недоступен, пропуск"; return 0; }
             BASE=$(git -C /tmp/dev log --grep='^Upstream-SHA:' -1 --format=%B | sed -n 's/^Upstream-SHA: //p')
-            if [ -z "$BASE" ]; then echo "нет метки Sync, пропуск"; return 0; fi
-            if [ "$BASE" = "$SHA" ]; then echo "уже актуально"; return 0; fi
-            git worktree add -q --detach /tmp/base $BASE || { echo "::error::$R: база не найдена"; return 1; }
-            CHANGES=$(rsync -rcni --delete $EXC /tmp/base/ /tmp/dev/)
-            git worktree remove --force /tmp/base
-            if [ -n "$CHANGES" ]; then echo "::warning::$R: есть неотправленная работа, пропуск"; return 0; fi
+            UNSENT=""
+            if [ -z "$BASE" ]; then
+              echo "первая синхронизация, старый код сохраняется в backup"
+              git -C /tmp/dev push -q origin HEAD:refs/heads/backup/onboarding-$(date +%Y%m%d-%H%M%S) || return 1
+            else
+              git worktree add -q --detach /tmp/base $BASE || { echo "::error::$R: база не найдена"; return 1; }
+              UNSENT=$(rsync -rcni --delete $EXC /tmp/base/ /tmp/dev/)
+              git worktree remove --force /tmp/base
+              if [ -n "$UNSENT" ]; then
+                echo "::warning::$R: несданная работа сохранена в backup/unsent, репозиторий будет перезаписан"
+                echo "$UNSENT" | head -20
+                git -C /tmp/dev push -q origin HEAD:refs/heads/backup/unsent-$(date +%Y%m%d-%H%M%S) || return 1
+              fi
+            fi
+            if [ -n "$BASE" ] && [ "$BASE" = "$SHA" ] && [ -z "$UNSENT" ]; then
+              copy_wf
+              if [ -z "$(git -C /tmp/dev status --porcelain)" ]; then echo "уже актуально"; return 0; fi
+              git -C /tmp/dev add -A
+              git -C /tmp/dev commit -qm "Update workflows" -m "Upstream-SHA: $SHA" || return 1
+              git -C /tmp/dev push -q origin HEAD:main || return 1
+              echo "обновлены файлы workflows"; return 0
+            fi
             rsync -a --delete $EXC "$GITHUB_WORKSPACE/" /tmp/dev/ || return 1
+            copy_wf
             git -C /tmp/dev add -A
-            git -C /tmp/dev commit --allow-empty -qm "Sync from main" -m "Upstream-SHA: $SHA" || return 1
+            git -C /tmp/dev commit --allow-empty -qm "Sync from main $VER" -m "Upstream-SHA: $SHA" || return 1
             git -C /tmp/dev push -q origin HEAD:main || return 1
-            echo "обновлён"
+            echo "обновлён до $VER"
           }
           FAILED=0
           for R in $REPOS; do

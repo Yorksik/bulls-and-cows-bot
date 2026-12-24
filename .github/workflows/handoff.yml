@@ -1,0 +1,57 @@
+name: Handoff
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: handoff
+  cancel-in-progress: false
+permissions:
+  contents: write
+env:
+  UPSTREAM: Yorksik/bulls-and-cows-bot
+jobs:
+  handoff:
+    if: ${{ github.repository != 'Yorksik/bulls-and-cows-bot' && !contains(github.event.head_commit.message, 'Upstream-SHA') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          TOKEN: ${{ secrets.SYNC_TOKEN }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          EXC="--exclude=.git --exclude=.github --exclude=.env --exclude=/supabase/config.toml --exclude=/src/integrations/supabase/client.ts"
+          MARK=$(git log --grep='^Upstream-SHA:' -1 --format=%H)
+          if [ -z "$MARK" ]; then echo "Репозиторий ещё не синхронизирован с главным. Пропуск."; exit 0; fi
+          if [ -z "$TOKEN" ]; then echo "::error::SYNC_TOKEN не задан"; exit 1; fi
+          BASE=$(git log -1 --format=%B "$MARK" | sed -n 's/^Upstream-SHA: //p')
+          git config --global user.name sync-bot
+          git config --global user.email sync-bot@users.noreply.github.com
+          BR=${GITHUB_REPOSITORY#*/}
+          SUBJECT=$(git log -1 --format=%s)
+          LOG=$(git log --no-merges --format='- %s' "$MARK..HEAD" | head -50)
+          TAG="v$(date -u +%Y%m%d-%H%M%S)-${BR#dev-}"
+          git clone -q https://x-access-token:$TOKEN@github.com/$UPSTREAM.git /tmp/up
+          cd /tmp/up
+          git checkout -q -b "$BR" "$BASE"
+          rsync -a --delete $EXC "$GITHUB_WORKSPACE/" ./
+          git add -A
+          if git diff --cached --quiet; then echo "Нет изменений"; exit 0; fi
+          git commit -qm "$BR: $SUBJECT" -m "${LOG:-Изменения Lovable}"
+          git push -q -f origin "$BR"
+          if [ "$(git rev-parse origin/main)" = "$BASE" ]; then
+            git tag -a "$TAG" -m "$BR: $SUBJECT"
+            git push -q origin HEAD:main "refs/tags/$TAG"
+            NEW=$(git rev-parse HEAD)
+            NOTES=$(printf 'Разработчик: %s\nИсходный репозиторий: https://github.com/%s\n\nКоммиты Lovable:\n%s\n' "$BR" "$GITHUB_REPOSITORY" "$LOG")
+            gh release create "$TAG" --repo "$UPSTREAM" --verify-tag --title "$TAG: $SUBJECT" --notes "$NOTES" || echo "::warning::релиз не создан"
+            cd "$GITHUB_WORKSPACE"
+            git commit --allow-empty -qm "Handoff marker $TAG" -m "Upstream-SHA: $NEW"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          else
+            gh pr create --repo "$UPSTREAM" --base main --head "$BR" --title "Конфликт версий: $BR" --body "main изменился после последнего Sync. Нужен ручной мерж." || true
+            echo "::error::main изменился, создан PR"
+            exit 1
+          fi

@@ -3,14 +3,29 @@ export type Box = { left: number; top: number; width: number; height: number };
 export type Point = { x: number; y: number };
 
 export const DRAG_START = 14; // px of finger travel before a press becomes a drag
-export const DRAG_LIFT = 80; // px the card floats above the finger
+export const DRAG_SCALE = 1.15; // how much the card grows while it is carried
 export const DRAG_REACH = 28; // px around a cell where the magnet starts
 export const DRAG_SWITCH = 9; // px another cell must be closer by to take over
 export const DRAG_CLEAR = 60; // px away from the row before a cell is emptied
 export const DRAG_SETTLE_MS = 140;
+export const DRAG_RISE_MS = 180;
 
-export function dragCardCenter(x: number, y: number): Point {
-  return { x, y: y - DRAG_LIFT };
+/**
+ * How far above the pointer the card's centre floats.
+ * A finger hides what is under it, so the card's bottom edge stays a screen-relative gap above the touch;
+ * a mouse or pen hides nothing, so the card stays under the cursor.
+ * `card` is the visible (scaled) card height, `viewport` the shorter screen side, `contact` the touch height.
+ */
+export function dragLift(o: { touch: boolean; card: number; viewport: number; contact?: number }): number {
+  if (!o.touch) return 0;
+  const gap = Math.min(56, Math.max(40, o.viewport * 0.11));
+  const finger = Math.min(o.contact ?? 0, 60) / 2 + 16;
+  return Math.round(o.card / 2 + Math.max(gap, finger));
+}
+
+/** Centre of the visible card; `minY` keeps it on screen near the top edge. */
+export function dragCardCenter(x: number, y: number, lift: number, minY = -Infinity): Point {
+  return { x, y: Math.max(y - lift, minY) };
 }
 
 function boxCenter(b: Box): Point {

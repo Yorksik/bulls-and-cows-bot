@@ -8,19 +8,34 @@ import { DIGITS, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
-import { applyDrop, dragCardCenter, DRAG_LIFT, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
+import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
-type Drag = { digit: string; src: Src; x: number; y: number; ox: number; oy: number; settle?: { x: number; y: number; fade: boolean } };
+type Drag = {
+  digit: string;
+  src: Src;
+  x: number;
+  y: number;
+  ox: number;
+  oy: number;
+  /** card size, how far it floats above the pointer, and the highest it may go */
+  size: number;
+  lift: number;
+  minY: number;
+  /** where the card rises from, relative to its first carried position */
+  rise: { x: number; y: number };
+  settle?: { x: number; y: number; fade: boolean };
+};
+type DragStart = (d: string, src: Src, x: number, y: number, el: HTMLElement, ev: PointerEvent) => void;
 type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?: number; digit?: string };
 
 // Press helper: tap / long-press (menu) / move (drag)
 function usePress(opts: {
   onTap: (el: HTMLElement) => void;
   onLong: (el: HTMLElement) => void;
-  onDragStart?: ((x: number, y: number, el: HTMLElement) => void) | undefined;
+  onDragStart?: ((x: number, y: number, el: HTMLElement, ev: PointerEvent) => void) | undefined;
 }) {
   return (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
@@ -41,7 +56,7 @@ function usePress(opts: {
         cleanup();
         if (opts.onDragStart) {
           haptic.tap();
-          opts.onDragStart(ev.clientX, ev.clientY, el);
+          opts.onDragStart(ev.clientX, ev.clientY, el, ev);
         }
       }
     };
@@ -80,7 +95,7 @@ function DraggableDigit({
   d: string;
   mark?: Mark | undefined;
   src: Src;
-  onDrag: (d: string, src: Src, x: number, y: number, el: HTMLElement) => void;
+  onDrag: DragStart;
   onMenu: (m: Menu) => void;
   className?: string;
   children?: ReactNode;
@@ -88,7 +103,7 @@ function DraggableDigit({
   const press = usePress({
     onTap: (el) => onMenu({ kind: "mark", ...center(el), drag: false, digit: d }),
     onLong: (el) => onMenu({ kind: "mark", ...center(el), drag: true, digit: d }),
-    onDragStart: (x, y, el) => onDrag(d, src, x, y, el),
+    onDragStart: (x, y, el, ev) => onDrag(d, src, x, y, el, ev),
   });
   return (
     <div onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
@@ -150,7 +165,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     let last: number | null = null;
     const move = (e: PointerEvent) => {
       setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY } : d));
-      const c = pickDropCell(dragCardCenter(e.clientX, e.clientY), boxes, last);
+      const c = pickDropCell(dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY), boxes, last);
       if (c !== last) {
         last = c;
         setHoverCell(c);
@@ -158,7 +173,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       }
     };
     const up = (e: PointerEvent) => {
-      const p = dragCardCenter(e.clientX, e.clientY);
+      const p = dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY);
       const target = pickDropCell(p, boxes, last);
       const far = isFarFromCells(p, boxes);
       const box = target !== null ? boxes[target] : undefined;
@@ -192,10 +207,21 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   }, [drag?.digit, drag?.src.kind, drag?.src.index, settling]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startDrag = useCallback(
-    (d: string, src: Src, x: number, y: number, el: HTMLElement) => {
+    (d: string, src: Src, x: number, y: number, el: HTMLElement, ev: PointerEvent) => {
       if (!playing) return;
       const o = center(el);
-      setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y });
+      // the card is as big as a cell, so it scales with the screen like the board does
+      const size = document.querySelector<HTMLElement>("[data-cell]")?.getBoundingClientRect().width || 56;
+      const card = size * DRAG_SCALE;
+      const lift = dragLift({
+        touch: ev.pointerType === "touch",
+        card,
+        viewport: Math.min(window.innerWidth, window.innerHeight),
+        contact: ev.height,
+      });
+      const minY = card / 2 + 4;
+      const at = dragCardCenter(x, y, lift, minY);
+      setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y, size, lift, minY, rise: { x: o.x - at.x, y: o.y - at.y } });
     },
     [playing],
   );
@@ -369,12 +395,18 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       {drag && (
         <div
           data-testid="drag-card"
-          className="pointer-events-none fixed z-50 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-card font-hand text-4xl text-ink shadow-lg"
+          className="pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-card font-hand text-4xl text-ink shadow-lg"
           style={{
+            width: drag.size,
+            height: drag.size,
             left: drag.settle ? drag.settle.x : drag.x,
-            top: drag.settle ? drag.settle.y : drag.y - DRAG_LIFT,
+            top: drag.settle ? drag.settle.y : dragCardCenter(drag.x, drag.y, drag.lift, drag.minY).y,
             borderRadius: 12,
-            scale: drag.settle ? "1" : "1.15",
+            scale: drag.settle ? "1" : String(DRAG_SCALE),
+            // rises out of the digit it was picked from instead of jumping to the finger
+            ["--rise-x" as string]: `${drag.rise.x}px`,
+            ["--rise-y" as string]: `${drag.rise.y}px`,
+            animation: `drag-rise ${DRAG_RISE_MS}ms cubic-bezier(0.2, 0.8, 0.3, 1)`,
             opacity: drag.settle?.fade ? 0 : 1,
             transition: drag.settle
               ? `left ${DRAG_SETTLE_MS}ms ease-out, top ${DRAG_SETTLE_MS}ms ease-out, scale ${DRAG_SETTLE_MS}ms ease-out, opacity ${DRAG_SETTLE_MS}ms ease-out`
@@ -437,7 +469,7 @@ function Cell({
   preview?: string | null;
   lifted?: boolean;
   onMenu: (m: Menu) => void;
-  onDrag: (d: string, src: Src, x: number, y: number, el: HTMLElement) => void;
+  onDrag: DragStart;
 }) {
   const press = usePress({
     onTap: (el) => onMenu({ kind: "digit", ...center(el), drag: false, cell: index }),
@@ -445,7 +477,7 @@ function Cell({
       value
         ? onMenu({ kind: "mark", ...center(el), drag: true, digit: value })
         : onMenu({ kind: "digit", ...center(el), drag: true, cell: index }),
-    onDragStart: value ? (x, y, el) => onDrag(value, { kind: "cell", index }, x, y, el) : undefined,
+    onDragStart: value ? (x, y, el, ev) => onDrag(value, { kind: "cell", index }, x, y, el, ev) : undefined,
   });
   return (
     <div

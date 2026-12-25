@@ -273,3 +273,13 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     stroke-dashoffset: 0;
   }
 }
+
+/* A carried digit rises out of the place it was picked from. */
+@keyframes drag-rise {
+  from {
+    transform: translate(var(--rise-x, 0), var(--rise-y, 0)) scale(0.87);
+  }
+  to {
+    transform: none;
+  }
+}

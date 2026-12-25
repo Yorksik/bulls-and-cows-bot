@@ -1,15 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { applyDrop, dragCardCenter, isFarFromCells, pickDropCell, type Box } from "./digit-drag";
+import { applyDrop, dragCardCenter, dragLift, isFarFromCells, pickDropCell, type Box } from "./digit-drag";
 
 // four 50px cells in a row, 4px apart, top at y=300
 const boxes: Box[] = [0, 1, 2, 3].map((i) => ({ left: 40 + i * 54, top: 300, width: 50, height: 50 }));
 
 describe("digit drag", () => {
-  it("chooses the cell under the visible card, 80px above the finger", () => {
-    const finger = { x: 65, y: 405 }; // finger is below the row, the card is on cell 0
-    expect(dragCardCenter(finger.x, finger.y)).toEqual({ x: 65, y: 325 });
-    expect(pickDropCell(dragCardCenter(finger.x, finger.y), boxes, null)).toBe(0);
+  it("keeps the whole card above a finger on every screen size", () => {
+    const card = 64;
+    for (const viewport of [320, 360, 393, 430, 768, 1280]) {
+      const lift = dragLift({ touch: true, card, viewport });
+      const cardBottom = lift - card / 2; // px between the finger and the card's lower edge
+      expect(cardBottom).toBeGreaterThanOrEqual(40);
+      expect(cardBottom).toBeLessThanOrEqual(56);
+    }
+    expect(dragLift({ touch: true, card, viewport: 360 })).toBe(72);
+    expect(dragLift({ touch: true, card, viewport: 360, contact: 60 })).toBe(78); // a wide thumb pushes it higher
+  });
+
+  it("keeps the card under a mouse cursor", () => {
+    expect(dragLift({ touch: false, card: 64, viewport: 1280 })).toBe(0);
+    expect(dragCardCenter(65, 325, 0)).toEqual({ x: 65, y: 325 });
+  });
+
+  it("chooses the cell under the visible card, not under the finger", () => {
+    const finger = { x: 65, y: 397 }; // finger is below the row, the card is on cell 0
+    expect(dragCardCenter(finger.x, finger.y, 72)).toEqual({ x: 65, y: 325 });
+    expect(pickDropCell(dragCardCenter(finger.x, finger.y, 72), boxes, null)).toBe(0);
     expect(pickDropCell(finger, boxes, null)).toBe(null);
+  });
+
+  it("does not let the card leave the top of the screen", () => {
+    expect(dragCardCenter(65, 50, 72, 36)).toEqual({ x: 65, y: 36 });
   });
 
   it("keeps the current cell until another is closer by about 9px", () => {

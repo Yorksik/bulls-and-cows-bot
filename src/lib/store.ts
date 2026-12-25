@@ -16,10 +16,14 @@ export type State = {
   lang: Lang;
   game: Game | null;
   history: FinishedGame[];
+  /** id of the last chat message the player has seen */
+  chatSeen: number;
+  /** duel code whose chat the player switched off */
+  chatMuted: string | null;
 };
 
 const KEY = "bc-state-v1";
-const DEFAULT: State = { theme: "system", lang: "ru", game: null, history: [] };
+const DEFAULT: State = { theme: "system", lang: "ru", game: null, history: [], chatSeen: 0, chatMuted: null };
 
 let state: State = DEFAULT;
 let loaded = false;
@@ -64,6 +68,10 @@ export function useAppState(): State {
 export const actions = {
   setTheme: (theme: Theme) => set({ theme }),
   setLang: (lang: Lang) => set({ lang }),
+  setChatSeen: (chatSeen: number) => {
+    if (chatSeen > state.chatSeen) set({ chatSeen });
+  },
+  setChatMuted: (chatMuted: string | null) => set({ chatMuted }),
   newGame() {
     set({ game: { id: crypto.randomUUID(), secret: makeSecret(), guesses: [], marks: {}, status: "playing" } });
   },

@@ -33,7 +33,7 @@ async function botInfo() {
   return bot;
 }
 
-async function identify(auth: string): Promise<TelegramUser> {
+export async function identify(auth: string): Promise<TelegramUser> {
   // Two fixed test players exist only on the development server; production builds drop this branch.
   if (import.meta.env.DEV && /^dev:[12]$/.test(auth)) {
     const n = Number(auth.slice(4));
@@ -107,6 +107,14 @@ async function view(duel: Duel, role: Role): Promise<DuelState> {
   };
 }
 
+// Game events shown in the duel chat; a failure here must never break the game itself.
+async function note(duel: Duel, senderId: string | null, body: string) {
+  if (!duel.guest_id || !senderId) return;
+  const [low, high] = duel.host_id < duel.guest_id ? [duel.host_id, duel.guest_id] : [duel.guest_id, duel.host_id];
+  const { error } = await supabaseAdmin.from("chat_messages").insert({ low_id: low, high_id: high, duel_id: duel.id, sender_id: senderId, kind: "event", body });
+  if (error && error.code !== "23505") console.error(error);
+}
+
 async function current(user: TelegramUser, code: string) {
   const duel = await load(code);
   return view(duel, roleOf(duel, user));
@@ -152,7 +160,9 @@ export async function setDuelSecret(auth: string, code: string, secret: string) 
   const query = supabaseAdmin.from("duels").update(role === "host" ? { host_secret: secret } : { guest_secret: secret }).eq("id", duel.id);
   const { error } = await query.is(role === "host" ? "host_secret" : "guest_secret", null);
   if (error) throw error;
-  return current(user, code);
+  const after = await load(code);
+  if (after.host_secret && after.guest_secret) await note(after, after.host_id, "start");
+  return view(after, role);
 }
 
 export async function guessDuel(auth: string, code: string, digits: string) {
@@ -169,6 +179,7 @@ export async function guessDuel(auth: string, code: string, digits: string) {
   if (!error && result.bulls === 4) {
     const won = await supabaseAdmin.from("duels").update(role === "host" ? { host_result: "won" } : { guest_result: "won" }).eq("id", duel.id);
     if (won.error) throw won.error;
+    await note(duel, me, `won:${state.myMoves.length + 1}`);
   }
   return current(user, code);
 }
@@ -181,6 +192,7 @@ export async function giveUpDuel(auth: string, code: string) {
   if (!state.opponent || state.myResult || state.outcome) throw new DuelError("closed");
   const { error } = await supabaseAdmin.from("duels").update(role === "host" ? { host_result: "gave_up" } : { guest_result: "gave_up" }).eq("id", duel.id);
   if (error) throw error;
+  await note(duel, role === "host" ? duel.host_id : duel.guest_id, "gave_up");
   return current(user, code);
 }
 

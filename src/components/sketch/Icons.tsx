@@ -263,3 +263,15 @@ export function Flag({ lang, size = 34 }: { lang: string; size?: number }) {
     </svg>
   );
 }
+
+// Chat sticker: a pen-drawn thumb, turned over for "thumbs down".
+export const IconThumb = ({ down, ...p }: P & { down?: boolean }) => (
+  <Svg {...p}>
+    <Hatch id={hatchId("thumb")} />
+    <g transform={down ? "rotate(180 16 16)" : undefined}>
+      <path d="M4.5 14.2 C6.5 14 9 14 11 14.3 C11.3 18 11.2 22.5 10.9 26.4 C8.8 26.6 6.5 26.6 4.6 26.3 C4.3 22.4 4.2 18 4.5 14.2" fill={`url(#${hatchId("thumb")})`} />
+      <path d="M11 14.5 C13.5 12 15.5 8.5 16 5 C16.2 3.6 18.8 3.4 19.6 5.4 C20.4 7.6 19.6 10.6 18.8 13 C21.5 12.8 24.5 12.8 26 13.4 C27.8 14.2 27.6 16.6 26 17.2 C27.4 18 27.2 20.4 25.6 20.9 C26.6 21.8 26.2 23.8 24.8 24.3 C25.4 25.4 24.6 27 23 27.1 C19.5 27.4 14.5 27.3 11 26" />
+      <path d="M26 17.2 C24 17.3 22.5 17.2 21 17.1 M25.6 20.9 C23.8 21 22.4 20.9 21.2 20.8 M24.8 24.3 C23.4 24.4 22.2 24.3 21.2 24.2" strokeWidth={1.2} opacity={0.7} />
+    </g>
+  </Svg>
+);

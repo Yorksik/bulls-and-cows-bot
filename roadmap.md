@@ -9,7 +9,8 @@
 - [x] 4. Game vs friend: duel by invite code/link, each picks a number for the other, simultaneous race with the friend's moves in the side sheet, fewer moves wins (tie = draw, giving up = loss), rematch; solo demo opponent removed. Checked in the preview with two test players.
 - [ ] Real Telegram duel test: connect the bot to this project, publish, set TELEGRAM_GAME_URL and register the webhook so invite links open the duel; Telegram sign-in itself is covered only by tests so far
 - [ ] Friends list, friend requests and duel history (not built yet)
-- [ ] 5. Chat
+- [x] 5. Duel chat: one conversation with the current duel opponent (kept after the game and across rematches), text, ready phrases, four stickers, game events, switch-off per game, new-message dot. Checked in the preview with two test players.
+- [ ] Telegram notification for a chat message received while the game is closed (needs the bot connected)
 - [ ] 6. Docker deploy kit (Dockerfile, compose, guide)
 - [x] Compact screens: remove game back/ellipsis buttons, center titles at the top, raise content, place New game / Give up / ? in one row
 - [x] Place player greeting between Telegram controls and raise the digit row to leave more space for guesses; checked at 320, 393, 430 and 1280 px with simulated Telegram insets
@@ -20,4 +21,4 @@
 
 - [x] Opponent sheet refinement: open-ended paper, continuous reveal, whole-surface dragging and overflow scrolling
 - [x] Digit dragging follows the visible card: 14 px start, card 48 px above the finger, magnet with preview, misses return, a cell empties only when carried far away
-- [ ] Radial menu hidden by the finger — alternatives discussed (arc above the finger, flat strip, direct input); waiting for the user's choice
+- [ ] «Редизайн меню»: fan above the finger for marks and digits — spec saved in project memory, waiting for the user's go-ahead

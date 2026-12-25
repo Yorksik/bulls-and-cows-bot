@@ -7,6 +7,8 @@ import { DUEL_CODE } from "@/lib/duel";
 import { SketchFrame } from "@/components/sketch/Sketch";
 import { IconChat, IconFriends, IconGame, IconStats } from "@/components/sketch/Icons";
 import { cn } from "@/lib/utils";
+import { useChat } from "@/hooks/use-chat";
+import { unreadCount } from "@/lib/chat";
 
 export function useT() {
   const { lang } = useAppState();
@@ -50,7 +52,9 @@ const NAV: { to: "/" | "/friends" | "/stats" | "/chat"; key: Key; Icon: typeof I
 export function BottomNav() {
   const t = useT();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const { game } = useAppState();
+  const { game, chatSeen, chatMuted } = useAppState();
+  const chat = useChat().query.data;
+  const unread = chat && path !== "/chat" && chat.code !== chatMuted ? unreadCount(chat.messages, chatSeen) : 0;
   return (
     <nav className="relative mx-3 mb-3 grid grid-cols-4 gap-1 px-1 py-1 text-ink" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
       <SketchFrame seed="nav" round={14} />
@@ -69,7 +73,10 @@ export function BottomNav() {
                 <SketchFrame seed={"nav-" + key} round={18} animate key={path} />
               </>
             )}
-            <Icon size={26} className="relative" />
+            <span className="relative">
+              <Icon size={26} />
+              {to === "/chat" && unread > 0 && <span data-testid="chat-unread" role="status" aria-label={t("chatNew")} className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]" />}
+            </span>
             <span className="relative leading-none">{t(key)}</span>
           </Link>
         );

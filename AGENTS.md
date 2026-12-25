@@ -20,3 +20,5 @@
 - Keep opponent-sheet gesture settling in a tested browser-safe helper; directional swipes and slow width snapping must behave consistently without changing game rules.
 
 - Keep opponent reveal geometry continuous with measured sheet width and lock pointer direction before handling horizontal pulls or vertical scrolling; this avoids browser gesture cancellation and threshold content jumps.
+- Duel tables have no client policies; every duel server function verifies Telegram launch data (bot token hash when self-hosted, Telegram's public signature otherwise) and screens poll for updates — keeps the opponent's number on the server and the backend portable to Docker.
+- The playing field is `src/components/game/GameBoard.tsx`, shared by the solo and duel screens, which only supply state and actions; duel win rules live in `src/lib/duel.ts` with tests — one board and one rule set for both modes.

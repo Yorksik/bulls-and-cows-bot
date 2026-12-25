@@ -8,7 +8,7 @@ import { SketchBox, SketchButton, SketchFrame } from "@/components/sketch/Sketch
 import { GameBoard } from "@/components/game/GameBoard";
 import { FriendSheet } from "@/components/game/FriendSheet";
 import { SecretPicker } from "@/components/game/SecretPicker";
-import type { DuelState } from "@/lib/duel";
+import { DUEL_CODE, type DuelState } from "@/lib/duel";
 import { duelAuth } from "@/lib/duel-auth";
 import { getDuel, giveUpDuel, guessDuel, joinDuel, rematchDuel, setDuelSecret } from "@/lib/duel.functions";
 import type { Mark } from "@/lib/game";
@@ -93,6 +93,10 @@ function DuelPage() {
   // Opening a duel link joins it; the creator and an already joined player just re-enter.
   useEffect(() => {
     if (!auth) return;
+    if (!DUEL_CODE.test(code)) {
+      setProblem("not_found");
+      return;
+    }
     let live = true;
     setProblem(null);
     join({ data: { auth, code } })

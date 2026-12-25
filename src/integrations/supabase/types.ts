@@ -14,6 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
+      duel_moves: {
+        Row: {
+          bulls: number
+          cows: number
+          created_at: string
+          digits: string
+          duel_id: string
+          id: string
+          n: number
+          player_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bulls: number
+          cows: number
+          created_at?: string
+          digits: string
+          duel_id: string
+          id?: string
+          n: number
+          player_id: string
+        }
+        Update: {
+          bulls?: number
+          cows?: number
+          created_at?: string
+          digits?: string
+          duel_id?: string
+          id?: string
+          n?: number
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_moves_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: false
+            referencedRelation: "duels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duel_moves_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duels: {
+        Row: {
+          code: string
+          created_at: string
+          guest_id: string | null
+          guest_result: string | null
+          guest_secret: string | null
+          host_id: string
+          host_result: string | null
+          host_secret: string | null
+          id: string
+          rematch_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          guest_id?: string | null
+          guest_result?: string | null
+          guest_secret?: string | null
+          host_id: string
+          host_result?: string | null
+          host_secret?: string | null
+          id?: string
+          rematch_code?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          guest_id?: string | null
+          guest_result?: string | null
+          guest_secret?: string | null
+          host_id?: string
+          host_result?: string | null
+          host_secret?: string | null
+          id?: string
+          rematch_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duels_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      players: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          photo_url: string | null
+          telegram_id: number
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          photo_url?: string | null
+          telegram_id: number
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          photo_url?: string | null
+          telegram_id?: number
+          username?: string | null
+        }
+        Relationships: []
+      }
       telegram_bot_deliveries: {
         Row: {
           chat_id: number

@@ -106,7 +106,7 @@ function DraggableDigit({
     onDragStart: (x, y, el, ev) => onDrag(d, src, x, y, el, ev),
   });
   return (
-    <div onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
+    <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
       {children}
       <DigitGlyph d={d} mark={mark} />
     </div>
@@ -246,15 +246,15 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
         content: <DigitGlyph d={d} mark={marks[d]} />,
       }));
     }
-    const items: [Mark | "cancel", number][] = [
-      ["cancel", 0],
-      ["yes", 72],
-      ["place", 144],
-      ["maybe", 216],
-      ["no", 288],
+    const items: [Mark | "cancel", string][] = [
+      ["no", t("markNo")],
+      ["maybe", t("markMaybe")],
+      ["cancel", t("markClear")],
+      ["yes", t("markYes")],
+      ["place", t("markPlace")],
     ];
-    return items.map(([k, a]) => ({ key: k, angle: a, span: 72, content: <MarkIcon mark={k} digit={menu.digit!} /> }));
-  }, [menu, cells, marks]);
+    return items.map(([k, label]) => ({ key: k, angle: 0, span: 0, label, content: <MarkIcon mark={k} digit={menu.digit!} /> }));
+  }, [menu, cells, marks, t]);
 
   const pick = (key: string) => {
     if (!menu) return;
@@ -482,6 +482,7 @@ function Cell({
   return (
     <div
       data-cell={index}
+      data-testid={`game-cell-${index}`}
       onPointerDown={press}
       style={{ touchAction: "none" }}
       className={cn(

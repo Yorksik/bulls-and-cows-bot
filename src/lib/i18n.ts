@@ -113,6 +113,14 @@ const dict = {
   duelFull: { ru: "В этой дуэли уже двое игроков", en: "This duel already has two players", nl: "Dit duel heeft al twee spelers", fr: "Ce duel a déjà deux joueurs" },
   duelError: { ru: "Не получилось. Попробуй ещё раз.", en: "That didn't work. Try again.", nl: "Dat lukte niet. Probeer opnieuw.", fr: "Ça n'a pas marché. Réessaie." },
   theme: { ru: "Тема", en: "Theme", nl: "Thema", fr: "Thème" },
+  menuDigit: { ru: "Выбери цифру", en: "Choose a digit", nl: "Kies een cijfer", fr: "Choisis un chiffre" },
+  menuMark: { ru: "Выбери отметку", en: "Choose a mark", nl: "Kies een markering", fr: "Choisis une marque" },
+  menuClose: { ru: "Закрыть меню", en: "Close menu", nl: "Menu sluiten", fr: "Fermer le menu" },
+  markNo: { ru: "Нет", en: "Absent", nl: "Niet aanwezig", fr: "Absent" },
+  markMaybe: { ru: "Под вопросом", en: "Maybe", nl: "Misschien", fr: "Peut-être" },
+  markClear: { ru: "Очистить отметку", en: "Clear mark", nl: "Markering wissen", fr: "Effacer la marque" },
+  markYes: { ru: "Есть", en: "Present", nl: "Aanwezig", fr: "Présent" },
+  markPlace: { ru: "На своём месте", en: "Right place", nl: "Juiste plek", fr: "Bonne place" },
 } as const;
 
 export type Key = keyof typeof dict;

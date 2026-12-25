@@ -21,4 +21,5 @@
 
 - [x] Opponent sheet refinement: open-ended paper, continuous reveal, whole-surface dragging and overflow scrolling
 - [x] Digit dragging follows the visible card: 14 px start, card 48 px above the finger, magnet with preview, misses return, a cell empties only when carried far away
-- [ ] «Редизайн меню»: fan above the finger for marks and digits — spec saved in project memory, waiting for the user's go-ahead
+- [x] «Редизайн меню»: pen-style fan for five marks and two arcs of digits, 44 px targets, disabled occupied digits, tap/hold selection and dismissal; checked at 320, 393 and 1280 px. Near the top, the fan moves below the protected header.
+- [ ] Release blocker discovered during menu checks: the connected Cloud has no players, duels, duel_moves or chat_messages tables; restoring the existing duel/chat schema needs separate approval, not a menu redesign. Full typecheck remains blocked.

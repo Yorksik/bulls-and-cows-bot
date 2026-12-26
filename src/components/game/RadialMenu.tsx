@@ -20,6 +20,9 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(dragMode);
   const hoverRef = useRef<number | null>(null);
+  // The touch that opened the menu is followed by a click at the same spot; only a new press may choose or close.
+  const armed = useRef(false);
+  const live = (e: React.MouseEvent) => e.detail === 0 || armed.current;
   useEffect(() => {
     const resize = () => {
       const header = document.querySelector(".notebook-greeting, .notebook-controls");
@@ -78,13 +81,19 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
     <div ref={panelRef} role="dialog" aria-label={title} tabIndex={-1} data-testid="fan-menu"
       className="fixed inset-0 z-50 bg-background/40 text-ink outline-hidden" style={{ touchAction: "none" }}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
-      onClick={(e) => { if (!dragging) pickAt(e.clientX, e.clientY); }}
+      onPointerDownCapture={() => { armed.current = true; }}
+      onClick={(e) => { if (!dragging && live(e)) pickAt(e.clientX, e.clientY); }}
       onPointerMove={(e) => { if (!dragging && e.pointerType === "mouse") setHover(fanTargetAt(layout, disabled, e.clientX, e.clientY)); }}>
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <defs>
+          <pattern id="fan-hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeWidth="1.1" />
+          </pattern>
+        </defs>
         {layout.sectors.map((s, i) => (
-          <g key={i} opacity={disabled[i] ? 0.55 : 1}>
+          <g key={i} opacity={disabled[i] ? 0.35 : 1}>
             <path d={fanSectorPath(layout, s)} fill="var(--card)" strokeWidth="1.7" />
-            {hover === i && <path d={fanSectorPath(layout, s)} fill="var(--marker)" stroke="none" />}
+            {hover === i && <path d={fanSectorPath(layout, s)} fill="url(#fan-hatch)" stroke="none" data-testid="fan-hatch" />}
             <path d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity="0.45" />
           </g>
         ))}
@@ -96,11 +105,11 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
           className="absolute flex items-center justify-center font-hand text-3xl disabled:opacity-30"
           style={{ left: target.cx - 22, top: target.cy - 22, width: 44, height: 44 }}
           onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-          onClick={(e) => { e.stopPropagation(); if (!dragging && !s.disabled) { haptic.tap(); onPick(s.key); } }}>
-          <span className="relative flex h-10 w-10 items-center justify-center">{s.content}</span>
+          onClick={(e) => { e.stopPropagation(); if (!dragging && !s.disabled && live(e)) { haptic.tap(); onPick(s.key); } }}>
+          <span className="relative flex h-10 w-10 items-center justify-center transition-transform duration-100" style={hover === i ? { transform: "scale(1.25)" } : undefined}>{s.content}</span>
         </button>;
       })}
-      <button type="button" aria-label={t("menuClose")} onClick={(e) => { e.stopPropagation(); onClose(); }}
+      <button type="button" aria-label={t("menuClose")} onClick={(e) => { e.stopPropagation(); if (live(e)) onClose(); }}
         className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-card font-hand text-3xl"
         style={{ left: layout.x - 24, top: layout.y - 24 }}>
         <svg aria-hidden viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

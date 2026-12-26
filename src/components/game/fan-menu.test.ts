@@ -56,6 +56,15 @@ describe("fan menu", () => {
     expect(middle[2]!.cx).toBeLessThan(middle[4]!.cx);
   });
 
+  it("starts the first ring 50 px away from the pressed spot", () => {
+    for (const rings of [DIGITS, MARKS]) {
+      const layout = fanLayout({ rings, x: 88, y: 420, width: 393, height: 852, safeTop: 56 });
+      expect(layout.inner).toBe(50);
+      expect(Math.min(...layout.sectors.map((s) => s.r0))).toBe(50);
+      expect(fanTargetAt(layout, [], 88 + 40, 420)).toBeNull();
+    }
+  });
+
   it("hits every sector with the drawn geometry and never selects disabled sectors, the centre or outside", () => {
     const layout = fanLayout({ rings: DIGITS, x: 88, y: 420, width: 393, height: 852 });
     layout.sectors.forEach((s, i) => expect(fanTargetAt(layout, [], s.cx, s.cy)).toBe(i));

@@ -7,7 +7,9 @@ export type FanLayout = { x: number; y: number; inner: number; outer: number; di
 export type FanInput = { rings: readonly number[]; x: number; y: number; width: number; height: number; safeTop?: number; prefer?: FanPrefer };
 
 const RAD = Math.PI / 180;
-const INNER = 34;
+/** Gap between the pressed spot and the first ring, so the finger does not cover it. */
+export const FAN_INNER = 50;
+const INNER = FAN_INNER;
 const EDGE = 4;
 /** A release just past the outer ring still counts as that ring. */
 const OUTER_SLACK = 14;
@@ -44,7 +46,7 @@ export function fanLayout({ rings, x, y, width, height, safeTop = 8, prefer = "s
         const direction = wanted + sign * step * 5;
         const over = overflow(x, y, INNER + thickness * rings.length, direction, span, width, height, safeTop);
         // Staying on screen matters most, then keeping the agreed direction, then size.
-        const score = over * 1000 + step * 5 + (maxT - thickness) * 1.5;
+        const score = over * 1000 + step * 5 + (maxT - thickness);
         if (score < best.score) best = { score, direction, thickness };
       }
     }

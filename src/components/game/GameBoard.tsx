@@ -336,7 +336,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   </DraggableDigit>
                 ))}
               </div>
-              <div className={cn("flex w-16 shrink-0 flex-col", last && justAdded && "anim-hop")}>
+              <div className={cn("flex w-16 shrink-0 flex-col justify-between gap-1 self-stretch", last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img h-6 w-6" />
                   <span className="font-hand text-2xl leading-none font-bold text-bull">{g.bulls}</span>

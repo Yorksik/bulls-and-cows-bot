@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { chatMessages } from "./chat-table.server";
 import { CHAT_BURST, CHAT_WINDOW_MS, chatBody, type ChatKind, type ChatState } from "./chat";
 import { DuelError, identify } from "./duel.server";
 
@@ -31,8 +32,7 @@ async function thread(auth: string) {
 type Thread = NonNullable<Awaited<ReturnType<typeof thread>>>;
 
 async function view(t: Thread): Promise<ChatState> {
-  const { data, error } = await supabaseAdmin
-    .from("chat_messages")
+  const { data, error } = await chatMessages()
     .select("id, sender_id, kind, body, created_at")
     .eq("low_id", t.low)
     .eq("high_id", t.high)
@@ -53,10 +53,10 @@ export async function sendChat(auth: string, kind: string, body: string): Promis
   const clean = chatBody(kind, body);
   if (!t || clean === null) throw new DuelError("closed");
   const since = new Date(Date.now() - CHAT_WINDOW_MS).toISOString();
-  const recent = await supabaseAdmin.from("chat_messages").select("id", { count: "exact", head: true }).eq("sender_id", t.id).neq("kind", "event").gte("created_at", since);
+  const recent = await chatMessages().select("id", { count: "exact", head: true }).eq("sender_id", t.id).neq("kind", "event").gte("created_at", since);
   if (recent.error) throw recent.error;
   if ((recent.count ?? 0) >= CHAT_BURST) throw new DuelError("slow");
-  const { error } = await supabaseAdmin.from("chat_messages").insert({ low_id: t.low, high_id: t.high, duel_id: t.duelId, sender_id: t.id, kind, body: clean });
+  const { error } = await chatMessages().insert({ low_id: t.low, high_id: t.high, duel_id: t.duelId, sender_id: t.id, kind, body: clean });
   if (error) throw error;
   return view(t);
 }

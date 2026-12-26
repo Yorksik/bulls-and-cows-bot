@@ -23,9 +23,14 @@ export function dragLift(o: { touch: boolean; card: number; viewport: number; co
   return Math.round(o.card / 2 + Math.max(gap, finger));
 }
 
-/** Centre of the visible card; `minY` keeps it on screen near the top edge. */
-export function dragCardCenter(x: number, y: number, lift: number, minY = -Infinity): Point {
-  return { x, y: Math.max(y - lift, minY) };
+/**
+ * Centre of the visible card. Near the top edge (`minY`) there is no room straight above the finger,
+ * so the card swings sideways (`side`: 1 right, -1 left) and stays the same distance from the finger.
+ */
+export function dragCardCenter(x: number, y: number, lift: number, minY = -Infinity, side: 1 | -1 = 1): Point {
+  if (y - lift >= minY) return { x, y: y - lift };
+  const up = Math.max(y - minY, 0);
+  return { x: x + side * Math.sqrt(lift * lift - up * up), y: y - up };
 }
 
 function boxCenter(b: Box): Point {

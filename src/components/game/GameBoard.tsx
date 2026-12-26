@@ -24,6 +24,8 @@ type Drag = {
   size: number;
   lift: number;
   minY: number;
+  /** which way the card swings when there is no room above the finger */
+  side: 1 | -1;
   /** where the card rises from, relative to its first carried position */
   rise: { x: number; y: number };
   settle?: { x: number; y: number; fade: boolean };
@@ -165,7 +167,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     let last: number | null = null;
     const move = (e: PointerEvent) => {
       setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY } : d));
-      const c = pickDropCell(dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY), boxes, last);
+      const c = pickDropCell(dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY, drag.side), boxes, last);
       if (c !== last) {
         last = c;
         setHoverCell(c);
@@ -173,7 +175,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       }
     };
     const up = (e: PointerEvent) => {
-      const p = dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY);
+      const p = dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY, drag.side);
       const target = pickDropCell(p, boxes, last);
       const far = isFarFromCells(p, boxes);
       const box = target !== null ? boxes[target] : undefined;
@@ -220,8 +222,9 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
         contact: ev.height,
       });
       const minY = card / 2 + 4;
-      const at = dragCardCenter(x, y, lift, minY);
-      setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y, size, lift, minY, rise: { x: o.x - at.x, y: o.y - at.y } });
+      const side = x < window.innerWidth / 2 ? 1 : -1; // towards the middle of the screen
+      const at = dragCardCenter(x, y, lift, minY, side);
+      setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y, size, lift, minY, side, rise: { x: o.x - at.x, y: o.y - at.y } });
     },
     [playing],
   );
@@ -399,8 +402,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
           style={{
             width: drag.size,
             height: drag.size,
-            left: drag.settle ? drag.settle.x : drag.x,
-            top: drag.settle ? drag.settle.y : dragCardCenter(drag.x, drag.y, drag.lift, drag.minY).y,
+            left: drag.settle ? drag.settle.x : dragCardCenter(drag.x, drag.y, drag.lift, drag.minY, drag.side).x,
+            top: drag.settle ? drag.settle.y : dragCardCenter(drag.x, drag.y, drag.lift, drag.minY, drag.side).y,
             borderRadius: 12,
             scale: drag.settle ? "1" : String(DRAG_SCALE),
             // rises out of the digit it was picked from instead of jumping to the finger

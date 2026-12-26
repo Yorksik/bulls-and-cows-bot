@@ -20,6 +20,7 @@
 - [x] Opponent sheet: dim only the move area when expanded, close by tapping the shade, swipe both directions, compact stacked bull/cow results
 
 - [x] Opponent sheet refinement: open-ended paper, continuous reveal, whole-surface dragging and overflow scrolling
-- [x] Digit dragging follows the visible card: 14 px start, card 48 px above the finger, magnet with preview, misses return, a cell empties only when carried far away
+- [x] Digit dragging follows the visible card: 14 px start, card floats a screen-relative gap above a finger (under the cursor with a mouse) and rises smoothly from its digit, magnet with preview, misses return, a cell empties only when carried far away
 - [x] «Редизайн меню»: pen-style fan for five marks and two arcs of digits, 44 px targets, disabled occupied digits, tap/hold selection and dismissal; checked at 320, 393 and 1280 px. Near the top, the fan moves below the protected header.
 - [x] Resolve the menu-check release blocker: applied the existing pending duel/chat schema, preserved server-only access, refreshed generated types; build OK, all 47 tests passed, two-player duel and message delivery checked in the preview.
+- [ ] Chat storage: the `chat_messages` table (migration 0001) is not in the database and the migration journal is out of sync, so chat cannot save messages — the owner asked not to touch the database for now

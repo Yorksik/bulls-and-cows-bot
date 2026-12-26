@@ -29,8 +29,12 @@ describe("digit drag", () => {
     expect(pickDropCell(finger, boxes, null)).toBe(null);
   });
 
-  it("does not let the card leave the top of the screen", () => {
-    expect(dragCardCenter(65, 50, 72, 36)).toEqual({ x: 65, y: 36 });
+  it("swings the card sideways near the top edge instead of sliding it under the finger", () => {
+    const right = dragCardCenter(100, 76, 50, 36, 1); // only 40px of room above
+    expect(right).toEqual({ x: 130, y: 36 });
+    expect(Math.hypot(right.x - 100, right.y - 76)).toBe(50); // still a full lift away from the finger
+    expect(dragCardCenter(300, 76, 50, 36, -1)).toEqual({ x: 270, y: 36 });
+    expect(dragCardCenter(100, 200, 50, 36, 1)).toEqual({ x: 100, y: 150 });
   });
 
   it("keeps the current cell until another is closer by about 9px", () => {

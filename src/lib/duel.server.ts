@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { chatMessages } from "./chat-table.server";
 import { duelOutcome, makeDuelCode, type DuelMove, type DuelResult, type DuelState } from "./duel";
 import { score } from "./game";
 import { verifyInitData, type TelegramUser } from "./telegram-auth.server";
@@ -111,7 +112,7 @@ async function view(duel: Duel, role: Role): Promise<DuelState> {
 async function note(duel: Duel, senderId: string | null, body: string) {
   if (!duel.guest_id || !senderId) return;
   const [low, high] = duel.host_id < duel.guest_id ? [duel.host_id, duel.guest_id] : [duel.guest_id, duel.host_id];
-  const { error } = await supabaseAdmin.from("chat_messages").insert({ low_id: low, high_id: high, duel_id: duel.id, sender_id: senderId, kind: "event", body });
+  const { error } = await chatMessages().insert({ low_id: low, high_id: high, duel_id: duel.id, sender_id: senderId, kind: "event", body });
   if (error && error.code !== "23505") console.error(error);
 }
 

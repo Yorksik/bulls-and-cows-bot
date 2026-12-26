@@ -91,10 +91,12 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
           </pattern>
         </defs>
         {layout.sectors.map((s, i) => (
-          <g key={i} opacity={disabled[i] ? 0.35 : 1}>
-            <path d={fanSectorPath(layout, s)} fill="var(--card)" strokeWidth="1.7" />
+          <g key={i}>
+            {/* A taken digit keeps solid paper under it, so the field never shows through; only its ink is paler. */}
+            <path d={fanSectorPath(layout, s)} fill="var(--card)" stroke="none" />
+            <path d={fanSectorPath(layout, s)} strokeWidth="1.7" opacity={disabled[i] ? 0.5 : 1} />
             {hover === i && <path d={fanSectorPath(layout, s)} fill="url(#fan-hatch)" stroke="none" data-testid="fan-hatch" />}
-            <path d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity="0.45" />
+            <path d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity={disabled[i] ? 0.2 : 0.45} />
           </g>
         ))}
       </svg>
@@ -102,7 +104,7 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
         const target = layout.sectors[i];
         if (!target) return null;
         return <button key={s.key} type="button" aria-label={s.label ?? s.key} disabled={s.disabled} data-ring={target.ring}
-          className="absolute flex items-center justify-center font-hand text-3xl disabled:opacity-30"
+          className="absolute flex items-center justify-center font-hand text-3xl disabled:opacity-45"
           style={{ left: target.cx - 22, top: target.cy - 22, width: 44, height: 44 }}
           onFocus={() => setHover(i)} onBlur={() => setHover(null)}
           onClick={(e) => { e.stopPropagation(); if (!dragging && !s.disabled && live(e)) { haptic.tap(); onPick(s.key); } }}>

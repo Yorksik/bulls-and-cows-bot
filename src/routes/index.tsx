@@ -58,7 +58,7 @@ function Home() {
 
   return (
     <Screen header={
-      <div className="flex items-center justify-center gap-1 min-[360px]:gap-6">
+      <div className="flex items-center justify-center gap-[0.1px] min-[360px]:gap-[18.8px]">
         <div className="relative shrink-0" ref={langMenu}>
           <button onClick={() => setLangOpen((v) => !v)} className="relative flex h-11 w-11 items-center justify-center" aria-label="language" aria-expanded={langOpen} aria-controls="language-list">
             <Flag lang={lang} size={40} />

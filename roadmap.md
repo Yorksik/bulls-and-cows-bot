@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Move history: start at 8 px, smoothly compress to 5 px only when the next move no longer fits; reset for a new game. Bull/cow separation reduced by 1 px without increasing row height. Checked at 320, 393 and 1280 px; spacing tests passed.
+
 - [x] Telegram-themed home controls: readable flags, outside-tap dismissal, paper-colored native chrome and adaptive safe areas
 
 - [x] 1. Pen style, themes, bottom menu, home screen, single-player game (drag, radial digit/mark menus), stats + chart

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
+import { moveSpacing } from "./move-spacing";
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
 type Drag = {
@@ -143,6 +144,24 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const [compactGame, setCompactGame] = useState<string | null>(null);
+  const compactMoves = compactGame === gameId;
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const style = getComputedStyle(list);
+      const heights = Array.from(list.children).map((row) => row.getBoundingClientRect().height);
+      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      if (moveSpacing(list.clientHeight, heights, padding, compactMoves) === 5) setCompactGame(gameId);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    Array.from(list.children).forEach((row) => observer.observe(row));
+    measure();
+    return () => observer.disconnect();
+  }, [gameId, guesses.length, playing, compactMoves]);
 
   useEffect(() => {
     const u = tgUser();
@@ -312,7 +331,14 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
 
       {/* history + current */}
       <div className={cn("relative flex min-h-0 flex-1", sheet && "pr-9")}>
-      <div ref={listRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto pb-2">
+      <div ref={listRef} data-testid="move-list" data-spacing={compactMoves ? 5 : 8}
+        style={{ rowGap: compactMoves ? 5 : 8 }}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget && event.propertyName === "row-gap") {
+            event.currentTarget.scrollTo({ top: event.currentTarget.scrollHeight, behavior: "smooth" });
+          }
+        }}
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pb-2 transition-[row-gap] duration-300 ease-in-out motion-reduce:transition-none">
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
@@ -336,7 +362,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   </DraggableDigit>
                 ))}
               </div>
-              <div className={cn("flex w-16 shrink-0 flex-col justify-between gap-1 self-stretch", last && justAdded && "anim-hop")}>
+              <div data-testid="move-result" className={cn("flex w-16 shrink-0 flex-col justify-between gap-[3px] self-stretch pb-px", last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img h-6 w-6" />
                   <span className="font-hand text-2xl leading-none font-bold text-bull">{g.bulls}</span>

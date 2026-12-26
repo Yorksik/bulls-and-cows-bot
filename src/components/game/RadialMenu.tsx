@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { haptic } from "@/lib/telegram";
 import { useT } from "@/components/AppShell";
-import { SketchFrame } from "@/components/sketch/Sketch";
-import { fanLayout, fanTargetAt } from "./fan-menu";
+import { fanLayout, fanSectorPath, fanTargetAt, type FanPrefer } from "./fan-menu";
 
-export type Sector = { key: string; angle: number; span: number; content: ReactNode; disabled?: boolean; label?: string };
+export type Sector = { key: string; content: ReactNode; disabled?: boolean; label?: string };
+
+/** Rings from the pressed spot outwards. */
+export const DIGIT_RINGS = [2, 3, 5];
+export const MARK_RINGS = [2, 3];
 
 // The public interface stays shared by solo and duel boards; only the presentation changes.
-export function RadialMenu({ x, y, sectors, center, dragMode, onPick, onClose }: {
-  x: number; y: number; sectors: Sector[]; center: ReactNode; dragMode: boolean;
+export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onPick, onClose }: {
+  x: number; y: number; sectors: Sector[]; rings: readonly number[]; prefer: FanPrefer; center: ReactNode; dragMode: boolean;
   onPick: (key: string) => void; onClose: () => void;
 }) {
   const t = useT();
@@ -27,10 +30,14 @@ export function RadialMenu({ x, y, sectors, center, dragMode, onPick, onClose }:
     panelRef.current?.focus();
     return () => window.removeEventListener("resize", resize);
   }, []);
-  const layout = fanLayout(sectors.length, x, y, viewport.width, viewport.height, viewport.safeTop);
+  const layout = useMemo(
+    () => fanLayout({ rings, x, y, width: viewport.width, height: viewport.height, safeTop: viewport.safeTop, prefer }),
+    [rings, x, y, viewport, prefer],
+  );
+  const disabled = useMemo(() => sectors.map((s) => !!s.disabled), [sectors]);
   useEffect(() => {
     if (!dragging) return;
-    const hit = (e: PointerEvent) => fanTargetAt(layout.targets, sectors.map(s => !!s.disabled), e.clientX, e.clientY);
+    const hit = (e: PointerEvent) => fanTargetAt(layout, disabled, e.clientX, e.clientY);
     const move = (e: PointerEvent) => {
       const next = hit(e);
       if (next !== hoverRef.current) {
@@ -57,43 +64,52 @@ export function RadialMenu({ x, y, sectors, center, dragMode, onPick, onClose }:
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
     };
-  }, [dragging, layout.left, layout.top, layout.width, sectors, onPick]);
-  const title = t(sectors.length > 5 ? "menuDigit" : "menuMark");
+  }, [dragging, layout, disabled, sectors, onPick]);
+  const title = t(rings.length > 2 ? "menuDigit" : "menuMark");
+  const pickAt = (px: number, py: number) => {
+    const index = fanTargetAt(layout, disabled, px, py);
+    const sector = index !== null ? sectors[index] : undefined;
+    if (sector) { haptic.tap(); onPick(sector.key); return; }
+    // A touch on a taken digit or on the paper between rings keeps the fan open.
+    const r = Math.hypot(px - layout.x, py - layout.y);
+    if (fanTargetAt(layout, [], px, py) === null && r > layout.inner) onClose();
+  };
   return (
-    <div className="fixed inset-0 z-50 bg-background/40" style={{ touchAction: "none" }}
-      onPointerDown={(e) => { if (!dragging && e.target === e.currentTarget) onClose(); }}>
-      <div ref={panelRef} role="dialog" aria-label={title} tabIndex={-1} data-testid="fan-menu"
-        className="absolute text-ink outline-hidden" style={{ left: layout.left, top: layout.top, width: layout.width, height: layout.height }}
-        onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-        <svg aria-hidden width={layout.width} height={layout.height} className="pointer-events-none absolute inset-0" fill="none" stroke="currentColor" strokeLinecap="round">
-          <path d={`M8 ${layout.pivot.y - 30} Q${layout.width / 2} -28 ${layout.width - 8} ${layout.pivot.y - 30} Q${layout.width / 2} ${layout.pivot.y + 32} 8 ${layout.pivot.y - 30} Z`} fill="var(--card)" strokeWidth="1.7" />
-          <path d={`M12 ${layout.pivot.y - 33} Q${layout.width / 2 + 3} -22 ${layout.width - 12} ${layout.pivot.y - 32}`} strokeWidth="1" opacity="0.5" />
+    <div ref={panelRef} role="dialog" aria-label={title} tabIndex={-1} data-testid="fan-menu"
+      className="fixed inset-0 z-50 bg-background/40 text-ink outline-hidden" style={{ touchAction: "none" }}
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+      onClick={(e) => { if (!dragging) pickAt(e.clientX, e.clientY); }}
+      onPointerMove={(e) => { if (!dragging && e.pointerType === "mouse") setHover(fanTargetAt(layout, disabled, e.clientX, e.clientY)); }}>
+      <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        {layout.sectors.map((s, i) => (
+          <g key={i} opacity={disabled[i] ? 0.55 : 1}>
+            <path d={fanSectorPath(layout, s)} fill="var(--card)" strokeWidth="1.7" />
+            {hover === i && <path d={fanSectorPath(layout, s)} fill="var(--marker)" stroke="none" />}
+            <path d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity="0.45" />
+          </g>
+        ))}
+      </svg>
+      {sectors.map((s, i) => {
+        const target = layout.sectors[i];
+        if (!target) return null;
+        return <button key={s.key} type="button" aria-label={s.label ?? s.key} disabled={s.disabled} data-ring={target.ring}
+          className="absolute flex items-center justify-center font-hand text-3xl disabled:opacity-30"
+          style={{ left: target.cx - 22, top: target.cy - 22, width: 44, height: 44 }}
+          onFocus={() => setHover(i)} onBlur={() => setHover(null)}
+          onClick={(e) => { e.stopPropagation(); if (!dragging && !s.disabled) { haptic.tap(); onPick(s.key); } }}>
+          <span className="relative flex h-10 w-10 items-center justify-center">{s.content}</span>
+        </button>;
+      })}
+      <button type="button" aria-label={t("menuClose")} onClick={(e) => { e.stopPropagation(); onClose(); }}
+        className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-card font-hand text-3xl"
+        style={{ left: layout.x - 24, top: layout.y - 24 }}>
+        <svg aria-hidden viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M25 4 C36 3 44 13 43 25 C43 37 33 44 22 43 C10 43 3 33 4 22 C4 11 13 3 27 4" />
         </svg>
-        {sectors.map((s, i) => {
-          const target = layout.targets[i];
-          if (!target) return null;
-          return <button key={s.key} type="button" aria-label={s.label ?? s.key} disabled={s.disabled}
-            className="absolute flex items-center justify-center bg-card font-hand text-3xl disabled:opacity-30"
-            style={{ left: target.x - layout.left - 22, top: target.y - layout.top - 22, width: 44, height: 44 }}
-            onPointerEnter={() => { if (!s.disabled) setHover(i); }} onPointerLeave={() => { if (!dragging) setHover(null); }}
-            onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-            onClick={() => { if (!dragging && !s.disabled) { haptic.tap(); onPick(s.key); } }}>
-            {hover === i && <span aria-hidden className="hatch absolute inset-1 rounded-lg bg-marker" />}
-            <SketchFrame seed={`fan-${s.key}`} round={24} double={hover === i} />
-            <span className="relative flex h-10 w-10 items-center justify-center">{s.content}</span>
-          </button>;
-        })}
-        <button type="button" aria-label={t("menuClose")} onClick={onClose}
-          className="absolute flex h-12 w-12 items-center justify-center bg-card font-hand text-3xl"
-          style={{ left: layout.pivot.x - 24, top: layout.pivot.y - 18 }}>
-          <svg aria-hidden viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <path d="M25 4 C36 3 44 13 43 25 C43 37 33 44 22 43 C10 43 3 33 4 22 C4 11 13 3 27 4" />
-          </svg>
-          <span className="h-8 w-8">{center}</span>
-        </button>
-        <div aria-live="polite" className="absolute bottom-0 left-0 w-full text-center font-hand text-lg leading-tight">
-          {hover !== null ? sectors[hover]?.label ?? sectors[hover]?.key : title}
-        </div>
+        <span className="h-8 w-8">{center}</span>
+      </button>
+      <div aria-live="polite" className="sr-only">
+        {hover !== null ? sectors[hover]?.label ?? sectors[hover]?.key : title}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { duelDb } from "./duel-tables.server";
 import { chatMessages } from "./chat-table.server";
 import { duelOutcome, makeDuelCode, type DuelMove, type DuelResult, type DuelState } from "./duel";
 import { score } from "./game";
@@ -49,7 +49,7 @@ export async function identify(auth: string): Promise<TelegramUser> {
 
 async function playerId(user: TelegramUser) {
   const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Игрок";
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await duelDb()
     .from("players")
     .upsert({ telegram_id: user.id, name: name.slice(0, 64), username: user.username ?? null, photo_url: user.photo_url ?? null }, { onConflict: "telegram_id" })
     .select("id")
@@ -62,7 +62,7 @@ const DUEL =
   "id, code, host_id, guest_id, host_secret, guest_secret, host_result, guest_result, rematch_code, host:players!duels_host_id_fkey(telegram_id, name, photo_url), guest:players!duels_guest_id_fkey(telegram_id, name, photo_url)";
 
 async function load(code: string) {
-  const { data, error } = await supabaseAdmin.from("duels").select(DUEL).eq("code", code).maybeSingle();
+  const { data, error } = await duelDb().from("duels").select(DUEL).eq("code", code).maybeSingle();
   if (error) throw error;
   if (!data) throw new DuelError("not_found");
   return data;
@@ -78,7 +78,7 @@ function roleOf(duel: Duel, user: TelegramUser): Role {
 
 // Builds what one player may see: the opponent's number stays on the server until the duel is decided.
 async function view(duel: Duel, role: Role): Promise<DuelState> {
-  const { data, error } = await supabaseAdmin.from("duel_moves").select("player_id, digits, bulls, cows").eq("duel_id", duel.id).order("n");
+  const { data, error } = await duelDb().from("duel_moves").select("player_id, digits, bulls, cows").eq("duel_id", duel.id).order("n");
   if (error) throw error;
   const host = role === "host";
   const myId = host ? duel.host_id : duel.guest_id;
@@ -124,7 +124,7 @@ async function current(user: TelegramUser, code: string) {
 async function insertDuel(hostId: string, guestId: string | null) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = makeDuelCode(crypto.getRandomValues(new Uint8Array(6)));
-    const { error } = await supabaseAdmin.from("duels").insert({ code, host_id: hostId, guest_id: guestId });
+    const { error } = await duelDb().from("duels").insert({ code, host_id: hostId, guest_id: guestId });
     if (!error) return code;
     if (error.code !== "23505") throw error;
   }
@@ -141,7 +141,7 @@ export async function joinDuel(auth: string, code: string) {
   let duel = await load(code);
   if (duel.host_id !== id && duel.guest_id !== id) {
     if (duel.guest_id) throw new DuelError("full");
-    const { error } = await supabaseAdmin.from("duels").update({ guest_id: id }).eq("id", duel.id).is("guest_id", null);
+    const { error } = await duelDb().from("duels").update({ guest_id: id }).eq("id", duel.id).is("guest_id", null);
     if (error) throw error;
     duel = await load(code);
     if (duel.guest_id !== id) throw new DuelError("full");
@@ -158,7 +158,7 @@ export async function setDuelSecret(auth: string, code: string, secret: string) 
   const duel = await load(code);
   const role = roleOf(duel, user);
   // A number can be chosen once; the null filter keeps a second request from replacing it.
-  const query = supabaseAdmin.from("duels").update(role === "host" ? { host_secret: secret } : { guest_secret: secret }).eq("id", duel.id);
+  const query = duelDb().from("duels").update(role === "host" ? { host_secret: secret } : { guest_secret: secret }).eq("id", duel.id);
   const { error } = await query.is(role === "host" ? "host_secret" : "guest_secret", null);
   if (error) throw error;
   const after = await load(code);
@@ -175,10 +175,10 @@ export async function guessDuel(auth: string, code: string, digits: string) {
   const me = role === "host" ? duel.host_id : duel.guest_id;
   if (!target || !me || !state.mySecret || state.myResult || state.outcome) throw new DuelError("closed");
   const result = score(target, digits);
-  const { error } = await supabaseAdmin.from("duel_moves").insert({ duel_id: duel.id, player_id: me, n: state.myMoves.length + 1, digits, ...result });
+  const { error } = await duelDb().from("duel_moves").insert({ duel_id: duel.id, player_id: me, n: state.myMoves.length + 1, digits, ...result });
   if (error && error.code !== "23505") throw error;
   if (!error && result.bulls === 4) {
-    const won = await supabaseAdmin.from("duels").update(role === "host" ? { host_result: "won" } : { guest_result: "won" }).eq("id", duel.id);
+    const won = await duelDb().from("duels").update(role === "host" ? { host_result: "won" } : { guest_result: "won" }).eq("id", duel.id);
     if (won.error) throw won.error;
     await note(duel, me, `won:${state.myMoves.length + 1}`);
   }
@@ -191,7 +191,7 @@ export async function giveUpDuel(auth: string, code: string) {
   const role = roleOf(duel, user);
   const state = await view(duel, role);
   if (!state.opponent || state.myResult || state.outcome) throw new DuelError("closed");
-  const { error } = await supabaseAdmin.from("duels").update(role === "host" ? { host_result: "gave_up" } : { guest_result: "gave_up" }).eq("id", duel.id);
+  const { error } = await duelDb().from("duels").update(role === "host" ? { host_result: "gave_up" } : { guest_result: "gave_up" }).eq("id", duel.id);
   if (error) throw error;
   await note(duel, role === "host" ? duel.host_id : duel.guest_id, "gave_up");
   return current(user, code);
@@ -205,11 +205,11 @@ export async function rematchDuel(auth: string, code: string) {
   if (!state.outcome || !duel.guest_id) throw new DuelError("closed");
   if (duel.rematch_code) return { code: duel.rematch_code };
   const next = await insertDuel(role === "host" ? duel.host_id : duel.guest_id, role === "host" ? duel.guest_id : duel.host_id);
-  const { data, error } = await supabaseAdmin.from("duels").update({ rematch_code: next }).eq("id", duel.id).is("rematch_code", null).select("id");
+  const { data, error } = await duelDb().from("duels").update({ rematch_code: next }).eq("id", duel.id).is("rematch_code", null).select("id");
   if (error) throw error;
   if (data.length) return { code: next };
   // Both players asked at once: keep the first rematch and drop this one.
-  await supabaseAdmin.from("duels").delete().eq("code", next);
+  await duelDb().from("duels").delete().eq("code", next);
   const again = await load(code);
   if (!again.rematch_code) throw new DuelError("failed");
   return { code: again.rematch_code };

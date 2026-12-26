@@ -4,7 +4,7 @@ import { SketchBox, SketchButton, SketchFrame, SketchRing } from "@/components/s
 import { IconQuestion, IconSendArrow } from "@/components/sketch/Icons";
 import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { RulesDialog } from "@/components/game/Rules";
-import { DIGIT_SECTORS_ORDER, RadialMenu, type Sector } from "@/components/game/RadialMenu";
+import { DIGIT_RINGS, DIGIT_SECTORS_ORDER, MARK_RINGS, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { DIGITS, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
@@ -38,7 +38,7 @@ type Drag = {
   settle?: { x: number; y: number; fade: boolean };
 };
 type DragStart = (d: string, src: Src, x: number, y: number, el: HTMLElement, ev: PointerEvent) => void;
-type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?: number; digit?: string };
+type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?: number; digit?: string; top?: boolean };
 
 // Press helper: tap / long-press (menu) / move (drag)
 function usePress(opts: {
@@ -110,8 +110,8 @@ function DraggableDigit({
   children?: ReactNode;
 }) {
   const press = usePress({
-    onTap: (el) => onMenu({ kind: "mark", ...center(el), drag: false, digit: d }),
-    onLong: (el) => onMenu({ kind: "mark", ...center(el), drag: true, digit: d }),
+    onTap: (el) => onMenu({ kind: "mark", ...center(el), drag: false, digit: d, top: src.kind === "row" }),
+    onLong: (el) => onMenu({ kind: "mark", ...center(el), drag: true, digit: d, top: src.kind === "row" }),
     onDragStart: (x, y, el, ev) => onDrag(d, src, x, y, el, ev),
   });
   return (
@@ -288,22 +288,21 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const sectors: Sector[] = useMemo(() => {
     if (!menu) return [];
     if (menu.kind === "digit") {
-      return DIGIT_SECTORS_ORDER.map((d, i) => ({
+      return DIGIT_SECTORS_ORDER.map((d) => ({
         key: d,
-        angle: -36 + i * 36,
-        span: 36,
         disabled: cells.includes(d) && cells[menu.cell!] !== d,
         content: <DigitGlyph d={d} mark={marks[d]} />,
       }));
     }
     const items: [Mark | "cancel", string][] = [
-      ["no", t("markNo")],
-      ["maybe", t("markMaybe")],
-      ["cancel", t("markClear")],
+      // inner ring, then outer ring
       ["yes", t("markYes")],
+      ["no", t("markNo")],
       ["place", t("markPlace")],
+      ["cancel", t("markClear")],
+      ["maybe", t("markMaybe")],
     ];
-    return items.map(([k, label]) => ({ key: k, angle: 0, span: 0, label, content: <MarkIcon mark={k} digit={menu.digit!} /> }));
+    return items.map(([k, label]) => ({ key: k, label, content: <MarkIcon mark={k} digit={menu.digit!} /> }));
   }, [menu, cells, marks, t]);
 
   const pick = (key: string) => {
@@ -482,6 +481,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
           x={menu.x}
           y={menu.y}
           sectors={sectors}
+          rings={menu.kind === "digit" ? DIGIT_RINGS : MARK_RINGS}
+          prefer={menu.top ? "down" : "side"}
           dragMode={menu.drag}
           center={menu.kind === "mark" ? <DigitGlyph d={menu.digit!} mark={marks[menu.digit!]} /> : <span className="text-2xl">·</span>}
           onPick={pick}

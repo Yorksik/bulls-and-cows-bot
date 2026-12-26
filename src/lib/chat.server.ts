@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { duelDb } from "./duel-tables.server";
 import { chatMessages } from "./chat-table.server";
 import { CHAT_BURST, CHAT_WINDOW_MS, chatBody, type ChatKind, type ChatState } from "./chat";
 import { DuelError, identify } from "./duel.server";
@@ -9,11 +9,11 @@ const EMPTY: ChatState = { code: null, opponent: null, messages: [] };
 // whole conversation of that pair, so it survives rematches with the same friend.
 async function thread(auth: string) {
   const user = await identify(auth);
-  const me = await supabaseAdmin.from("players").select("id").eq("telegram_id", user.id).maybeSingle();
+  const me = await duelDb().from("players").select("id").eq("telegram_id", user.id).maybeSingle();
   if (me.error) throw me.error;
   if (!me.data) return null;
   const id = me.data.id;
-  const { data: duel, error } = await supabaseAdmin
+  const { data: duel, error } = await duelDb()
     .from("duels")
     .select("id, code, host_id, guest_id, host:players!duels_host_id_fkey(name, photo_url), guest:players!duels_guest_id_fkey(name, photo_url)")
     .or(`host_id.eq.${id},guest_id.eq.${id}`)

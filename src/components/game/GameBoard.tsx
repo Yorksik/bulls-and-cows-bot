@@ -312,7 +312,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
 
       {/* history + current */}
       <div className={cn("relative flex min-h-0 flex-1", sheet && "pr-9")}>
-      <div ref={listRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
+      <div ref={listRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto pb-2">
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
@@ -336,14 +336,14 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   </DraggableDigit>
                 ))}
               </div>
-              <div className={cn("flex w-16 shrink-0 flex-col gap-0.5", last && justAdded && "anim-hop")}>
+              <div className={cn("flex w-16 shrink-0 flex-col", last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img h-6 w-6" />
-                  <span className="font-hand text-2xl font-bold text-bull">{g.bulls}</span>
+                  <span className="font-hand text-2xl leading-none font-bold text-bull">{g.bulls}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <img src={cowIcon} alt="cows" className="sketch-img h-6 w-6" />
-                  <span className="font-hand text-2xl font-bold text-cow">{g.cows}</span>
+                  <span className="font-hand text-2xl leading-none font-bold text-cow">{g.cows}</span>
                 </div>
               </div>
             </div>

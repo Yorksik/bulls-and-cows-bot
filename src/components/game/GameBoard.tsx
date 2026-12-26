@@ -3,6 +3,7 @@ import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton, SketchFrame, SketchRing } from "@/components/sketch/Sketch";
 import { IconQuestion, IconSendArrow } from "@/components/sketch/Icons";
 import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
+import { RulesDialog } from "@/components/game/Rules";
 import { DIGIT_SECTORS_ORDER, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { DIGITS, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
@@ -433,24 +434,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
         />
       )}
 
-      {rules && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6" onClick={() => setRules(false)}>
-          <SketchBox seed="rules" className="anim-pop max-w-sm bg-card p-5" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-hand text-3xl font-bold">{t("rules")}</h2>
-            <p className="mt-2 text-lg leading-snug">{t("rulesText")}</p>
-            <div className="mt-3 flex flex-wrap gap-3 text-sm">
-              {(["no", "yes", "maybe", "place"] as Mark[]).map((m) => (
-                <span key={m} className="flex items-center">
-                  <MarkIcon mark={m} digit="5" />
-                </span>
-              ))}
-            </div>
-            <SketchButton seed="rules-ok" className="mt-4 w-full" onClick={() => setRules(false)}>
-              {t("close")}
-            </SketchButton>
-          </SketchBox>
-        </div>
-      )}
+      {rules && <RulesDialog onClose={() => setRules(false)} />}
     </Screen>
   );
 }

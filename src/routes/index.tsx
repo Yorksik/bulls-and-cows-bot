@@ -1,11 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
-import { Flag, IconAuto, IconMoon, IconSun } from "@/components/sketch/Icons";
+import { Flag, IconAuto, IconMoon, IconQuestion, IconSun } from "@/components/sketch/Icons";
 import { SketchBox, SketchFrame } from "@/components/sketch/Sketch";
 import { actions, useAppState, type Theme } from "@/lib/store";
 import { LANGS } from "@/lib/i18n";
 import { haptic } from "@/lib/telegram";
+import { RulesDialog } from "@/components/game/Rules";
 import bullCow from "@/assets/bull-cow.png";
 
 export const Route = createFileRoute("/")({
@@ -33,6 +34,7 @@ function Home() {
   const { lang, theme, game } = useAppState();
   const nav = useNavigate();
   const [langOpen, setLangOpen] = useState(false);
+  const [rules, setRules] = useState(false);
   const langMenu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!langOpen) return;
@@ -89,7 +91,7 @@ function Home() {
         </div>
       </div>
     }>
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 pb-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2">
         <h1 className="w-80 max-w-full" aria-label={t("title")}>
           <svg viewBox="0 0 320 90" className="w-full" aria-hidden>
             <path id="title-arc" d="M20,82 Q160,-10 300,82" fill="none" />
@@ -107,6 +109,13 @@ function Home() {
           <span className="font-hand text-4xl">{t("play")}</span>
         </button>
       </div>
+      {/* same spot as the rules button on the playing field */}
+      <div className="flex shrink-0 justify-end pb-2 pt-1">
+        <button type="button" onClick={() => setRules(true)} className="flex h-11 w-11 items-center justify-center text-ink transition-transform active:scale-95" aria-label={t("rules")} title={t("rules")}>
+          <IconQuestion size={30} />
+        </button>
+      </div>
+      {rules && <RulesDialog onClose={() => setRules(false)} />}
     </Screen>
   );
 }

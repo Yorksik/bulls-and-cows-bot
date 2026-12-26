@@ -275,6 +275,13 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
 }
 
 /* A carried digit rises out of the place it was picked from. */
+/* typed so the size of finished move rows can animate when they shrink to fit */
+@property --move-cell {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 56px;
+}
+
 @keyframes drag-rise {
   from {
     transform: translate(var(--rise-x, 0), var(--rise-y, 0)) scale(0.87);

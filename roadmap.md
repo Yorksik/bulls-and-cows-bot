@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Move history: start at 8 px, smoothly compress to 5 px only when the next move no longer fits; reset for a new game. Bull/cow separation reduced by 1 px without increasing row height. Checked at 320, 393 and 1280 px; spacing tests passed.
+- [x] Move history: after each move finished rows and gaps shrink together, just enough for the next move to fit (56/8 px down to 40/4 px, then scrolling); the current move row stays full size; resets for a new game. Checked at 320, 393 and 545 px wide. Owner will test and may raise the minimums.
 
 - [x] Telegram-themed home controls: readable flags, outside-tap dismissal, paper-colored native chrome and adaptive safe areas
 

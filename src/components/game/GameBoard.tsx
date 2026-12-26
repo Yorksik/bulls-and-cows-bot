@@ -12,7 +12,12 @@ import { cn } from "@/lib/utils";
 import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
-import { moveSpacing } from "./move-spacing";
+import { fitMoves, moveSizes, MOVE_ICON_RATIO } from "./move-spacing";
+
+// bull and cow lines of a finished move follow the row size
+const RESULT = `calc(var(--move-cell) * ${MOVE_ICON_RATIO})`;
+const resultSize = { width: RESULT, height: RESULT };
+const resultText = { fontSize: RESULT };
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
 type Drag = {
@@ -144,24 +149,46 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const [compactGame, setCompactGame] = useState<string | null>(null);
-  const compactMoves = compactGame === gameId;
+  // how far finished moves are shrunk (1 = full size) so that the next move still fits
+  const [fit, setFit] = useState({ game: gameId, scale: 1, slot: 56 });
+  const fitRoom = useRef(0);
+  const moveScale = fit.game === gameId ? fit.scale : 1;
+  const sizes = moveSizes(moveScale, fit.slot);
 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    const rows = guesses.length;
     const measure = () => {
       const style = getComputedStyle(list);
-      const heights = Array.from(list.children).map((row) => row.getBoundingClientRect().height);
-      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      if (moveSpacing(list.clientHeight, heights, padding, compactMoves) === 5) setCompactGame(gameId);
+      const children = Array.from(list.children);
+      const tail = children.slice(rows).reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+      const digits = list.querySelector<HTMLElement>("[data-move-digits]");
+      const slot = digits ? (digits.getBoundingClientRect().width - 24) / 4 : 56;
+      const available = list.clientHeight;
+      const fresh = fitMoves({
+        available: available - 0.5,
+        rows,
+        tail,
+        slot,
+        padding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+      });
+      // within one game rows only shrink, unless the screen itself got taller
+      const grew = available > fitRoom.current + 1;
+      fitRoom.current = available;
+      setFit((prev) => {
+        const scale = prev.game === gameId && !grew ? Math.min(prev.scale, fresh) : fresh;
+        return prev.game === gameId && Math.abs(prev.scale - scale) < 0.002 && Math.abs(prev.slot - slot) < 0.5
+          ? prev
+          : { game: gameId, scale, slot };
+      });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(list);
-    Array.from(list.children).forEach((row) => observer.observe(row));
+    Array.from(list.children).slice(rows).forEach((row) => observer.observe(row));
     measure();
     return () => observer.disconnect();
-  }, [gameId, guesses.length, playing, compactMoves]);
+  }, [gameId, guesses.length, playing]);
 
   useEffect(() => {
     const u = tgUser();
@@ -331,23 +358,25 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
 
       {/* history + current */}
       <div className={cn("relative flex min-h-0 flex-1", sheet && "pr-9")}>
-      <div ref={listRef} data-testid="move-list" data-spacing={compactMoves ? 5 : 8}
-        style={{ rowGap: compactMoves ? 5 : 8 }}
+      <div ref={listRef} data-testid="move-list" data-move-gap={sizes.gap.toFixed(2)} data-move-size={sizes.cell.toFixed(2)}
+        style={{ rowGap: sizes.gap, ["--move-cell" as string]: `${sizes.cell}px` }}
         onTransitionEnd={(event) => {
-          if (event.target === event.currentTarget && event.propertyName === "row-gap") {
+          if (event.target === event.currentTarget && (event.propertyName === "row-gap" || event.propertyName === "--move-cell")) {
             event.currentTarget.scrollTo({ top: event.currentTarget.scrollHeight, behavior: "smooth" });
           }
         }}
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pb-2 transition-[row-gap] duration-300 ease-in-out motion-reduce:transition-none">
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pb-2 transition-[row-gap,--move-cell] duration-300 ease-in-out motion-reduce:transition-none">
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
             <div key={i} className={cn("flex items-center gap-2", last && justAdded && "anim-row")}>
-              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center font-hand text-xl opacity-50">
-                <SketchRing seed={"h" + i} double={false} />
-                {i + 1}
+              <div className="flex w-9 shrink-0 items-center justify-center">
+                <div className="relative flex size-[calc(var(--move-cell)*0.643)] items-center justify-center font-hand text-[length:calc(var(--move-cell)*0.357)] opacity-50">
+                  <SketchRing seed={"h" + i} double={false} />
+                  {i + 1}
+                </div>
               </div>
-              <div className="grid flex-1 grid-cols-4 gap-2">
+              <div data-move-digits className="grid flex-1 grid-cols-4 justify-items-center gap-2">
                 {g.digits.split("").map((d, j) => (
                   <DraggableDigit
                     key={j}
@@ -356,7 +385,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                     src={{ kind: "history", index: i }}
                     onDrag={startDrag}
                     onMenu={setMenu}
-                    className="aspect-square max-h-14 text-3xl"
+                    className="aspect-square w-full max-w-(--move-cell) text-[length:calc(var(--move-cell)*0.536)]"
                   >
                     <SketchFrame seed={`h${i}-${j}`} round={16} />
                   </DraggableDigit>
@@ -364,12 +393,12 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
               </div>
               <div data-testid="move-result" className={cn("flex w-16 shrink-0 flex-col justify-between gap-[3px] self-stretch pb-px", last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
-                  <img src={bullIcon} alt="bulls" className="sketch-img h-6 w-6" />
-                  <span className="font-hand text-2xl leading-none font-bold text-bull">{g.bulls}</span>
+                  <img src={bullIcon} alt="bulls" className="sketch-img" style={resultSize} />
+                  <span className="font-hand leading-none font-bold text-bull" style={resultText}>{g.bulls}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <img src={cowIcon} alt="cows" className="sketch-img h-6 w-6" />
-                  <span className="font-hand text-2xl leading-none font-bold text-cow">{g.cows}</span>
+                  <img src={cowIcon} alt="cows" className="sketch-img" style={resultSize} />
+                  <span className="font-hand leading-none font-bold text-cow" style={resultText}>{g.cows}</span>
                 </div>
               </div>
             </div>

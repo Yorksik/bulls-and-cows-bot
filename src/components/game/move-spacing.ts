@@ -1,5 +1,55 @@
-/** Compare against the roomy layout, independent of an in-flight gap animation. */
-export function moveSpacing(available: number, rowHeights: number[], padding: number, alreadyCompact: boolean): 5 | 8 {
-  const needed = rowHeights.reduce((sum, height) => sum + height, 0) + Math.max(0, rowHeights.length - 1) * 8 + padding;
-  return alreadyCompact || needed > available ? 5 : 8;
+/** Sizes of a finished move row, in px. The owner tunes the minimums after testing. */
+export const MOVE_CELL = { max: 56, min: 40 };
+export const MOVE_GAP = { max: 8, min: 4 };
+
+/** Bull and cow icons take this share of the cell size; other parts scale the same way in the board. */
+export const MOVE_ICON_RATIO = 24 / 56;
+/** Gap between the bull and cow lines plus the column's bottom pixel. */
+const RESULT_EXTRA = 4;
+
+export type MoveFit = {
+  /** Height of the move list. */
+  available: number;
+  /** Finished moves shown above the current one. */
+  rows: number;
+  /** Height of what follows the finished moves: the current move row, or the end-of-game note. */
+  tail: number;
+  /** Width one digit can take in a finished row; narrow screens cap the cell below its full size. */
+  slot: number;
+  /** Vertical padding of the list. */
+  padding: number;
+};
+
+const lerp = (range: { max: number; min: number }, scale: number) => range.min + (range.max - range.min) * scale;
+
+/** Cell size, row gap and row height at a scale from 0 (smallest allowed) to 1 (full size). */
+export function moveSizes(scale: number, slot: number) {
+  const s = Math.min(1, Math.max(0, scale));
+  const cell = lerp(MOVE_CELL, s);
+  const gap = lerp(MOVE_GAP, s);
+  const row = Math.max(Math.min(slot, cell), 2 * cell * MOVE_ICON_RATIO + RESULT_EXTRA);
+  return { cell, gap, row };
+}
+
+function neededHeight(fit: MoveFit, scale: number) {
+  const { gap, row } = moveSizes(scale, fit.slot);
+  const gaps = fit.tail > 0 ? fit.rows : Math.max(0, fit.rows - 1);
+  return fit.rows * row + gaps * gap + fit.tail + fit.padding;
+}
+
+/**
+ * The largest scale at which every finished move and the next one fit without scrolling.
+ * Cells and gaps shrink together; at 0 the list scrolls instead of shrinking further.
+ */
+export function fitMoves(fit: MoveFit): number {
+  if (fit.rows === 0 || neededHeight(fit, 1) <= fit.available) return 1;
+  if (neededHeight(fit, 0) >= fit.available) return 0;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (low + high) / 2;
+    if (neededHeight(fit, mid) <= fit.available) low = mid;
+    else high = mid;
+  }
+  return low;
 }

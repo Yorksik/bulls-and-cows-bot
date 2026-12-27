@@ -2,8 +2,8 @@
 export const MOVE_CELL = { max: 56, min: 40 };
 export const MOVE_GAP = { max: 8, min: 4 };
 
-/** Bull and cow icons take this share of the cell size; other parts scale the same way in the board. */
-export const MOVE_ICON_RATIO = 24 / 56;
+/** Bull and cow icons and their numbers keep this size however far the digits shrink. */
+export const MOVE_ICON = 24;
 /** Gap between the bull and cow lines plus the column's bottom pixel. */
 const RESULT_EXTRA = 4;
 
@@ -22,13 +22,17 @@ export type MoveFit = {
 
 const lerp = (range: { max: number; min: number }, scale: number) => range.min + (range.max - range.min) * scale;
 
-/** Cell size, row gap and row height at a scale from 0 (smallest allowed) to 1 (full size). */
+/**
+ * Cell size, row gap and row height at a scale from 0 (smallest allowed) to 1 (full size).
+ * At full size the bulls stand above the cows; once rows shrink the two go side by side, so they stay full size.
+ */
 export function moveSizes(scale: number, slot: number) {
   const s = Math.min(1, Math.max(0, scale));
   const cell = lerp(MOVE_CELL, s);
   const gap = lerp(MOVE_GAP, s);
-  const row = Math.max(Math.min(slot, cell), 2 * cell * MOVE_ICON_RATIO + RESULT_EXTRA);
-  return { cell, gap, row };
+  const inline = s < 1;
+  const row = Math.max(Math.min(slot, cell), inline ? MOVE_ICON : 2 * MOVE_ICON + RESULT_EXTRA);
+  return { cell, gap, row, inline };
 }
 
 function neededHeight(fit: MoveFit, scale: number) {

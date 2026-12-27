@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitMoves, moveSizes, MOVE_CELL, MOVE_GAP } from "./move-spacing";
+import { fitMoves, moveSizes, MOVE_CELL, MOVE_GAP, MOVE_ICON } from "./move-spacing";
 
 // wide screen: a digit has room for the full 56 px cell; the current move row is 72 px tall
 const base = { tail: 72, slot: 57, padding: 8 };
@@ -15,6 +15,17 @@ describe("move sizes", () => {
     expect(moveSizes(0.5, 57)).toMatchObject({ cell: 48, gap: 6 });
     expect(moveSizes(0.25, 57)).toMatchObject({ cell: 44, gap: 5 });
     expect(moveSizes(0, 57)).toMatchObject({ cell: MOVE_CELL.min, gap: MOVE_GAP.min, row: 40 });
+  });
+});
+
+describe("bulls and cows", () => {
+  it("stay 24 px: stacked at full size, side by side once rows shrink", () => {
+    expect(MOVE_ICON).toBe(24);
+    expect(moveSizes(1, 39)).toMatchObject({ inline: false, row: 52 });
+    // a shrunk row is only as tall as its digits, never shorter than the icons
+    expect(moveSizes(0.5, 39)).toMatchObject({ inline: true, row: 39 });
+    expect(moveSizes(0, 57)).toMatchObject({ inline: true, row: 40 });
+    expect(moveSizes(0, 20)).toMatchObject({ inline: true, row: 24 });
   });
 });
 

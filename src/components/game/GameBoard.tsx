@@ -12,12 +12,11 @@ import { cn } from "@/lib/utils";
 import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
-import { fitMoves, moveSizes, MOVE_ICON_RATIO } from "./move-spacing";
+import { fitMoves, moveSizes, MOVE_ICON } from "./move-spacing";
 
-// bull and cow lines of a finished move follow the row size
-const RESULT = `calc(var(--move-cell) * ${MOVE_ICON_RATIO})`;
-const resultSize = { width: RESULT, height: RESULT };
-const resultText = { fontSize: RESULT };
+// bulls and cows of a finished move stay full size while the digits shrink
+const resultSize = { width: MOVE_ICON, height: MOVE_ICON };
+const resultText = { fontSize: MOVE_ICON };
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
 type Drag = {
@@ -178,7 +177,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       fitRoom.current = available;
       setFit((prev) => {
         const scale = prev.game === gameId && !grew ? Math.min(prev.scale, fresh) : fresh;
-        return prev.game === gameId && Math.abs(prev.scale - scale) < 0.002 && Math.abs(prev.slot - slot) < 0.5
+        return prev.game === gameId && Math.abs(prev.scale - scale) < 0.002 && (prev.scale === 1) === (scale === 1) && Math.abs(prev.slot - slot) < 0.5
           ? prev
           : { game: gameId, scale, slot };
       });
@@ -188,7 +187,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     Array.from(list.children).slice(rows).forEach((row) => observer.observe(row));
     measure();
     return () => observer.disconnect();
-  }, [gameId, guesses.length, playing]);
+  }, [gameId, guesses.length, playing, sizes.inline]);
 
   useEffect(() => {
     const u = tgUser();
@@ -384,18 +383,19 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                     src={{ kind: "history", index: i }}
                     onDrag={startDrag}
                     onMenu={setMenu}
-                    className="aspect-square w-full max-w-(--move-cell) text-[length:calc(var(--move-cell)*0.536)]"
+                    className="aspect-square w-full max-w-(--move-cell) text-[length:calc(var(--move-cell)*0.536)] leading-none"
                   >
                     <SketchFrame seed={`h${i}-${j}`} round={16} />
                   </DraggableDigit>
                 ))}
               </div>
-              <div data-testid="move-result" className={cn("flex w-16 shrink-0 flex-col justify-between gap-[3px] self-stretch pb-px", last && justAdded && "anim-hop")}>
-                <div className="flex items-center gap-1">
+              <div data-testid="move-result" data-inline={sizes.inline}
+                className={cn("flex shrink-0", sizes.inline ? "w-20 items-center gap-1" : "w-16 flex-col justify-between gap-[3px] self-stretch pb-px", last && justAdded && "anim-hop")}>
+                <div className={cn("flex items-center", !sizes.inline && "gap-1")}>
                   <img src={bullIcon} alt="bulls" className="sketch-img" style={resultSize} />
                   <span className="font-hand leading-none font-bold text-bull" style={resultText}>{g.bulls}</span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className={cn("flex items-center", !sizes.inline && "gap-1")}>
                   <img src={cowIcon} alt="cows" className="sketch-img" style={resultSize} />
                   <span className="font-hand leading-none font-bold text-cow" style={resultText}>{g.cows}</span>
                 </div>

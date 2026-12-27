@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { haptic } from "@/lib/telegram";
 import { useT } from "@/components/AppShell";
 import { fanLayout, fanSectorPath, fanTargetAt, type FanPrefer } from "./fan-menu";
+import { dragCardCenter, dragLift } from "./digit-drag";
+
+const PREVIEW = 60;
 
 export type Sector = { key: string; content: ReactNode; disabled?: boolean; label?: string };
 
@@ -20,9 +23,12 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(dragMode);
   const hoverRef = useRef<number | null>(null);
-  // The touch that opened the menu is followed by a click at the same spot; only a new press may choose or close.
-  const armed = useRef(false);
-  const live = (e: React.MouseEvent) => e.detail === 0 || armed.current;
+  // Where the finger is, so the chosen sector can be shown above it instead of under it.
+  const [finger, setFinger] = useState<{ x: number; y: number; touch: boolean } | null>(null);
+  // A press that began inside the open menu chooses or closes on release; the hold that opened it only chooses.
+  const fresh = useRef(false);
+  // Pointer presses are handled on release; the click that follows a touch is ignored, only keyboard clicks act.
+  const live = (e: React.MouseEvent) => e.detail === 0;
   useEffect(() => {
     const resize = () => {
       const header = document.querySelector(".notebook-greeting, .notebook-controls");
@@ -43,6 +49,7 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
     const hit = (e: PointerEvent) => fanTargetAt(layout, disabled, e.clientX, e.clientY);
     const move = (e: PointerEvent) => {
       const next = hit(e);
+      setFinger({ x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse" });
       if (next !== hoverRef.current) {
         hoverRef.current = next;
         setHover(next);
@@ -51,14 +58,17 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
     };
     const up = (e: PointerEvent) => {
       const index = hit(e);
-      setDragging(false);
-      setHover(null);
-      hoverRef.current = null;
+      const wasFresh = fresh.current;
+      cancel();
       const sector = index !== null ? sectors[index] : undefined;
-      if (sector) { haptic.strong(); onPick(sector.key); }
-      // Releasing over the original digit leaves the fan open for a second tap.
+      if (sector) { haptic.strong(); onPick(sector.key); return; }
+      // Releasing the hold that opened the fan over the original digit leaves it open for a second touch.
+      if (!wasFresh) return;
+      // A touch on a taken digit keeps the fan open; the centre or the field around the fan closes it.
+      const r = Math.hypot(e.clientX - layout.x, e.clientY - layout.y);
+      if (r <= layout.inner || fanTargetAt(layout, [], e.clientX, e.clientY) === null) onClose();
     };
-    const cancel = () => { setDragging(false); setHover(null); hoverRef.current = null; };
+    const cancel = () => { setDragging(false); setHover(null); setFinger(null); hoverRef.current = null; fresh.current = false; };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
@@ -67,7 +77,22 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
     };
-  }, [dragging, layout, disabled, sectors, onPick]);
+  }, [dragging, layout, disabled, sectors, onPick, onClose]);
+  const press = (e: React.PointerEvent) => {
+    if (dragging || e.button !== 0) return;
+    const index = fanTargetAt(layout, disabled, e.clientX, e.clientY);
+    fresh.current = true;
+    hoverRef.current = index;
+    setHover(index);
+    setFinger({ x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse" });
+    setDragging(true);
+    if (index !== null) haptic.tick();
+  };
+  // The chosen sector floats above the finger, the same way a dragged digit does.
+  const preview = hover !== null && finger?.touch
+    ? dragCardCenter(finger.x, finger.y, dragLift({ touch: true, card: PREVIEW, viewport: Math.min(viewport.width, viewport.height) }),
+        viewport.safeTop + PREVIEW / 2, finger.x < viewport.width / 2 ? 1 : -1)
+    : null;
   const title = t(rings.length > 2 ? "menuDigit" : "menuMark");
   const pickAt = (px: number, py: number) => {
     const index = fanTargetAt(layout, disabled, px, py);
@@ -81,7 +106,7 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
     <div ref={panelRef} role="dialog" aria-label={title} tabIndex={-1} data-testid="fan-menu"
       className="fixed inset-0 z-50 bg-background/40 text-ink outline-hidden" style={{ touchAction: "none" }}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
-      onPointerDownCapture={() => { armed.current = true; }}
+      onPointerDown={press}
       onClick={(e) => { if (!dragging && live(e)) pickAt(e.clientX, e.clientY); }}
       onPointerMove={(e) => { if (!dragging && e.pointerType === "mouse") setHover(fanTargetAt(layout, disabled, e.clientX, e.clientY)); }}>
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
@@ -119,6 +144,16 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
         </svg>
         <span className="h-8 w-8">{center}</span>
       </button>
+      {preview && hover !== null && (
+        <div aria-hidden data-testid="fan-preview" className="pointer-events-none absolute flex items-center justify-center rounded-full bg-card font-hand text-3xl"
+          style={{ left: Math.min(viewport.width - PREVIEW - 4, Math.max(4, preview.x - PREVIEW / 2)), top: preview.y - PREVIEW / 2, width: PREVIEW, height: PREVIEW }}>
+          <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M25 4 C36 3 44 13 43 25 C43 37 33 44 22 43 C10 43 3 33 4 22 C4 11 13 3 27 4" />
+            <path d="M24 2.5 C37 2 45.5 12 45 24 C45 37 35 45.5 23 45 C10 45 2 35 2.5 23 C3 11 12 2.5 25 2.5" strokeWidth="0.8" opacity="0.45" />
+          </svg>
+          <span className="relative flex h-10 w-10 items-center justify-center" style={{ transform: "scale(1.2)" }}>{sectors[hover]?.content}</span>
+        </div>
+      )}
       <div aria-live="polite" className="sr-only">
         {hover !== null ? sectors[hover]?.label ?? sectors[hover]?.key : title}
       </div>

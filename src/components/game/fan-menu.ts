@@ -10,12 +10,19 @@ const RAD = Math.PI / 180;
 /** Gap between the pressed spot and the first ring, so the finger does not cover it. */
 export const FAN_INNER = 50;
 const INNER = FAN_INNER;
+/** Clock positions where a sideways fan starts: 11 o'clock for the left half, 1 o'clock for the right half. */
+export const FAN_START_LEFT = -120;
+export const FAN_START_RIGHT = -60;
 const EDGE = 4;
 /** A release just past the outer ring still counts as that ring. */
 const OUTER_SLACK = 14;
 
 export function fanPreferred(prefer: FanPrefer, x: number, width: number, digits: boolean) {
-  if (prefer === "side") return { direction: x < width / 2 ? 0 : 180, span: digits ? 140 : 120 };
+  if (prefer === "side") {
+    // Left half: the fan starts at 11 o'clock and sweeps clockwise; right half: from 1 o'clock counter-clockwise.
+    const span = digits ? 140 : 120;
+    return { direction: x < width / 2 ? FAN_START_LEFT + span / 2 : FAN_START_RIGHT - span / 2, span };
+  }
   const f = x / width;
   if (f < 0.33) return { direction: 45, span: 105 };
   if (f > 0.67) return { direction: 135, span: 105 };

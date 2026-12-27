@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fanLayout, fanTargetAt } from "./fan-menu";
+import { fanLayout, fanPreferred, fanTargetAt } from "./fan-menu";
 
 const DIGITS = [2, 3, 5];
 const MARKS = [2, 3];
@@ -27,21 +27,28 @@ describe("fan menu", () => {
       }
   });
 
-  it("opens a left cell to the right and a right cell to the left over 140 degrees", () => {
-    const left = fanLayout({ rings: DIGITS, x: 88, y: 420, width: 393, height: 852, safeTop: 56 });
-    expect(left.direction).toBe(0);
-    expect(left.span).toBe(140);
-    left.sectors.forEach((s) => expect(s.cx).toBeGreaterThan(88));
-    const right = fanLayout({ rings: DIGITS, x: 290, y: 420, width: 393, height: 852, safeTop: 56 });
-    expect(right.direction).toBe(180);
-    right.sectors.forEach((s) => expect(s.cx).toBeLessThan(290));
+  it("starts a left fan at 11 o'clock sweeping clockwise and a right fan at 1 o'clock sweeping counter-clockwise", () => {
+    // 11 o'clock is -120 degrees and 1 o'clock is -60 degrees (0 = right, clockwise on screen)
+    for (const [rings, span] of [[DIGITS, 140], [MARKS, 120]] as const) {
+      const left = fanPreferred("side", 150, 393, rings === DIGITS);
+      expect(left.span).toBe(span);
+      expect(left.direction - span / 2).toBe(-120);
+      const right = fanPreferred("side", 250, 393, rings === DIGITS);
+      expect(right.direction + span / 2).toBe(-60);
+    }
+    // with room on every side the fan keeps exactly that start
+    const left = fanLayout({ rings: DIGITS, x: 600, y: 500, width: 1280, height: 852, safeTop: 56 });
+    expect(left.direction - left.span / 2).toBe(-120);
+    const right = fanLayout({ rings: DIGITS, x: 680, y: 500, width: 1280, height: 852, safeTop: 56 });
+    expect(right.direction + right.span / 2).toBe(-60);
   });
 
-  it("reads top to bottom on both sides", () => {
-    for (const x of [88, 290]) {
-      const { sectors } = fanLayout({ rings: DIGITS, x, y: 420, width: 393, height: 852, safeTop: 56 });
-      expect(sectors[0]!.cy).toBeLessThan(sectors[1]!.cy);
-      expect(sectors[5]!.cy).toBeLessThan(sectors[9]!.cy);
+  it("opens upwards and reads left to right on both sides", () => {
+    for (const x of [150, 250]) {
+      const { sectors, y } = fanLayout({ rings: DIGITS, x, y: 500, width: 393, height: 852, safeTop: 56 });
+      expect(Math.min(...sectors.map((s) => s.cy))).toBeLessThan(y - 150);
+      expect(sectors[0]!.cx).toBeLessThan(sectors[1]!.cx);
+      expect(sectors[5]!.cx).toBeLessThan(sectors[9]!.cx);
     }
   });
 
@@ -61,7 +68,8 @@ describe("fan menu", () => {
       const layout = fanLayout({ rings, x: 88, y: 420, width: 393, height: 852, safeTop: 56 });
       expect(layout.inner).toBe(50);
       expect(Math.min(...layout.sectors.map((s) => s.r0))).toBe(50);
-      expect(fanTargetAt(layout, [], 88 + 40, 420)).toBeNull();
+      const mid = layout.direction * Math.PI / 180;
+      expect(fanTargetAt(layout, [], 88 + Math.cos(mid) * 40, 420 + Math.sin(mid) * 40)).toBeNull();
     }
   });
 
@@ -71,7 +79,8 @@ describe("fan menu", () => {
     const first = layout.sectors[0]!;
     expect(fanTargetAt(layout, [true], first.cx, first.cy)).toBeNull();
     expect(fanTargetAt(layout, [], 88, 420)).toBeNull();
-    expect(fanTargetAt(layout, [], 20, 420)).toBeNull();
-    expect(fanTargetAt(layout, [], 88 + layout.outer + 40, 420)).toBeNull();
+    expect(fanTargetAt(layout, [], 88, 420 + 100)).toBeNull();
+    const far = layout.direction * Math.PI / 180, beyond = layout.outer + 40;
+    expect(fanTargetAt(layout, [], 88 + Math.cos(far) * beyond, 420 + Math.sin(far) * beyond)).toBeNull();
   });
 });

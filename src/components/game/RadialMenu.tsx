@@ -13,6 +13,12 @@ function swallowClick() {
   window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 400);
 }
 
+function measureViewport() {
+  if (typeof window === "undefined") return { width: 393, height: 852, safeTop: 8 };
+  const header = document.querySelector(".notebook-greeting, .notebook-controls");
+  return { width: window.innerWidth, height: window.innerHeight, safeTop: Math.max(8, (header?.getBoundingClientRect().bottom ?? 0) + 4) };
+}
+
 export type Sector = { key: string; content: ReactNode; disabled?: boolean; label?: string };
 
 /** Rings from the pressed spot outwards. */
@@ -26,7 +32,8 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
 }) {
   const t = useT();
   const panelRef = useRef<HTMLDivElement>(null);
-  const [viewport, setViewport] = useState({ width: 393, height: 852, safeTop: 8 });
+  // Measured before the first paint: the fan opens only after a touch, so the real screen is always known here.
+  const [viewport, setViewport] = useState(measureViewport);
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(dragMode);
   const hoverRef = useRef<number | null>(null);
@@ -37,11 +44,7 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
   // Pointer presses are handled on release; the click that follows a touch is ignored, only keyboard clicks act.
   const live = (e: React.MouseEvent) => e.detail === 0;
   useEffect(() => {
-    const resize = () => {
-      const header = document.querySelector(".notebook-greeting, .notebook-controls");
-      setViewport({ width: window.innerWidth, height: window.innerHeight, safeTop: Math.max(8, (header?.getBoundingClientRect().bottom ?? 0) + 4) });
-    };
-    resize();
+    const resize = () => setViewport(measureViewport());
     window.addEventListener("resize", resize);
     panelRef.current?.focus();
     return () => window.removeEventListener("resize", resize);

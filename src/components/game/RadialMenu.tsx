@@ -6,6 +6,13 @@ import { dragCardCenter, dragLift } from "./digit-drag";
 
 const PREVIEW = 60;
 
+// The menu acts on release and may disappear at once; the click that follows must not reach the button or link under it.
+function swallowClick() {
+  const stop = (e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); };
+  window.addEventListener("click", stop, { capture: true, once: true });
+  window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 400);
+}
+
 export type Sector = { key: string; content: ReactNode; disabled?: boolean; label?: string };
 
 /** Rings from the pressed spot outwards. */
@@ -60,6 +67,7 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
       const index = hit(e);
       const wasFresh = fresh.current;
       cancel();
+      swallowClick();
       const sector = index !== null ? sectors[index] : undefined;
       if (sector) { haptic.strong(); onPick(sector.key); return; }
       // Releasing the hold that opened the fan over the original digit leaves it open for a second touch.

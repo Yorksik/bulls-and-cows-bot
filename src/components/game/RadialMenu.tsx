@@ -73,8 +73,8 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
       swallowClick();
       const sector = index !== null ? sectors[index] : undefined;
       if (sector) { haptic.strong(); onPick(sector.key); return; }
-      // Releasing the hold that opened the fan over the original digit leaves it open for a second touch.
-      if (!wasFresh) return;
+      // Lifting the finger after the hold that opened the fan, without choosing, puts the fan away at once.
+      if (!wasFresh) { onClose(); return; }
       // A touch on a taken digit keeps the fan open; the centre or the field around the fan closes it.
       const r = Math.hypot(e.clientX - layout.x, e.clientY - layout.y);
       if (r <= layout.inner || fanTargetAt(layout, [], e.clientX, e.clientY) === null) onClose();

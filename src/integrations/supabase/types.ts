@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          body: string
+          created_at: string
+          duel_id: string
+          high_id: string
+          id: number
+          kind: string
+          low_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          duel_id: string
+          high_id: string
+          id?: never
+          kind: string
+          low_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          duel_id?: string
+          high_id?: string
+          id?: never
+          kind?: string
+          low_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: false
+            referencedRelation: "duels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_high_id_fkey"
+            columns: ["high_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_low_id_fkey"
+            columns: ["low_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duel_moves: {
         Row: {
           bulls: number

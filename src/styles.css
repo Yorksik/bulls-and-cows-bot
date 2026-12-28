@@ -289,6 +289,34 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     opacity: 0.5;
   }
 }
+@keyframes strike-undim {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* pen marks on digits: small ones pop onto the paper, removed ones fade away */
+@keyframes mark-pop {
+  from {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.25) rotate(6deg);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes mark-out {
+  to {
+    opacity: 0;
+  }
+}
 @utility anim-miss {
   animation:
     row-in 0.35s ease-out,
@@ -328,6 +356,9 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   }
   .draw-in path {
     stroke-dashoffset: 0;
+  }
+  .mark-out {
+    display: none;
   }
 }
 

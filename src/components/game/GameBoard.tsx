@@ -569,8 +569,8 @@ function Cell({
           <DigitGlyph d={preview} />
         </span>
       ) : value ? (
-        <span key={value} className={cn("anim-pop relative h-full w-full transition-opacity", lifted && "opacity-30")}>
-          <DigitGlyph d={value} mark={mark} />
+        <span key={value} className={cn("relative h-full w-full transition-opacity", lifted && "opacity-30")}>
+          <DigitGlyph d={value} mark={mark} write />
         </span>
       ) : null}
     </div>

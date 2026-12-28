@@ -24,7 +24,7 @@ export function SecretPicker({ busy, onSubmit }: { busy: boolean; onSubmit: (sec
             <button key={i} type="button" data-testid={`secret-cell-${i + 1}`} disabled={!d} onClick={() => d && toggle(d)} className="relative flex aspect-square items-center justify-center text-3xl text-ink">
               <span aria-hidden className="hatch-light absolute inset-[5px] rounded-lg" />
               <SketchFrame seed={"sc" + i} round={16} />
-              {d && <span key={d} className="anim-pop relative h-full w-full"><DigitGlyph d={d} /></span>}
+              {d && <span key={d} className="relative h-full w-full"><DigitGlyph d={d} write /></span>}
             </button>
           );
         })}

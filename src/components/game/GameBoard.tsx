@@ -97,6 +97,7 @@ function center(el: HTMLElement) {
 function DraggableDigit({
   d,
   mark,
+  strike,
   src,
   onDrag,
   onMenu,
@@ -421,11 +422,11 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                 className={cn("flex w-16 shrink-0 flex-col justify-center gap-(--move-result-gap)", miss !== i && last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img size-(--move-icon)" />
-                  <span className={cn("font-hand leading-none font-bold text-bull text-[length:var(--move-icon)]", miss === i && "anim-zero")}>{g.bulls}</span>
+                  <span className={cn("font-hand font-bold text-bull text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}>{g.bulls}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <img src={cowIcon} alt="cows" className="sketch-img size-(--move-icon)" />
-                  <span className={cn("font-hand leading-none font-bold text-cow text-[length:var(--move-icon)]", miss === i && "anim-zero")}>{g.cows}</span>
+                  <span className={cn("font-hand font-bold text-cow text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}>{g.cows}</span>
                 </div>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { telegramUpdateSchema, botCommand, botReply, duelInvite } from "@/lib/telegram-bot";
+import { telegramUpdateSchema, botCommand, botReply, duelInvite, friendInvite } from "@/lib/telegram-bot";
 
 export const Route = createFileRoute("/api/public/telegram/webhook")({
   server: { handlers: { POST: async ({ request }) => {
@@ -18,7 +18,9 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const command = botCommand(message.text);
     const invite = duelInvite(message.text);
-    const url = invite ? `${gameUrl.replace(/\/+$/, "")}/duel/${invite}` : gameUrl;
+    const friend = friendInvite(message.text);
+    const base = gameUrl.replace(/\/+$/, "");
+    const url = invite ? `${base}/duel/${invite}` : friend ? `${base}/friends?invite=${friend}` : gameUrl;
     const { error: insertError } = await supabaseAdmin.from("telegram_bot_deliveries").insert({ update_id, chat_id: message.chat.id, command });
     if (insertError && insertError.code !== "23505") return new Response("Storage unavailable", { status: 503 });
     if (insertError) {
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
     try {
       await telegramCall("sendMessage", {
         chat_id: message.chat.id,
-        text: botReply(command, invite !== null),
+        text: botReply(command, invite !== null, friend !== null),
         reply_markup: { inline_keyboard: [[{ text: "Играть", web_app: { url } }]] },
       });
       const { error } = await supabaseAdmin.from("telegram_bot_deliveries").update({ delivered_at: new Date().toISOString() }).eq("update_id", update_id);

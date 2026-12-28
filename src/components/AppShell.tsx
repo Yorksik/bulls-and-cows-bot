@@ -4,6 +4,8 @@ import { actions, useAppState } from "@/lib/store";
 import { translate, type Key } from "@/lib/i18n";
 import { initTelegram, syncTelegramTheme, tg, watchTelegramInsets } from "@/lib/telegram";
 import { DUEL_CODE } from "@/lib/duel";
+import { FRIEND_INVITE } from "@/lib/friends";
+import { useFriends } from "@/hooks/use-friends";
 import { SketchFrame } from "@/components/sketch/Sketch";
 import { IconChat, IconFriends, IconGame, IconStats } from "@/components/sketch/Icons";
 import { cn } from "@/lib/utils";
@@ -21,10 +23,17 @@ function ThemeSync() {
   useEffect(() => {
     initTelegram();
     // A duel invitation opened through the bot lands on the duel once per launch.
-    const invite = tg()?.initDataUnsafe?.start_param?.replace(/^d_/, "").toUpperCase();
-    if (invite && DUEL_CODE.test(invite) && sessionStorage.getItem("bc-invite") !== invite) {
-      sessionStorage.setItem("bc-invite", invite);
-      void navigate({ to: "/duel/$code", params: { code: invite } });
+    const start = tg()?.initDataUnsafe?.start_param ?? "";
+    const invite = start.replace(/^d_/, "").toUpperCase();
+    const friend = start.replace(/^f_/, "");
+    if (sessionStorage.getItem("bc-invite") !== start) {
+      if (DUEL_CODE.test(invite)) {
+        sessionStorage.setItem("bc-invite", start);
+        void navigate({ to: "/duel/$code", params: { code: invite } });
+      } else if (start.startsWith("f_") && FRIEND_INVITE.test(friend)) {
+        sessionStorage.setItem("bc-invite", start);
+        void navigate({ to: "/friends", search: { invite: friend } });
+      }
     }
     return watchTelegramInsets();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -49,11 +58,17 @@ const NAV: { to: "/" | "/friends" | "/stats" | "/chat"; key: Key; Icon: typeof I
   { to: "/chat", key: "navChat", Icon: IconChat, match: ["/chat"] },
 ];
 
+function useFriendsCalled() {
+  return useFriends().query.data?.friends.some((f) => f.state === "called") ?? false;
+}
+
 export function BottomNav() {
   const t = useT();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { game, chatSeen, chatMuted } = useAppState();
   const chat = useChat().query.data;
+  const calledNow = useFriendsCalled();
+  const called = path !== "/friends" && calledNow;
   const unread = chat && path !== "/chat" && chat.code !== chatMuted ? unreadCount(chat.messages, chatSeen) : 0;
   return (
     <nav className="relative mx-3 mb-3 grid grid-cols-4 gap-1 px-1 py-1 text-ink" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
@@ -75,6 +90,7 @@ export function BottomNav() {
             )}
             <span className="relative">
               <Icon size={26} />
+              {to === "/friends" && called && <span data-testid="friends-new" role="status" aria-label={t("friendsNew")} className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]" />}
               {to === "/chat" && unread > 0 && <span data-testid="chat-unread" role="status" aria-label={t("chatNew")} className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]" />}
             </span>
             <span className="relative leading-none">{t(key)}</span>

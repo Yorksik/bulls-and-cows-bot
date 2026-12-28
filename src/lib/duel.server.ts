@@ -1,6 +1,7 @@
 import { duelDb } from "./duel-tables.server";
 import { chatMessages } from "./chat-table.server";
 import { duelOutcome, makeDuelCode, type DuelMove, type DuelResult, type DuelState } from "./duel";
+import { CHALLENGE_TTL_MS, challengeOpen } from "./friends";
 import { score } from "./game";
 import { verifyInitData, type TelegramUser } from "./telegram-auth.server";
 import { telegramCall } from "./telegram-bot.server";
@@ -19,7 +20,7 @@ export async function safe<T>(run: () => Promise<T>): Promise<T | { error: strin
 }
 
 let bot: { id: string; username: string } | null = null;
-async function botInfo() {
+export async function botInfo() {
   if (bot) return bot;
   const id = process.env["TELEGRAM_BOT_ID"] ?? process.env["TELEGRAM_BOT_TOKEN"]?.split(":")[0];
   const username = process.env["TELEGRAM_BOT_USERNAME"];
@@ -47,7 +48,7 @@ export async function identify(auth: string): Promise<TelegramUser> {
   return user;
 }
 
-async function playerId(user: TelegramUser) {
+export async function playerId(user: TelegramUser) {
   const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "Игрок";
   const { data, error } = await duelDb()
     .from("players")
@@ -59,7 +60,7 @@ async function playerId(user: TelegramUser) {
 }
 
 const DUEL =
-  "id, code, host_id, guest_id, host_secret, guest_secret, host_result, guest_result, rematch_code, host:players!duels_host_id_fkey(telegram_id, name, photo_url), guest:players!duels_guest_id_fkey(telegram_id, name, photo_url)";
+  "id, code, host_id, guest_id, host_secret, guest_secret, host_result, guest_result, rematch_code, invited_id, finished_at, created_at, invited:players!duels_invited_id_fkey(name), host:players!duels_host_id_fkey(telegram_id, name, photo_url), guest:players!duels_guest_id_fkey(telegram_id, name, photo_url)";
 
 async function load(code: string) {
   const { data, error } = await duelDb().from("duels").select(DUEL).eq("code", code).maybeSingle();
@@ -105,6 +106,7 @@ async function view(duel: Duel, role: Role): Promise<DuelState> {
     opponentSecret: outcome ? opponentSecret : null,
     rematchCode: duel.rematch_code,
     inviteUrl: info ? `https://t.me/${info.username}?start=d_${duel.code}` : null,
+    challenge: !other && duel.invited ? { name: duel.invited.name, expiresAt: new Date(Date.parse(duel.created_at) + CHALLENGE_TTL_MS).toISOString() } : null,
   };
 }
 
@@ -121,10 +123,30 @@ async function current(user: TelegramUser, code: string) {
   return view(duel, roleOf(duel, user));
 }
 
-async function insertDuel(hostId: string, guestId: string | null) {
+// Records the winner once the duel is decided, so the friends list can show the score.
+async function settle(user: TelegramUser, code: string) {
+  const duel = await load(code);
+  const role = roleOf(duel, user);
+  const state = await view(duel, role);
+  if (state.outcome && !duel.finished_at) {
+    const winner = state.outcome === "draw" ? null : (state.outcome === "win") === (role === "host") ? duel.host_id : duel.guest_id;
+    const { error } = await duelDb().from("duels").update({ winner_id: winner, finished_at: new Date().toISOString() }).eq("id", duel.id).is("finished_at", null);
+    if (error) console.error(error);
+  }
+  return state;
+}
+
+export async function befriend(a: string, b: string) {
+  if (a === b) return;
+  const [low_id, high_id] = a < b ? [a, b] : [b, a];
+  const { error } = await duelDb().from("friendships").upsert({ low_id, high_id }, { onConflict: "low_id,high_id", ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+export async function insertDuel(hostId: string, guestId: string | null, invitedId: string | null = null) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = makeDuelCode(crypto.getRandomValues(new Uint8Array(6)));
-    const { error } = await duelDb().from("duels").insert({ code, host_id: hostId, guest_id: guestId });
+    const { error } = await duelDb().from("duels").insert({ code, host_id: hostId, guest_id: guestId, invited_id: invitedId });
     if (!error) return code;
     if (error.code !== "23505") throw error;
   }
@@ -140,11 +162,14 @@ export async function joinDuel(auth: string, code: string) {
   const id = await playerId(user);
   let duel = await load(code);
   if (duel.host_id !== id && duel.guest_id !== id) {
-    if (duel.guest_id) throw new DuelError("full");
+    if (duel.guest_id || (duel.invited_id && duel.invited_id !== id)) throw new DuelError("full");
+    if (duel.invited_id && !challengeOpen(duel.created_at, Date.now())) throw new DuelError("expired");
     const { error } = await duelDb().from("duels").update({ guest_id: id }).eq("id", duel.id).is("guest_id", null);
     if (error) throw error;
     duel = await load(code);
     if (duel.guest_id !== id) throw new DuelError("full");
+    // Playing together makes two players friends; the game goes on even if that fails.
+    await befriend(duel.host_id, id).catch((e: unknown) => console.error(e));
   }
   return { code };
 }
@@ -182,7 +207,7 @@ export async function guessDuel(auth: string, code: string, digits: string) {
     if (won.error) throw won.error;
     await note(duel, me, `won:${state.myMoves.length + 1}`);
   }
-  return current(user, code);
+  return settle(user, code);
 }
 
 export async function giveUpDuel(auth: string, code: string) {
@@ -194,7 +219,7 @@ export async function giveUpDuel(auth: string, code: string) {
   const { error } = await duelDb().from("duels").update(role === "host" ? { host_result: "gave_up" } : { guest_result: "gave_up" }).eq("id", duel.id);
   if (error) throw error;
   await note(duel, role === "host" ? duel.host_id : duel.guest_id, "gave_up");
-  return current(user, code);
+  return settle(user, code);
 }
 
 export async function rematchDuel(auth: string, code: string) {

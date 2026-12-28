@@ -12,7 +12,8 @@ import { DUEL_CODE, type DuelState } from "@/lib/duel";
 import { duelAuth } from "@/lib/duel-auth";
 import { getDuel, giveUpDuel, guessDuel, joinDuel, rematchDuel, setDuelSecret } from "@/lib/duel.functions";
 import { isMiss, markMiss, type Mark } from "@/lib/game";
-import { haptic, tg } from "@/lib/telegram";
+import { declineChallenge } from "@/lib/friends.functions";
+import { haptic, shareLink } from "@/lib/telegram";
 
 export const Route = createFileRoute("/duel/$code")({
   head: () => ({
@@ -43,20 +44,7 @@ function Invite({ state }: { state: DuelState }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = state.inviteUrl ?? `${window.location.origin}/duel/${state.code}`;
-    const open = tg()?.initData ? tg()?.openTelegramLink : undefined;
-    if (open) {
-      open.call(tg(), `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(t("duelInviteText"))}`);
-      return;
-    }
-    try {
-      if (navigator.share) await navigator.share({ url, text: t("duelInviteText") });
-      else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-      }
-    } catch {
-      /* sharing was dismissed */
-    }
+    if ((await shareLink(url, t("duelInviteText"))) === "copied") setCopied(true);
   };
   return (
     <SketchBox seed="duel-invite" variant="dashed" className="p-4 text-center">
@@ -65,6 +53,19 @@ function Invite({ state }: { state: DuelState }) {
       <div data-testid="duel-code" className="select-all font-hand text-4xl font-bold tracking-[0.2em]">{state.code}</div>
       <SketchButton seed="duel-share" hatched className="mt-3 w-full" onClick={share}>{t("duelInvite")}</SketchButton>
       {copied && <div role="status" className="mt-1 font-hand text-lg">{t("duelCopied")}</div>}
+    </SketchBox>
+  );
+}
+
+// Shown to the caller while the friend has not answered; the call burns out after ten minutes.
+function Challenge({ challenge, busy, onCancel }: { challenge: NonNullable<DuelState["challenge"]>; busy: boolean; onCancel: () => void }) {
+  const t = useT();
+  const expired = Date.now() >= Date.parse(challenge.expiresAt);
+  return (
+    <SketchBox seed="duel-call" variant="dashed" className="p-4 text-center" role="status">
+      <div data-testid="challenge-status" className="font-hand text-2xl">{expired ? t("challengeExpired") : `${t("challengeWait")} ${challenge.name}`}</div>
+      {!expired && <div className="mt-1 text-sm opacity-70">{t("challengeTtl")}</div>}
+      <SketchButton seed="duel-call-cancel" className="mt-3 w-full" disabled={busy} onClick={onCancel}>{expired ? t("navFriends") : t("challengeCancel")}</SketchButton>
     </SketchBox>
   );
 }
@@ -80,6 +81,7 @@ function DuelPage() {
   const guess = useServerFn(guessDuel);
   const giveUp = useServerFn(giveUpDuel);
   const rematch = useServerFn(rematchDuel);
+  const decline = useServerFn(declineChallenge);
   const [auth, setAuth] = useState<string | null>();
   const [joined, setJoined] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -140,13 +142,20 @@ function DuelPage() {
     onSuccess: (next) => navigate({ to: "/duel/$code", params: { code: next } }),
   });
 
+  const cancel = useMutation({
+    mutationFn: () => decline({ data: { auth: auth ?? "", code } }),
+    onSettled: () => navigate({ to: "/friends" }),
+  });
+
   const state = query.data;
+  const gone = query.error?.message === "not_found";
+  const waiting = (s: DuelState) => (s.challenge ? <Challenge challenge={s.challenge} busy={cancel.isPending} onCancel={() => cancel.mutate()} /> : <Invite state={s} />);
   if (auth === null) return <Plain><SketchBox seed="duel-tg" variant="dashed" className="p-6 text-center font-hand text-2xl">{t("duelNeedTelegram")}</SketchBox></Plain>;
-  if (problem || (query.isError && !state)) {
+  if (problem || gone || (query.isError && !state)) {
     return (
       <Plain>
         <SketchBox seed="duel-problem" variant="dashed" className="p-6 text-center font-hand text-2xl" role="alert">
-          {problem === "not_found" ? t("duelNotFound") : problem === "full" ? t("duelFull") : problem === "auth" ? t("duelNeedTelegram") : t("duelError")}
+          {problem === "not_found" || gone ? t("duelNotFound") : problem === "expired" ? t("challengeExpired") : problem === "full" ? t("duelFull") : problem === "auth" ? t("duelNeedTelegram") : t("duelError")}
         </SketchBox>
         <Link to="/friends" className="relative mx-auto inline-flex h-11 items-center justify-center px-6 font-hand text-xl text-ink">
           <SketchFrame seed="duel-back" />
@@ -160,7 +169,7 @@ function DuelPage() {
   if (!state.mySecret) {
     return (
       <Plain>
-        {!state.opponent && <Invite state={state} />}
+        {!state.opponent && waiting(state)}
         <SecretPicker busy={act.isPending} onSubmit={(value) => act.mutate(() => secret({ data: { auth, code, secret: value } }))} />
       </Plain>
     );
@@ -172,7 +181,7 @@ function DuelPage() {
           <div className="text-lg">{t("yourNumber")}</div>
           <div data-testid="my-secret" className="font-hand text-5xl font-bold tracking-[0.2em]">{state.mySecret}</div>
         </SketchBox>
-        {state.opponent ? <div role="status" className="text-center font-hand text-2xl">{t("duelFriendPicking")}</div> : <Invite state={state} />}
+        {state.opponent ? <div role="status" className="text-center font-hand text-2xl">{t("duelFriendPicking")}</div> : waiting(state)}
       </Plain>
     );
   }

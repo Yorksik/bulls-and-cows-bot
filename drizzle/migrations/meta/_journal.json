@@ -29,6 +29,13 @@
       "when": 1798317510771,
       "tag": "0003_create_duel_and_chat_tables_for_remix",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798499184150,
+      "tag": "0004_friends_and_challenges",
+      "breakpoints": true
     }
   ]
 }

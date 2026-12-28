@@ -14,8 +14,12 @@ type DuelRow = {
   host_result: string | null;
   guest_result: string | null;
   rematch_code: string | null;
+  invited_id: string | null;
+  winner_id: string | null;
+  finished_at: string | null;
   created_at: string;
 };
+type FriendshipRow = { low_id: string; high_id: string; created_at: string };
 type MoveRow = { id: number; duel_id: string; player_id: string; n: number; digits: string; bulls: number; cows: number; created_at: string };
 
 type DuelDb = {
@@ -34,7 +38,14 @@ type DuelDb = {
         Relationships: [
           { foreignKeyName: "duels_host_id_fkey"; columns: ["host_id"]; isOneToOne: false; referencedRelation: "players"; referencedColumns: ["id"] },
           { foreignKeyName: "duels_guest_id_fkey"; columns: ["guest_id"]; isOneToOne: false; referencedRelation: "players"; referencedColumns: ["id"] },
+          { foreignKeyName: "duels_invited_id_fkey"; columns: ["invited_id"]; isOneToOne: false; referencedRelation: "players"; referencedColumns: ["id"] },
         ];
+      };
+      friendships: {
+        Row: FriendshipRow;
+        Insert: Pick<FriendshipRow, "low_id" | "high_id"> & Partial<Pick<FriendshipRow, "created_at">>;
+        Update: Partial<FriendshipRow>;
+        Relationships: [];
       };
       duel_moves: {
         Row: MoveRow;

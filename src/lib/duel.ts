@@ -15,6 +15,8 @@ export type DuelState = {
   opponentSecret: string | null;
   rematchCode: string | null;
   inviteUrl: string | null;
+  // Set while a call sent to a friend is still unanswered.
+  challenge: { name: string; expiresAt: string } | null;
 };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

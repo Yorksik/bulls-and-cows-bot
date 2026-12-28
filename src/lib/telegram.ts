@@ -78,6 +78,25 @@ export function tgUser(): TgUser | undefined {
   return tg()?.initDataUnsafe?.user;
 }
 
+// Sends a link through Telegram's own share window, or the device's, or copies it.
+export async function shareLink(url: string, text: string): Promise<"shared" | "copied"> {
+  const w = tg();
+  if (w?.initData && w.openTelegramLink) {
+    w.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    return "shared";
+  }
+  try {
+    if (navigator.share) await navigator.share({ url, text });
+    else {
+      await navigator.clipboard.writeText(url);
+      return "copied";
+    }
+  } catch {
+    /* sharing was dismissed */
+  }
+  return "shared";
+}
+
 export const haptic = {
   tick() {
     const h = tg()?.HapticFeedback;

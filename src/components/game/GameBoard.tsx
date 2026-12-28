@@ -159,6 +159,12 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const seenMoves = useRef({ game: gameId, count: guesses.length });
   const listRef = useRef<HTMLDivElement>(null);
   // how far finished moves are shrunk (1 = full size) so that the next move still fits
+  // The top row is written by the pen only for a game that is untouched when it shows up;
+  // a game already under way appears as it is.
+  const untouched = guesses.length === 0 && Object.keys(marks).length === 0;
+  const [rowWrite, setRowWrite] = useState({ game: gameId, on: untouched });
+  if (rowWrite.game !== gameId) setRowWrite({ game: gameId, on: untouched });
+  const writeRow = rowWrite.game === gameId ? rowWrite.on : untouched;
   const [fit, setFit] = useState({ game: gameId, scale: 1, slot: 56 });
   const fitRoom = useRef(0);
   const moveScale = fit.game === gameId ? fit.scale : 1;
@@ -365,7 +371,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
           <DraggableDigit
             key={gameId + d}
             d={d}
-            write={i * 70}
+            write={writeRow ? i * 70 : undefined}
             mark={marks[d]}
             strike={strikes[d]}
             src={{ kind: "row", index: 0 }}

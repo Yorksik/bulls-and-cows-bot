@@ -14,19 +14,38 @@ describe("move sizes", () => {
     expect(moveSizes(0.75, 57)).toMatchObject({ cell: 52, gap: 7 });
     expect(moveSizes(0.5, 57)).toMatchObject({ cell: 48, gap: 6 });
     expect(moveSizes(0.25, 57)).toMatchObject({ cell: 44, gap: 5 });
-    expect(moveSizes(0, 57)).toMatchObject({ cell: MOVE_CELL.min, gap: MOVE_GAP.min, row: 52 });
+    expect(moveSizes(0, 57)).toMatchObject({ cell: MOVE_CELL.min, gap: MOVE_GAP.min, row: 40 });
   });
 });
 
 describe("bulls and cows", () => {
-  it("stay 24 px and stacked in two lines however far the rows shrink", () => {
+  it("are 24 px with a 3 px gap between the two lines while the row is tall enough", () => {
     expect(MOVE_ICON).toBe(24);
-    // a row is never shorter than the two-line result column
-    expect(moveSizes(1, 39).row).toBe(52);
-    expect(moveSizes(0.5, 39).row).toBe(52);
-    expect(moveSizes(0, 57).row).toBe(52);
-    expect(moveSizes(0, 20).row).toBe(52);
-    expect(moveSizes(1, 57).row).toBe(56);
+    expect(moveSizes(1, 57)).toMatchObject({ row: 56, icon: 24, resultGap: 3 });
+    expect(moveSizes(0.75, 57)).toMatchObject({ row: 52, icon: 24, resultGap: 3 });
+  });
+
+  it("first lose the gap between the lines, keeping 24 px", () => {
+    expect(moveSizes(0.625, 57)).toMatchObject({ row: 50, icon: 24, resultGap: 2 });
+    expect(moveSizes(0.5, 57)).toMatchObject({ row: 48, icon: 24, resultGap: 0 });
+  });
+
+  it("then shrink so that the two lines exactly fill the row", () => {
+    expect(moveSizes(0.25, 57)).toMatchObject({ row: 44, icon: 22, resultGap: 0 });
+    expect(moveSizes(0, 57)).toMatchObject({ row: 40, icon: 20, resultGap: 0 });
+    for (const scale of [0, 0.1, 0.3, 0.6, 0.9, 1]) {
+      for (const slot of [20, 39, 57]) {
+        const { row, icon, resultGap } = moveSizes(scale, slot);
+        expect(2 * icon + resultGap).toBeLessThanOrEqual(row);
+        // as large as the row allows
+        expect(icon === MOVE_ICON || 2 * icon + resultGap === row).toBe(true);
+      }
+    }
+  });
+
+  it("start at full size on narrow screens and shrink with the rows down to 40 px", () => {
+    expect(moveSizes(1, 39)).toMatchObject({ row: 52, icon: 24, resultGap: 3 });
+    expect(moveSizes(0, 39)).toMatchObject({ row: 40, icon: 20, resultGap: 0 });
   });
 });
 
@@ -51,10 +70,10 @@ describe("fitting moves", () => {
     expect(gap).toBeLessThan(MOVE_GAP.max);
   });
 
-  it("fits one more move on an eight-row screen, since rows stop at the two-line result height", () => {
-    const available = needed(8, 1);
-    expect(fitMoves({ ...base, rows: 9, available })).toBeGreaterThan(0);
-    expect(fitMoves({ ...base, rows: 10, available })).toBe(0);
+  it("fits two more moves between full size and the minimum on a six-row screen", () => {
+    const available = needed(6, 1);
+    expect(fitMoves({ ...base, rows: 8, available })).toBeGreaterThan(0);
+    expect(fitMoves({ ...base, rows: 9, available })).toBe(0);
   });
 
   it("stops at the minimum and leaves the rest to scrolling", () => {
@@ -64,7 +83,7 @@ describe("fitting moves", () => {
   it("counts the real row height on narrow screens where cells are already small", () => {
     const narrow = { ...base, slot: 39 };
     const { row } = moveSizes(1, 39);
-    expect(row).toBe(52); // the bull and cow column is taller than a 39 px cell
+    expect(row).toBe(52); // at full size the bull and cow column is taller than a 39 px cell
     expect(fitMoves({ ...narrow, rows: 4, available: 4 * (row + 8) + 72 + 8 })).toBe(1);
     expect(fitMoves({ ...narrow, rows: 5, available: 4 * (row + 8) + 72 + 8 })).toBeLessThan(1);
   });

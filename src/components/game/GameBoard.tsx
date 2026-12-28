@@ -12,11 +12,9 @@ import { cn } from "@/lib/utils";
 import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
-import { fitMoves, moveSizes, MOVE_ICON } from "./move-spacing";
+import { fitMoves, moveSizes } from "./move-spacing";
 
 // bulls and cows of a finished move stay full size while the digits shrink
-const resultSize = { width: MOVE_ICON, height: MOVE_ICON };
-const resultText = { fontSize: MOVE_ICON };
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
 type Drag = {
@@ -357,13 +355,18 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       {/* history + current */}
       <div className={cn("relative flex min-h-0 flex-1", sheet && "pr-9")}>
       <div ref={listRef} data-testid="move-list" data-move-gap={sizes.gap.toFixed(2)} data-move-size={sizes.cell.toFixed(2)}
-        style={{ rowGap: sizes.gap, ["--move-cell" as string]: `${sizes.cell}px` }}
+        style={{
+          rowGap: sizes.gap,
+          ["--move-cell" as string]: `${sizes.cell}px`,
+          ["--move-icon" as string]: `${sizes.icon}px`,
+          ["--move-result-gap" as string]: `${sizes.resultGap}px`,
+        }}
         onTransitionEnd={(event) => {
           if (event.target === event.currentTarget && (event.propertyName === "row-gap" || event.propertyName === "--move-cell")) {
             event.currentTarget.scrollTo({ top: event.currentTarget.scrollHeight, behavior: "smooth" });
           }
         }}
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pb-2 transition-[row-gap,--move-cell] duration-300 ease-in-out motion-reduce:transition-none">
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pb-2 transition-[row-gap,--move-cell,--move-icon,--move-result-gap] duration-300 ease-in-out motion-reduce:transition-none">
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
@@ -390,14 +393,14 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                 ))}
               </div>
               <div data-testid="move-result"
-                className={cn("flex w-16 shrink-0 flex-col justify-center gap-[3px] pb-px", last && justAdded && "anim-hop")}>
+                className={cn("flex w-16 shrink-0 flex-col justify-center gap-(--move-result-gap)", last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
-                  <img src={bullIcon} alt="bulls" className="sketch-img" style={resultSize} />
-                  <span className="font-hand leading-none font-bold text-bull" style={resultText}>{g.bulls}</span>
+                  <img src={bullIcon} alt="bulls" className="sketch-img size-(--move-icon)" />
+                  <span className="font-hand leading-none font-bold text-bull text-[length:var(--move-icon)]">{g.bulls}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <img src={cowIcon} alt="cows" className="sketch-img" style={resultSize} />
-                  <span className="font-hand leading-none font-bold text-cow" style={resultText}>{g.cows}</span>
+                  <img src={cowIcon} alt="cows" className="sketch-img size-(--move-icon)" />
+                  <span className="font-hand leading-none font-bold text-cow text-[length:var(--move-icon)]">{g.cows}</span>
                 </div>
               </div>
             </div>

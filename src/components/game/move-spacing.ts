@@ -2,10 +2,12 @@
 export const MOVE_CELL = { max: 56, min: 40 };
 export const MOVE_GAP = { max: 8, min: 4 };
 
-/** Bull and cow icons and their numbers keep this size however far the digits shrink. */
+/** Full size of the bull and cow icons and their numbers. */
 export const MOVE_ICON = 24;
-/** Gap between the bull and cow lines plus the column's bottom pixel. */
-const RESULT_EXTRA = 4;
+/** Gap between the bull line and the cow line at full size; it closes before the icons shrink. */
+export const RESULT_GAP = 3;
+/** Height of the two-line result at full size. */
+const RESULT_FULL = 2 * MOVE_ICON + RESULT_GAP + 1;
 
 export type MoveFit = {
   /** Height of the move list. */
@@ -23,15 +25,19 @@ export type MoveFit = {
 const lerp = (range: { max: number; min: number }, scale: number) => range.min + (range.max - range.min) * scale;
 
 /**
- * Cell size, row gap and row height at a scale from 0 (smallest allowed) to 1 (full size).
- * The bulls always stand above the cows at full size, so a row is never shorter than that column.
+ * Cell size, row gap, row height and result sizes at a scale from 0 (smallest allowed) to 1 (full size).
+ * The bulls always stand above the cows. The result follows the row height: first the gap between
+ * its two lines closes, then the icons shrink so that both lines exactly fill the row.
  */
 export function moveSizes(scale: number, slot: number) {
   const s = Math.min(1, Math.max(0, scale));
   const cell = lerp(MOVE_CELL, s);
   const gap = lerp(MOVE_GAP, s);
-  const row = Math.max(Math.min(slot, cell), 2 * MOVE_ICON + RESULT_EXTRA);
-  return { cell, gap, row };
+  // on narrow screens the digits are already small, so there the result sets the row height while it shrinks
+  const row = Math.max(Math.min(slot, cell), lerp({ max: RESULT_FULL, min: MOVE_CELL.min }, s));
+  const resultGap = Math.min(RESULT_GAP, Math.max(0, row - 2 * MOVE_ICON));
+  const icon = Math.min(MOVE_ICON, (row - resultGap) / 2);
+  return { cell, gap, row, icon, resultGap };
 }
 
 function neededHeight(fit: MoveFit, scale: number) {

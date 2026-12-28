@@ -282,6 +282,18 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   initial-value: 56px;
 }
 
+@property --move-icon {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
+
+@property --move-result-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 3px;
+}
+
 @keyframes drag-rise {
   from {
     transform: translate(var(--rise-x, 0), var(--rise-y, 0)) scale(0.87);

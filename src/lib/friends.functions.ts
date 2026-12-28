@@ -28,3 +28,7 @@ export const declineChallenge = createServerFn({ method: "POST" })
 export const removeFriend = createServerFn({ method: "POST" })
   .inputValidator((d) => friend.parse(d))
   .handler(({ data }) => safe(() => friends.removeFriend(data.auth, data.friendId)));
+
+export const getFriendStatistics = createServerFn({ method: "POST" })
+  .inputValidator((d) => friend.parse(d))
+  .handler(({ data }) => safe(() => friends.getFriendStatistics(data.auth, data.friendId)));

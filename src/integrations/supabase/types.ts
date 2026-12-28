@@ -296,7 +296,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      friend_statistics: { Args: { friend: string; me: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

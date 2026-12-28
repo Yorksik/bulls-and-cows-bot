@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton, SketchRing } from "@/components/sketch/Sketch";
-import { IconGame, IconPlusPerson, IconTrash } from "@/components/sketch/Icons";
+import { IconGame, IconPlusPerson, IconStats, IconTrash } from "@/components/sketch/Icons";
 import { FRIENDS_KEY, useFriends } from "@/hooks/use-friends";
 import { addFriend, challengeFriend, declineChallenge, removeFriend } from "@/lib/friends.functions";
 import { FRIEND_INVITE, type Friend } from "@/lib/friends";
@@ -153,7 +153,10 @@ function Friends() {
                           {status(f) && <span className="ml-2 opacity-80">{status(f)}</span>}
                         </div>
                       </div>
+                      <div className="flex shrink-0 items-center">
+                      <Link to="/stats" search={{ friend: f.id }} aria-label={`${t("navStats")}: ${f.name}`} className="flex h-11 w-11 items-center justify-center text-ink"><IconStats size={24} /></Link>
                       <button type="button" aria-label={t("friendsRemove")} disabled={busy} onClick={() => setAsking(asking === f.id ? null : f.id)} className="flex h-11 w-11 items-center justify-center text-ink opacity-60 disabled:opacity-30"><IconTrash size={24} /></button>
+                      </div>
                     </div>
                     {asking === f.id ? (
                       <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">

@@ -8,6 +8,13 @@
       "when": 1798500482532,
       "tag": "0000_test_friends_and_duels",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798501941919,
+      "tag": "0001_friend_statistics",
+      "breakpoints": true
     }
   ]
 }

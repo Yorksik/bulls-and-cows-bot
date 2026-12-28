@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Friend statistics: icon beside deletion, private pair-only totals, comparative winning-move chart and recent results; calculation authorized without changing games.
+
 - [x] Friends screen: explicit loading, retryable errors, invitation sharing state, helpful empty/Telegram states and incoming-call count; existing friend actions preserved.
 - [x] Three fictional friends and a real two-window duel: opened separate identities, accepted a call, chose numbers, sent a scored move, synchronized the outcome and persisted the friend score. Checked at 320, 393 and 1280 px; 68 tests passed. Test identities are development-only; real Telegram testing still needs the bot connection.
 

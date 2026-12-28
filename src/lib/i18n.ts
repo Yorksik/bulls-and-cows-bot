@@ -2,6 +2,23 @@ export type Lang = "ru" | "en" | "nl" | "fr";
 export const LANGS: Lang[] = ["ru", "en", "nl", "fr"];
 
 const dict = {
+  statsWithFriend: { ru: "Игры с", en: "Games with", nl: "Spellen met", fr: "Parties avec" },
+  statsYou: { ru: "Ты", en: "You", nl: "Jij", fr: "Toi" },
+  statsYourWins: { ru: "Твои победы", en: "Your wins", nl: "Jouw winst", fr: "Tes victoires" },
+  statsFriendWins: { ru: "Победы друга", en: "Friend's wins", nl: "Winst van vriend", fr: "Victoires de l’ami" },
+  statsDraws: { ru: "Ничьи", en: "Draws", nl: "Gelijkspel", fr: "Égalités" },
+  statsYourAverage: { ru: "Твой средний победный ход", en: "Your average winning move", nl: "Jouw gemiddelde winnende zet", fr: "Ton coup gagnant moyen" },
+  statsFriendAverage: { ru: "Средний победный ход друга", en: "Friend's average winning move", nl: "Gemiddelde winnende zet van vriend", fr: "Coup gagnant moyen de l’ami" },
+  statsRecent: { ru: "Последние партии", en: "Recent games", nl: "Recente spellen", fr: "Dernières parties" },
+  statsPairEmpty: { ru: "У вас пока нет завершённых партий. Сыграйте друг с другом!", en: "No finished games together yet. Play each other!", nl: "Nog geen afgeronde spellen samen. Speel tegen elkaar!", fr: "Aucune partie terminée ensemble. Jouez l’un contre l’autre !" },
+  statsNoGuessedWins: { ru: "Пока нет побед с угаданным числом — здесь появится график победных ходов.", en: "No wins by guessing yet — winning moves will appear here.", nl: "Nog geen geraden overwinningen — winnende zetten verschijnen hier.", fr: "Aucune victoire en devinant — les coups gagnants apparaîtront ici." },
+  statsPairNote: { ru: "Только завершённые игры с этим другом. Победы из-за сдачи входят в счёт, но не в график и средний ход. Ничьи показаны отдельно.", en: "Only finished games with this friend. Wins by surrender count in the score, not the chart or average. Draws are separate.", nl: "Alleen afgeronde spellen met deze vriend. Winst door opgeven telt in de score, niet in de grafiek of het gemiddelde. Gelijkspel staat apart.", fr: "Uniquement les parties terminées avec cet ami. Les victoires par abandon comptent au score, pas au graphique ni à la moyenne. Les égalités sont séparées." },
+  statsLoading: { ru: "Считаю ваши партии…", en: "Loading your games…", nl: "Jullie spellen laden…", fr: "Chargement de vos parties…" },
+  statsError: { ru: "Не удалось загрузить статистику. Попробуй ещё раз.", en: "Could not load statistics. Try again.", nl: "Statistiek laden mislukt. Probeer opnieuw.", fr: "Impossible de charger les statistiques. Réessaie." },
+  statsWin: { ru: "Твоя победа", en: "Your win", nl: "Jij won", fr: "Ta victoire" },
+  statsLoss: { ru: "Победа друга", en: "Friend won", nl: "Vriend won", fr: "Victoire de l’ami" },
+  statsGaveUp: { ru: "Сдача", en: "Gave up", nl: "Opgegeven", fr: "Abandon" },
+
   title: { ru: "Быки и Коровы", en: "Bulls & Cows", nl: "Stieren & Koeien", fr: "Taureaux & Vaches" },
   play: { ru: "Играть", en: "Play", nl: "Spelen", fr: "Jouer" },
   hello: { ru: "Привет,", en: "Hi,", nl: "Hoi,", fr: "Salut," },

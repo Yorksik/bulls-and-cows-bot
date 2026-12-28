@@ -133,3 +133,18 @@ export async function removeFriend(auth: string, friendId: string) {
   if (calls.error) throw calls.error;
   return { ok: true };
 }
+
+// Private head-to-head aggregates; never send secrets or move digits to statistics.
+export async function getFriendStatistics(auth: string, friendId: string) {
+  const me = await playerId(await identify(auth));
+  if (!(await isFriend(me, friendId))) throw new DuelError("not_friend");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { friendStatisticsSchema } = await import("./friend-statistics");
+  const [stats, player] = await Promise.all([
+    supabaseAdmin.rpc("friend_statistics", { me, friend: friendId }),
+    duelDb().from("players").select("name").eq("id", friendId).single(),
+  ]);
+  if (stats.error) throw stats.error;
+  if (player.error) throw player.error;
+  return { ...friendStatisticsSchema.parse(stats.data), name: player.data.name };
+}

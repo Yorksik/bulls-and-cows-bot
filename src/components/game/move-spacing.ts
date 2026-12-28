@@ -24,15 +24,14 @@ const lerp = (range: { max: number; min: number }, scale: number) => range.min +
 
 /**
  * Cell size, row gap and row height at a scale from 0 (smallest allowed) to 1 (full size).
- * At full size the bulls stand above the cows; once rows shrink the two go side by side, so they stay full size.
+ * The bulls always stand above the cows at full size, so a row is never shorter than that column.
  */
 export function moveSizes(scale: number, slot: number) {
   const s = Math.min(1, Math.max(0, scale));
   const cell = lerp(MOVE_CELL, s);
   const gap = lerp(MOVE_GAP, s);
-  const inline = s < 1;
-  const row = Math.max(Math.min(slot, cell), inline ? MOVE_ICON : 2 * MOVE_ICON + RESULT_EXTRA);
-  return { cell, gap, row, inline };
+  const row = Math.max(Math.min(slot, cell), 2 * MOVE_ICON + RESULT_EXTRA);
+  return { cell, gap, row };
 }
 
 function neededHeight(fit: MoveFit, scale: number) {

@@ -187,7 +187,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     Array.from(list.children).slice(rows).forEach((row) => observer.observe(row));
     measure();
     return () => observer.disconnect();
-  }, [gameId, guesses.length, playing, sizes.inline]);
+  }, [gameId, guesses.length, playing]);
 
   useEffect(() => {
     const u = tgUser();
@@ -389,13 +389,13 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   </DraggableDigit>
                 ))}
               </div>
-              <div data-testid="move-result" data-inline={sizes.inline}
-                className={cn("flex shrink-0", sizes.inline ? "w-20 items-center gap-1" : "w-16 flex-col justify-between gap-[3px] self-stretch pb-px", last && justAdded && "anim-hop")}>
-                <div className={cn("flex items-center", !sizes.inline && "gap-1")}>
+              <div data-testid="move-result"
+                className={cn("flex w-16 shrink-0 flex-col justify-center gap-[3px] pb-px", last && justAdded && "anim-hop")}>
+                <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img" style={resultSize} />
                   <span className="font-hand leading-none font-bold text-bull" style={resultText}>{g.bulls}</span>
                 </div>
-                <div className={cn("flex items-center", !sizes.inline && "gap-1")}>
+                <div className="flex items-center gap-1">
                   <img src={cowIcon} alt="cows" className="sketch-img" style={resultSize} />
                   <span className="font-hand leading-none font-bold text-cow" style={resultText}>{g.cows}</span>
                 </div>

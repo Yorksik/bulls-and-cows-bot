@@ -14,18 +14,19 @@ describe("move sizes", () => {
     expect(moveSizes(0.75, 57)).toMatchObject({ cell: 52, gap: 7 });
     expect(moveSizes(0.5, 57)).toMatchObject({ cell: 48, gap: 6 });
     expect(moveSizes(0.25, 57)).toMatchObject({ cell: 44, gap: 5 });
-    expect(moveSizes(0, 57)).toMatchObject({ cell: MOVE_CELL.min, gap: MOVE_GAP.min, row: 40 });
+    expect(moveSizes(0, 57)).toMatchObject({ cell: MOVE_CELL.min, gap: MOVE_GAP.min, row: 52 });
   });
 });
 
 describe("bulls and cows", () => {
-  it("stay 24 px: stacked at full size, side by side once rows shrink", () => {
+  it("stay 24 px and stacked in two lines however far the rows shrink", () => {
     expect(MOVE_ICON).toBe(24);
-    expect(moveSizes(1, 39)).toMatchObject({ inline: false, row: 52 });
-    // a shrunk row is only as tall as its digits, never shorter than the icons
-    expect(moveSizes(0.5, 39)).toMatchObject({ inline: true, row: 39 });
-    expect(moveSizes(0, 57)).toMatchObject({ inline: true, row: 40 });
-    expect(moveSizes(0, 20)).toMatchObject({ inline: true, row: 24 });
+    // a row is never shorter than the two-line result column
+    expect(moveSizes(1, 39).row).toBe(52);
+    expect(moveSizes(0.5, 39).row).toBe(52);
+    expect(moveSizes(0, 57).row).toBe(52);
+    expect(moveSizes(0, 20).row).toBe(52);
+    expect(moveSizes(1, 57).row).toBe(56);
   });
 });
 
@@ -37,23 +38,23 @@ describe("fitting moves", () => {
   });
 
   it("shrinks cells and gaps only as far as needed for the next move to fit", () => {
-    const available = needed(6, 1);
-    const scale = fitMoves({ ...base, rows: 7, available });
+    const available = needed(8, 1);
+    const scale = fitMoves({ ...base, rows: 9, available });
     expect(scale).toBeGreaterThan(0);
     expect(scale).toBeLessThan(1);
     // tight: fits, and anything noticeably larger would not
-    expect(needed(7, scale)).toBeLessThanOrEqual(available);
-    expect(needed(7, scale + 0.01)).toBeGreaterThan(available);
+    expect(needed(9, scale)).toBeLessThanOrEqual(available);
+    expect(needed(9, scale + 0.01)).toBeGreaterThan(available);
     const { cell, gap } = moveSizes(scale, base.slot);
     expect(cell).toBeGreaterThan(MOVE_CELL.min);
     expect(gap).toBeGreaterThan(MOVE_GAP.min);
     expect(gap).toBeLessThan(MOVE_GAP.max);
   });
 
-  it("fits two more moves between full size and the minimum on a six-row screen", () => {
-    const available = needed(6, 1);
-    expect(fitMoves({ ...base, rows: 8, available })).toBeGreaterThan(0);
-    expect(fitMoves({ ...base, rows: 9, available })).toBe(0);
+  it("fits one more move on an eight-row screen, since rows stop at the two-line result height", () => {
+    const available = needed(8, 1);
+    expect(fitMoves({ ...base, rows: 9, available })).toBeGreaterThan(0);
+    expect(fitMoves({ ...base, rows: 10, available })).toBe(0);
   });
 
   it("stops at the minimum and leaves the rest to scrolling", () => {

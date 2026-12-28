@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { makeSecret, score, type FinishedGame, type Mark } from "./game";
+import { isMiss, makeSecret, markMiss, score, type FinishedGame, type Mark } from "./game";
 import type { Lang } from "./i18n";
 
 export type Guess = { digits: string; bulls: number; cows: number };
@@ -85,7 +85,8 @@ export const actions = {
     const r = score(g.secret, digits);
     const guesses = [...g.guesses, { digits, ...r }];
     const won = r.bulls === 4;
-    const game: Game = { ...g, guesses, status: won ? "won" : "playing" };
+    const marks = isMiss(r) ? markMiss(g.marks, digits) : g.marks;
+    const game: Game = { ...g, guesses, marks, status: won ? "won" : "playing" };
     set({
       game,
       history: won ? [...state.history, { id: g.id, moves: guesses.length, result: "won", at: Date.now() }] : state.history,

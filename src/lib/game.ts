@@ -26,6 +26,18 @@ export function score(secret: string, guess: string): { bulls: number; cows: num
   return { bulls, cows };
 }
 
+/** A clean miss: none of the four digits is in the number. */
+export function isMiss(result: { bulls: number; cows: number }): boolean {
+  return result.bulls === 0 && result.cows === 0;
+}
+
+/** After a clean miss every digit of the move is known to be absent, whatever it was marked before. */
+export function markMiss(marks: Record<string, Mark>, digits: string): Record<string, Mark> {
+  const next = { ...marks };
+  for (const d of digits) next[d] = "no";
+  return next;
+}
+
 export function chartAxisRange(histogram: Record<number, number>) {
   const keys = Object.keys(histogram)
     .map(Number)

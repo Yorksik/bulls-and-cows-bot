@@ -5,7 +5,7 @@ import { IconQuestion, IconSendArrow } from "@/components/sketch/Icons";
 import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { RulesDialog } from "@/components/game/Rules";
 import { DIGIT_RINGS, DIGIT_SECTORS_ORDER, MARK_RINGS, RadialMenu, type Sector } from "@/components/game/RadialMenu";
-import { DIGITS, type Mark } from "@/lib/game";
+import { DIGITS, isMiss, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,11 @@ import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
 
 // bulls and cows of a finished move stay full size while the digits shrink
+
+// timing of the "clean miss" reaction: the row lands, then the digits are struck one by one
+const MISS_START_MS = 350;
+const MISS_STEP_MS = 130;
+const MISS_MS = 1400;
 
 type Src = { kind: "row" | "history" | "cell"; index: number };
 type Drag = {
@@ -100,6 +105,7 @@ function DraggableDigit({
 }: {
   d: string;
   mark?: Mark | undefined;
+  strike?: number | undefined;
   src: Src;
   onDrag: DragStart;
   onMenu: (m: Menu) => void;
@@ -114,7 +120,7 @@ function DraggableDigit({
   return (
     <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
       {children}
-      <DigitGlyph d={d} mark={mark} />
+      <DigitGlyph d={d} mark={mark} strike={strike} />
     </div>
   );
 }
@@ -145,6 +151,9 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const [rules, setRules] = useState(false);
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
+  // a clean miss (0 bulls, 0 cows) that has just arrived: its row waves it off while the digits get struck
+  const [miss, setMiss] = useState<number | null>(null);
+  const seenMoves = useRef({ game: gameId, count: guesses.length });
   const listRef = useRef<HTMLDivElement>(null);
   // how far finished moves are shrunk (1 = full size) so that the next move still fits
   const [fit, setFit] = useState({ game: gameId, scale: 1, slot: 56 });
@@ -199,6 +208,20 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [guesses.length]);
+
+  useEffect(() => {
+    const seen = seenMoves.current;
+    seenMoves.current = { game: gameId, count: guesses.length };
+    const move = guesses[guesses.length - 1];
+    if (seen.game !== gameId || guesses.length !== seen.count + 1 || !move || !isMiss(move)) return;
+    setMiss(guesses.length - 1);
+    const timer = window.setTimeout(() => setMiss(null), MISS_MS);
+    return () => window.clearTimeout(timer);
+  }, [gameId, guesses.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // when each digit of the missed move gets struck, one after another
+  const strikes: Record<string, number> = {};
+  if (miss !== null) guesses[miss]?.digits.split("").forEach((d, j) => { strikes[d] = MISS_START_MS + j * MISS_STEP_MS; });
 
   const full = cells.every(Boolean);
 
@@ -339,6 +362,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
             key={d}
             d={d}
             mark={marks[d]}
+            strike={strikes[d]}
             src={{ kind: "row", index: 0 }}
             onDrag={startDrag}
             onMenu={setMenu}
@@ -370,7 +394,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
-            <div key={i} className={cn("flex items-center gap-2", last && justAdded && "anim-row")}>
+            <div key={i} data-miss={miss === i || undefined} className={cn("flex items-center gap-2", miss === i ? "anim-miss" : last && justAdded && "anim-row")}>
               <div className="flex w-9 shrink-0 items-center justify-center">
                 <div className="relative flex size-[calc(var(--move-cell)*0.643)] items-center justify-center font-hand text-[length:calc(var(--move-cell)*0.357)] opacity-50">
                   <SketchRing seed={"h" + i} double={false} />
@@ -383,6 +407,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                     key={j}
                     d={d}
                     mark={marks[d]}
+                    strike={strikes[d]}
                     src={{ kind: "history", index: i }}
                     onDrag={startDrag}
                     onMenu={setMenu}
@@ -393,14 +418,14 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                 ))}
               </div>
               <div data-testid="move-result"
-                className={cn("flex w-16 shrink-0 flex-col justify-center gap-(--move-result-gap)", last && justAdded && "anim-hop")}>
+                className={cn("flex w-16 shrink-0 flex-col justify-center gap-(--move-result-gap)", miss !== i && last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img size-(--move-icon)" />
-                  <span className="font-hand leading-none font-bold text-bull text-[length:var(--move-icon)]">{g.bulls}</span>
+                  <span className={cn("font-hand leading-none font-bold text-bull text-[length:var(--move-icon)]", miss === i && "anim-zero")}>{g.bulls}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <img src={cowIcon} alt="cows" className="sketch-img size-(--move-icon)" />
-                  <span className="font-hand leading-none font-bold text-cow text-[length:var(--move-icon)]">{g.cows}</span>
+                  <span className={cn("font-hand leading-none font-bold text-cow text-[length:var(--move-icon)]", miss === i && "anim-zero")}>{g.cows}</span>
                 </div>
               </div>
             </div>

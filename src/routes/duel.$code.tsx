@@ -11,7 +11,7 @@ import { SecretPicker } from "@/components/game/SecretPicker";
 import { DUEL_CODE, type DuelState } from "@/lib/duel";
 import { duelAuth } from "@/lib/duel-auth";
 import { getDuel, giveUpDuel, guessDuel, joinDuel, rematchDuel, setDuelSecret } from "@/lib/duel.functions";
-import type { Mark } from "@/lib/game";
+import { isMiss, markMiss, type Mark } from "@/lib/game";
 import { haptic, tg } from "@/lib/telegram";
 
 export const Route = createFileRoute("/duel/$code")({
@@ -179,12 +179,27 @@ function DuelPage() {
 
   const playing = !state.myResult && !state.outcome;
   const title = state.outcome === "win" ? t("won") : state.outcome === "loss" ? t("duelLost") : t("duelDraw");
-  const setMark = (digit: string, mark: Mark | null) => {
-    const next = { ...marks };
-    if (mark) next[digit] = mark;
-    else delete next[digit];
-    setMarks(next);
-    try { localStorage.setItem(marksKey, JSON.stringify(next)); } catch { /* storage may be unavailable */ }
+  const changeMarks = (change: (marks: Record<string, Mark>) => Record<string, Mark>) =>
+    setMarks((prev) => {
+      const next = change(prev);
+      try { localStorage.setItem(marksKey, JSON.stringify(next)); } catch { /* storage may be unavailable */ }
+      return next;
+    });
+  const setMark = (digit: string, mark: Mark | null) =>
+    changeMarks((prev) => {
+      const next = { ...prev };
+      if (mark) next[digit] = mark;
+      else delete next[digit];
+      return next;
+    });
+  const sendGuess = (digits: string) => {
+    if (act.isPending) return;
+    act.mutate(() => guess({ data: { auth, code, digits } }), {
+      onSuccess: (s) => {
+        const last = s.myMoves[s.myMoves.length - 1];
+        if (last && last.digits === digits && isMiss(last)) changeMarks((prev) => markMiss(prev, digits));
+      },
+    });
   };
 
   return (
@@ -193,7 +208,7 @@ function DuelPage() {
       guesses={state.myMoves}
       marks={marks}
       playing={playing}
-      onGuess={(digits) => { if (!act.isPending) act.mutate(() => guess({ data: { auth, code, digits } })); }}
+      onGuess={sendGuess}
       onMark={setMark}
       sheet={<FriendSheet name={state.opponent.name} secret={state.mySecret} moves={state.opponentMoves} />}
       ended={

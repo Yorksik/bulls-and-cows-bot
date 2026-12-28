@@ -2,16 +2,19 @@ import type { Mark } from "@/lib/game";
 import { cn } from "@/lib/utils";
 
 // Digit with hand-drawn mark: no = struck, yes = ringed, maybe = "?", place = star + underline.
-export function DigitGlyph({ d, mark, className }: { d: string; mark?: Mark | undefined; className?: string }) {
+// `strike` (ms) makes the "no" stroke draw itself after that delay instead of simply appearing.
+export function DigitGlyph({ d, mark, className, strike }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined }) {
+  const drawn = strike === undefined ? undefined : { strokeDasharray: "1 1.2", animation: `strike-in 220ms ease-out ${strike}ms both` };
+  const pen = drawn ? { pathLength: 1, style: drawn } : {};
   return (
     <span className={cn("relative inline-flex h-full w-full items-center justify-center font-hand", className)}>
-      <span className={cn(mark === "no" && "opacity-50")}>{d}</span>
+      <span className={cn(mark === "no" && "opacity-50")} style={mark === "no" && strike !== undefined ? { animation: `strike-dim 220ms ease-out ${strike}ms both` } : undefined}>{d}</span>
       {mark && (
         <svg viewBox="0 0 40 40" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round">
           {mark === "no" && (
             <>
-              <path d="M9 30 C16 22 24 16 31 9" strokeWidth={2.4} className="text-destructive" stroke="var(--destructive)" />
-              <path d="M10 31.5 C17 24 24 18 32 10.5" strokeWidth={1} stroke="var(--destructive)" opacity={0.6} />
+              <path d="M9 30 C16 22 24 16 31 9" strokeWidth={2.4} className="text-destructive" stroke="var(--destructive)" {...pen} />
+              <path d="M10 31.5 C17 24 24 18 32 10.5" strokeWidth={1} stroke="var(--destructive)" opacity={0.6} {...pen} />
             </>
           )}
           {mark === "yes" && (

@@ -63,7 +63,7 @@ function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) 
 
 // Digit with hand-drawn mark: no = struck, yes = ringed, maybe = "?", place = star + underline.
 // A mark that changes while the digit is on screen is drawn in (and the old one fades out);
-// marks already there when the digit appears are shown as they are.
+// marks already there are written together with a newly written digit.
 // `strike` (ms) delays the "no" stroke, `write` makes the digit itself get written when it appears
 // (a number is how long, in ms, the pen waits first — used to write a row digit after digit).
 export function DigitGlyph({ d, mark, className, strike, write }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined; write?: boolean | number | undefined }) {
@@ -71,10 +71,9 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
   if (seen.mark !== mark) setSeen({ mark, prev: seen.mark, fresh: true });
   const fresh = seen.mark === mark && seen.fresh;
   const prev = fresh ? seen.prev : undefined;
-  const delay = strike ?? (fresh ? 0 : undefined);
-
   const writeDelay = typeof write === "number" ? write : 0;
   const [writing, setWriting] = useState(write !== undefined && write !== false);
+  const delay = strike ?? (writing ? writeDelay : fresh ? 0 : undefined);
   useEffect(() => {
     if (!writing) return;
     const timer = window.setTimeout(() => setWriting(false), writeDelay + WRITE_MS + 40);

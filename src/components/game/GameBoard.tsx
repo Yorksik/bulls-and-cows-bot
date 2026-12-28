@@ -511,7 +511,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
           }}
         >
           <SketchFrame seed="ghost" round={16} />
-          {drag.digit}
+          <DigitGlyph d={drag.digit} mark={marks[drag.digit]} />
         </div>
       )}
 

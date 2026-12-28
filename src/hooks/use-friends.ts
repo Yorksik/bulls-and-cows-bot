@@ -15,7 +15,7 @@ export function useFriends() {
   const [auth, setAuth] = useState<string | null>();
   useEffect(() => setAuth(duelAuth()), []);
   const query = useQuery({
-    queryKey: FRIENDS_KEY,
+    queryKey: [...FRIENDS_KEY, auth],
     enabled: !!auth,
     queryFn: async () => {
       const r = await get({ data: { auth: auth ?? "" } });

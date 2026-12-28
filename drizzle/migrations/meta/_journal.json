@@ -5,36 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1798239197936,
-      "tag": "0000_create_duels",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798241323462,
-      "tag": "0001_create_chat_messages",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798242993457,
-      "tag": "0002_activate_existing_duel_and_chat_schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1798317510771,
-      "tag": "0003_create_duel_and_chat_tables_for_remix",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1798499184150,
-      "tag": "0004_friends_and_challenges",
+      "when": 1798500482532,
+      "tag": "0000_test_friends_and_duels",
       "breakpoints": true
     }
   ]

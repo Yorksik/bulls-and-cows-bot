@@ -5,6 +5,7 @@ import { CHALLENGE_TTL_MS, challengeOpen } from "./friends";
 import { score } from "./game";
 import { verifyInitData, type TelegramUser } from "./telegram-auth.server";
 import { telegramCall } from "./telegram-bot.server";
+import { testPlayer } from "./test-players";
 
 // Expected, user-facing failures; everything else is logged and reported as "failed".
 export class DuelError extends Error {}
@@ -36,10 +37,10 @@ export async function botInfo() {
 }
 
 export async function identify(auth: string): Promise<TelegramUser> {
-  // Two fixed test players exist only on the development server; production builds drop this branch.
-  if (import.meta.env.DEV && /^dev:[12]$/.test(auth)) {
-    const n = Number(auth.slice(4));
-    return { id: -n, first_name: `Игрок ${n}` };
+  // Fixed fictional identities exist only on the development server.
+  const test = auth.startsWith("dev:") ? testPlayer(auth.slice(4)) : undefined;
+  if (import.meta.env.DEV && test) {
+    return { id: -Number(test.id), first_name: test.name };
   }
   const botToken = process.env["TELEGRAM_BOT_TOKEN"];
   const botId = botToken ? undefined : (await botInfo())?.id;

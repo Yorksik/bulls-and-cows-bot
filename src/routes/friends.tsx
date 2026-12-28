@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -9,13 +9,18 @@ import { FRIENDS_KEY, useFriends } from "@/hooks/use-friends";
 import { addFriend, challengeFriend, declineChallenge, removeFriend } from "@/lib/friends.functions";
 import { FRIEND_INVITE, type Friend } from "@/lib/friends";
 import { shareLink } from "@/lib/telegram";
+import { TEST_PLAYERS, testPlayer } from "@/lib/test-players";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 
 export const Route = createFileRoute("/friends")({
-  validateSearch: (search: Record<string, unknown>): { invite?: string } => {
+  validateSearch: (search: Record<string, unknown>): { invite?: string; player?: string } => {
     const invite = search["invite"];
-    return typeof invite === "string" && FRIEND_INVITE.test(invite) ? { invite } : {};
+    const player = search["player"];
+    return {
+      ...(typeof invite === "string" && FRIEND_INVITE.test(invite) ? { invite } : {}),
+      ...(typeof player === "string" && testPlayer(player) ? { player } : {}),
+    };
   },
   head: () => ({
     meta: [
@@ -84,11 +89,15 @@ function Friends() {
   });
 
   const data = query.data;
-  const share = async () => {
-    if (!data) return;
-    const url = data.inviteUrl ?? `${window.location.origin}/friends?invite=${data.token}`;
-    setNote((await shareLink(url, t("friendsInviteText"))) === "copied" ? "copied" : null);
-  };
+  const sharing = useMutation({
+    mutationFn: async () => {
+      if (!data) throw new Error("Invitation unavailable");
+      const url = data.inviteUrl ?? `${window.location.origin}/friends?invite=${data.token}`;
+      return shareLink(url, t("friendsInviteText"));
+    },
+    onSuccess: (result) => setNote(result === "copied" ? "copied" : null),
+    onError: () => setNote("error"),
+  });
   const busy = play.isPending || change.isPending;
   const status = (f: Friend) => (f.state === "called" ? t("friendsCalls") : f.state === "calling" ? t("friendsWaiting") : f.state === "playing" ? t("friendsPlaying") : "");
   const action = (f: Friend) => (f.state === "called" ? t("friendsAccept") : f.state === "idle" ? t("friendsPlay") : t("friendsContinue"));
@@ -96,20 +105,42 @@ function Friends() {
   return (
     <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navFriends")}</h1>}>
       <div className="flex flex-col gap-3 pb-3 pt-3">
+        {import.meta.env.DEV && auth?.startsWith("dev:") && <SketchBox seed="fr-test" paper className="p-3">
+          <h2 className="text-center font-hand text-xl font-bold">{t("friendsTestTitle")} · {testPlayer(auth.slice(4))?.name}</h2>
+          <p className="mt-1 text-center font-hand text-lg leading-snug">{t("friendsTestHint")}</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {TEST_PLAYERS.filter((p) => `dev:${p.id}` !== auth).map((p) => <Link key={p.id} to="/friends" search={{ player: p.id }} target="_blank" rel="noopener noreferrer" className="relative flex min-h-11 items-center justify-center px-1 text-center font-hand text-lg leading-tight">
+              <SketchRing seed={`test-${p.id}`} double={false} />
+              <span className="relative">{p.name}</span>
+            </Link>)}
+          </div>
+        </SketchBox>}
         {auth === null ? (
-          <SketchBox seed="fr-tg" variant="dashed" className="p-6 text-center font-hand text-2xl">{t("duelNeedTelegram")}</SketchBox>
+          <SketchBox seed="fr-tg" paper className="p-6 text-center">
+            <div className="mb-3 flex justify-center"><IconPlusPerson size={40} /></div>
+            <h2 className="font-hand text-2xl font-bold">{t("friendsTelegram")}</h2>
+            <p className="mt-2 font-hand text-xl leading-snug">{t("friendsTelegramHint")}</p>
+          </SketchBox>
         ) : (
           <>
-            <SketchButton seed="fr-invite" hatched className="w-full" disabled={!data} onClick={share}><IconPlusPerson size={26} />{t("duelInvite")}</SketchButton>
+            <SketchButton seed="fr-invite" hatched className="min-h-12 w-full" disabled={!data || sharing.isPending} onClick={() => sharing.mutate()}><IconPlusPerson size={26} />{t("duelInvite")}</SketchButton>
             {note && <p role={note === "error" ? "alert" : "status"} className="text-center font-hand text-xl">{note === "added" ? t("friendsAdded") : note === "copied" ? t("duelCopied") : t("duelError")}</p>}
-            {query.isError && !data && <p role="alert" className="text-center font-hand text-xl">{t("duelError")}</p>}
-            {data?.friends.length === 0 && (
-              <SketchBox seed="fr-empty" variant="dashed" className="mt-2 p-6 text-center">
-                <div className="flex justify-center gap-3"><img src={bullIcon} alt="" className="sketch-img h-16 w-16" /><img src={cowIcon} alt="" className="sketch-img h-16 w-16" /></div>
-                <p className="mt-2 font-hand text-2xl">{t("friendsEmpty")}</p>
+            {(auth === undefined || (query.isPending && !data)) && <SketchBox seed="fr-loading" variant="dashed" className="p-5 text-center"><p role="status" className="font-hand text-xl">{t("friendsLoading")}</p></SketchBox>}
+            {query.isError && (
+              <SketchBox seed="fr-error" paper className="p-5 text-center">
+                <p role="alert" className="font-hand text-xl leading-snug">{t("friendsLoadError")}</p>
+                <SketchButton seed="fr-retry" className="mt-3 min-h-11" disabled={query.isFetching} onClick={() => { void query.refetch(); }}>{t("friendsRetry")}</SketchButton>
               </SketchBox>
             )}
-            <ul className="flex flex-col gap-3">
+            {data?.friends.length === 0 && (
+              <SketchBox seed="fr-empty" paper className="mt-2 p-6 text-center">
+                <div className="flex justify-center gap-3"><img src={bullIcon} alt="" className="sketch-img h-16 w-16" /><img src={cowIcon} alt="" className="sketch-img h-16 w-16" /></div>
+                <h2 className="mt-2 font-hand text-2xl font-bold">{t("friendsEmpty")}</h2>
+                <p className="mt-2 font-hand text-xl leading-snug">{t("friendsHint")}</p>
+              </SketchBox>
+            )}
+            {!!data?.friends.length && <div className="flex flex-wrap items-center justify-between gap-1 px-1 font-hand text-xl"><h2>{t("friendsList")} · {data.friends.length}</h2>{data.friends.some((f) => f.state === "called") && <span className="text-bull">{t("friendsIncoming")} · {data.friends.filter((f) => f.state === "called").length}</span>}</div>}
+            <ul aria-label={t("friendsList")} className="flex flex-col gap-3">
               {data?.friends.map((f) => (
                 <li key={f.id} data-testid="friend" data-state={f.state}>
                   <SketchBox seed={"fr-" + f.id} hatched={f.state === "called"} className="p-2">

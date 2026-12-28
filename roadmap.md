@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Friends screen: explicit loading, retryable errors, invitation sharing state, helpful empty/Telegram states and incoming-call count; existing friend actions preserved.
+- [x] Three fictional friends and a real two-window duel: opened separate identities, accepted a call, chose numbers, sent a scored move, synchronized the outcome and persisted the friend score. Checked at 320, 393 and 1280 px; 68 tests passed. Test identities are development-only; real Telegram testing still needs the bot connection.
+
 - [x] Move history: after each move finished rows and gaps shrink together, just enough for the next move to fit (56/8 px down to 40/4 px, then scrolling); the current move row stays full size; resets for a new game. Checked at 320, 393 and 545 px wide. Owner will test and may raise the minimums.
 
 - [x] Telegram-themed home controls: readable flags, outside-tap dismissal, paper-colored native chrome and adaptive safe areas
@@ -10,7 +13,7 @@
 - [ ] 3. Telegram bot, login, friends, invites — user chose bot only for now; commands and secure webhook implemented and tested. Activation blocked: stable public dev webhook returns 404; publish, configure TELEGRAM_GAME_URL and register webhook before real Telegram testing. Login/friends/invites deferred; no separate profiles.
 - [x] 4. Game vs friend: duel by invite code/link, each picks a number for the other, simultaneous race with the friend's moves in the side sheet, fewer moves wins (tie = draw, giving up = loss), rematch; solo demo opponent removed. Checked in the preview with two test players.
 - [ ] Real Telegram duel test: connect the bot to this project, publish, set TELEGRAM_GAME_URL and register the webhook so invite links open the duel; Telegram sign-in itself is covered only by tests so far
-- [ ] Friends list, friend requests and duel history (not built yet)
+- [x] Friends list, direct invitation acceptance, challenges and head-to-head score; fictional friends seeded for preview testing.
 - [x] 5. Duel chat: one conversation with the current duel opponent (kept after the game and across rematches), text, ready phrases, four stickers, game events, switch-off per game, new-message dot. Checked in the preview with two test players.
 - [ ] Telegram notification for a chat message received while the game is closed (needs the bot connected)
 - [ ] 6. Docker deploy kit (Dockerfile, compose, guide)
@@ -26,8 +29,7 @@
 - [x] «Редизайн меню»: pen-style fan for five marks and two arcs of digits, 44 px targets, disabled occupied digits, tap/hold selection and dismissal; checked at 320, 393 and 1280 px. Near the top, the fan moves below the protected header.
 - [x] Ring menus opening from the pressed spot: digits in three rings (1 2 / 3 4 5 / 6 7 8 9 0, 140°), marks in two rings (present, absent / right place, clear, maybe); cells open sideways, the top digit row opens downwards; tap or hold-and-slide. Checked at 320 and 393 px.
 - [x] Resolve the menu-check release blocker: applied the existing pending duel/chat schema, preserved server-only access, refreshed generated types; build OK, all 47 tests passed, two-player duel and message delivery checked in the preview.
-- [ ] Chat storage: the `chat_messages` table (migration 0001) is not in the database and the migration journal is out of sync, so chat cannot save messages — the owner asked not to touch the database for now
-- [ ] Duels and chat cannot save anything in this copy of the project: its database has only the bot delivery table, no player, duel, move or chat tables. The code describes those tables itself so the build check passes; creating them means changing the database, which the owner asked not to touch for now.
+- [x] Owner-authorized test storage: players, friendships, duels, moves and private game events created; fictional identities stay development-only.
 - [x] Ring menus: a short tap opens the menu and it stays open (the follow-up click no longer closes it), first ring starts 50 px from the pressed spot, hovered sector is pen-hatched, taken digits are paler. Checked with touch taps at 393 px.
 - [x] Ring menus: fans on the field start at 11 o'clock (left half) and 1 o'clock (right half) when there is room above; in the first moves the row sits under the digits and the fan opens downwards. The sector under the finger is shown in a circle floating above it and chosen on release; a release that closes the menu no longer clicks the button or link under it. Checked with touch at 393 px.
 - [x] Ring menus: lifting the finger after the hold that opened the menu, without choosing, closes it at once; a tap-opened menu still waits for the next touch. Checked with touch at 360 px.

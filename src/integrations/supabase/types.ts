@@ -31,7 +31,7 @@ export type Database = {
           created_at?: string
           duel_id: string
           high_id: string
-          id?: never
+          id?: number
           kind: string
           low_id: string
           sender_id: string
@@ -41,7 +41,7 @@ export type Database = {
           created_at?: string
           duel_id?: string
           high_id?: string
-          id?: never
+          id?: number
           kind?: string
           low_id?: string
           sender_id?: string
@@ -84,7 +84,7 @@ export type Database = {
           created_at: string
           digits: string
           duel_id: string
-          id: string
+          id: number
           n: number
           player_id: string
         }
@@ -95,7 +95,7 @@ export type Database = {
           created_at?: string
           digits: string
           duel_id: string
-          id?: string
+          id?: number
           n: number
           player_id: string
         }
@@ -105,7 +105,7 @@ export type Database = {
           created_at?: string
           digits?: string
           duel_id?: string
-          id?: string
+          id?: number
           n?: number
           player_id?: string
         }

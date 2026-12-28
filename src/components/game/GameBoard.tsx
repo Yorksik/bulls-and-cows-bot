@@ -98,6 +98,7 @@ function DraggableDigit({
   d,
   mark,
   strike,
+  write,
   src,
   onDrag,
   onMenu,
@@ -107,6 +108,7 @@ function DraggableDigit({
   d: string;
   mark?: Mark | undefined;
   strike?: number | undefined;
+  write?: number | undefined;
   src: Src;
   onDrag: DragStart;
   onMenu: (m: Menu) => void;
@@ -121,7 +123,7 @@ function DraggableDigit({
   return (
     <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
       {children}
-      <DigitGlyph d={d} mark={mark} strike={strike} />
+      <DigitGlyph d={d} mark={mark} strike={strike} write={write} />
     </div>
   );
 }
@@ -358,10 +360,12 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     }>
       {/* digit row */}
       <div className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
-        {DIGITS.map((d) => (
+        {/* written one after another when the screen opens and when a new game starts */}
+        {DIGITS.map((d, i) => (
           <DraggableDigit
-            key={d}
+            key={gameId + d}
             d={d}
+            write={i * 70}
             mark={marks[d]}
             strike={strikes[d]}
             src={{ kind: "row", index: 0 }}

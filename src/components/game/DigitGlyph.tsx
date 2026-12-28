@@ -64,20 +64,22 @@ function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) 
 // Digit with hand-drawn mark: no = struck, yes = ringed, maybe = "?", place = star + underline.
 // A mark that changes while the digit is on screen is drawn in (and the old one fades out);
 // marks already there when the digit appears are shown as they are.
-// `strike` (ms) delays the "no" stroke, `write` makes the digit itself get written when it appears.
-export function DigitGlyph({ d, mark, className, strike, write }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined; write?: boolean | undefined }) {
+// `strike` (ms) delays the "no" stroke, `write` makes the digit itself get written when it appears
+// (a number is how long, in ms, the pen waits first — used to write a row digit after digit).
+export function DigitGlyph({ d, mark, className, strike, write }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined; write?: boolean | number | undefined }) {
   const [seen, setSeen] = useState<{ mark: Mark | undefined; prev: Mark | undefined; fresh: boolean }>({ mark, prev: undefined, fresh: false });
   if (seen.mark !== mark) setSeen({ mark, prev: seen.mark, fresh: true });
   const fresh = seen.mark === mark && seen.fresh;
   const prev = fresh ? seen.prev : undefined;
   const delay = strike ?? (fresh ? 0 : undefined);
 
-  const [writing, setWriting] = useState(Boolean(write));
+  const writeDelay = typeof write === "number" ? write : 0;
+  const [writing, setWriting] = useState(write !== undefined && write !== false);
   useEffect(() => {
     if (!writing) return;
-    const timer = window.setTimeout(() => setWriting(false), WRITE_MS + 40);
+    const timer = window.setTimeout(() => setWriting(false), writeDelay + WRITE_MS + 40);
     return () => window.clearTimeout(timer);
-  }, [writing]);
+  }, [writing, writeDelay]);
   const maskId = "w" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const path = WRITE_PATHS[d];
 
@@ -96,7 +98,7 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
           <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
             <mask id={maskId} maskUnits="userSpaceOnUse" x={-50} y={-50} width={200} height={200}>
               <path d={path} fill="none" stroke="#fff" strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" pathLength={1}
-                style={{ strokeDasharray: "1 1.2", animation: `strike-in ${WRITE_MS}ms ease-in-out both` }} />
+                style={{ strokeDasharray: "1 1.2", animation: `strike-in ${WRITE_MS}ms ease-in-out ${writeDelay}ms both` }} />
             </mask>
             <text x={50} y={83} fontSize={100} textAnchor="middle" fill="currentColor" mask={`url(#${maskId})`}>{d}</text>
           </svg>

@@ -34,12 +34,8 @@ const pop = (delay: number): CSSProperties => ({
 function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) {
   const on = delay !== undefined;
   if (mark === "no") {
-    return (
-      <>
-        <path d="M9 30 C16 22 24 16 31 9" strokeWidth={2.4} stroke="var(--destructive)" {...(on ? pen(220, delay) : {})} />
-        <path d="M10 31.5 C17 24 24 18 32 10.5" strokeWidth={1} stroke="var(--destructive)" opacity={0.6} {...(on ? pen(220, delay) : {})} />
-      </>
-    );
+    // one thin stroke that lies under the digit (see DigitGlyph), so the digit stays readable
+    return <path d="M7 32 C15 24 25 15 33 7" strokeWidth={1.8} stroke="var(--destructive)" opacity={0.75} {...(on ? pen(260, delay) : {})} />;
   }
   if (mark === "yes") {
     return (
@@ -61,7 +57,7 @@ function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) 
   );
 }
 
-// Digit with hand-drawn mark: no = struck, yes = ringed, maybe = "?", place = star + underline.
+// Digit with hand-drawn mark: no = pale with a thin stroke under it, yes = ringed, maybe = "?", place = star + underline.
 // A mark that changes while the digit is on screen is drawn in (and the old one fades out);
 // marks already there are written together with a newly written digit.
 // `strike` (ms) delays the "no" stroke, `write` makes the digit itself get written when it appears
@@ -82,16 +78,28 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
   const maskId = "w" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const path = WRITE_PATHS[d];
 
-  const dim: CSSProperties | undefined =
-    mark === "no" && delay !== undefined
-      ? { animation: `strike-dim 220ms ease-out ${delay}ms both` }
-      : mark !== "no" && prev === "no"
-        ? { animation: "strike-undim 180ms ease-out both" }
-        : undefined;
+  // a struck digit turns pale (an opaque mix with the paper, so the stroke under it does not show through)
+  const dimDelay = mark === "no" && delay !== undefined ? delay : 0;
+  const frontMark = mark === "no" ? undefined : mark;
+  const frontPrev = prev === "no" ? undefined : prev;
 
   return (
     <span className={cn("relative inline-flex h-full w-full items-center justify-center font-hand", className)}>
-      <span className={cn(mark === "no" && "opacity-50", writing && path && "invisible")} style={dim}>{d}</span>
+      {(mark === "no" || prev === "no") && (
+        <svg viewBox="0 0 40 40" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round">
+          {prev === "no" && (
+            <g key="out-no" className="mark-out" style={{ animation: "mark-out 160ms ease-out both" }}>
+              <MarkShape mark="no" />
+            </g>
+          )}
+          {mark === "no" && (
+            <g key="no" data-mark="no">
+              <MarkShape mark="no" delay={delay} />
+            </g>
+          )}
+        </svg>
+      )}
+      <span data-struck={mark === "no" ? "" : undefined} className={cn("digit-ink relative", writing && path && "invisible")} style={{ transitionDelay: `${dimDelay}ms` }}>{d}</span>
       {writing && path && (
         <span aria-hidden data-testid="digit-writing" className="pointer-events-none absolute left-1/2 top-1/2 size-[1em] -translate-x-1/2 -translate-y-1/2">
           <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
@@ -103,16 +111,16 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
           </svg>
         </span>
       )}
-      {(mark || prev) && (
+      {(frontMark || frontPrev) && (
         <svg viewBox="0 0 40 40" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round">
-          {prev && (
-            <g key={"out-" + prev} className="mark-out" style={{ animation: "mark-out 160ms ease-out both" }}>
-              <MarkShape mark={prev} />
+          {frontPrev && (
+            <g key={"out-" + frontPrev} className="mark-out" style={{ animation: "mark-out 160ms ease-out both" }}>
+              <MarkShape mark={frontPrev} />
             </g>
           )}
-          {mark && (
-            <g key={mark} data-mark={mark}>
-              <MarkShape mark={mark} delay={delay} />
+          {frontMark && (
+            <g key={frontMark} data-mark={frontMark}>
+              <MarkShape mark={frontMark} delay={delay} />
             </g>
           )}
         </svg>
@@ -132,8 +140,8 @@ export function MarkIcon({ mark, digit }: { mark: Mark | "cancel"; digit: string
       )}
       {mark === "no" && (
         <>
-          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }} opacity={0.6}>{digit}</text>
-          <path d="M9 31 C16 23 24 16 31 9" strokeWidth={2.4} stroke="var(--destructive)" />
+          <path d="M7 33 C15 25 25 15 33 7" strokeWidth={1.8} stroke="var(--destructive)" opacity={0.75} />
+          <text x="20" y="28" fontSize="22" textAnchor="middle" fill="color-mix(in oklab, currentColor 60%, var(--paper))" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>{digit}</text>
         </>
       )}
       {mark === "yes" && (

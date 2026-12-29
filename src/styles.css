@@ -281,21 +281,12 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     stroke-dashoffset: 0;
   }
 }
-@keyframes strike-dim {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.5;
-  }
+/* a struck digit turns pale; opaque, so the stroke drawn under it does not show through */
+.digit-ink {
+  transition: color 240ms ease-out;
 }
-@keyframes strike-undim {
-  from {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
+.digit-ink[data-struck] {
+  color: color-mix(in oklab, currentColor 60%, var(--paper));
 }
 /* pen marks on digits: small ones pop onto the paper, removed ones fade away */
 @keyframes mark-pop {

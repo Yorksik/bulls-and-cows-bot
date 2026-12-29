@@ -2,7 +2,7 @@ export type Lang = "ru" | "en" | "nl" | "fr";
 export const LANGS: Lang[] = ["ru", "en", "nl", "fr"];
 
 const dict = {
-  statsWithFriend: { ru: "Игры с", en: "Games with", nl: "Spellen met", fr: "Parties avec" },
+  statsWithFriend: { ru: "Ты и", en: "You vs", nl: "Jij tegen", fr: "Toi contre" },
   statsYou: { ru: "Ты", en: "You", nl: "Jij", fr: "Toi" },
   statsYourWins: { ru: "Твои победы", en: "Your wins", nl: "Jouw winst", fr: "Tes victoires" },
   statsFriendWins: { ru: "Победы друга", en: "Friend's wins", nl: "Winst van vriend", fr: "Victoires de l’ami" },

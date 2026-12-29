@@ -125,6 +125,9 @@ export function Chart({ histogram, comparison, labels }: { histogram: Record<num
       aria-label={t("chartTitle")}
     >
       <defs>
+        {[0, 1].map((series) => <pattern key={series} id={`${patternId}-pair-${series}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke={series === 0 ? "var(--bull)" : "var(--cow)"} strokeWidth="1" />
+        </pattern>)}
         <pattern id={`${patternId}-bar-h`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeWidth="1" />
         </pattern>
@@ -184,10 +187,11 @@ export function Chart({ histogram, comparison, labels }: { histogram: Record<num
           >
             {v > 0 && (
               <g style={{ transformOrigin: `0 ${H}px`, animation: `row-in 0.5s ease-out ${i * 0.06}s both` }}>
-                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-bar-h)`} stroke="none" />
-                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-bar-cross)`} stroke="none" opacity={0.55} />
+                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-h"})`} stroke="none" />
+                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-cross"})`} stroke="none" opacity={0.55} />
                 <path
                   d={`${wobblyLine(x, H, x, H - h, r, 0.8)} ${wobblyLine(x, H - h, x + w, H - h, r, 0.8)} ${wobblyLine(x + w, H - h, x + w, H, r, 0.8)}`}
+                  stroke={comparison ? (series === 0 ? "var(--bull)" : "var(--cow)") : "currentColor"}
                   strokeWidth={isSelected ? 2.4 : 1.6}
                 />
               </g>

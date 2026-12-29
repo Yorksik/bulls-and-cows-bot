@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyDrop, dragCardCenter, dragLift, isFarFromCells, pickDropCell, type Box } from "./digit-drag";
+import { applyDrop, dragCardCenter, dragLift, isFarFromCells, pickDropCell, swapsInto, type Box } from "./digit-drag";
 
 // four 50px cells in a row, 4px apart, top at y=300
 const boxes: Box[] = [0, 1, 2, 3].map((i) => ({ left: 40 + i * 54, top: 300, width: 50, height: 50 }));
@@ -59,5 +59,13 @@ describe("digit drag", () => {
     expect(applyDrop(["1", "2", null, null], "1", 0, 1, false)).toEqual(["2", "1", null, null]);
     expect(applyDrop(["1", "2", null, null], "1", null, 3, false)).toEqual([null, "2", null, "1"]);
     expect(applyDrop(["1", "2", null, null], "7", null, null, true)).toEqual(["1", "2", null, null]);
+  });
+
+  it("sends the displaced digit to the freed cell only when two digits trade places", () => {
+    const cells = ["1", "2", null, null];
+    expect(swapsInto(cells, 0, 1)).toBe(0);
+    expect(swapsInto(cells, 0, 2)).toBeNull(); // moved to an empty cell
+    expect(swapsInto(cells, 0, 0)).toBeNull(); // put back
+    expect(swapsInto(cells, null, 1)).toBeNull(); // came from the digit row
   });
 });

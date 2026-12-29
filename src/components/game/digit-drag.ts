@@ -94,3 +94,9 @@ export function applyDrop(
   }
   return next;
 }
+
+/** Cell the displaced digit has to fly to when a drop swaps two cells; null when nothing is displaced. */
+export function swapsInto(cells: readonly (string | null)[], fromCell: number | null, target: number | null): number | null {
+  if (fromCell === null || target === null || target === fromCell) return null;
+  return cells[target] ? fromCell : null;
+}

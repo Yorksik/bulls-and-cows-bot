@@ -308,6 +308,57 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     opacity: 0;
   }
 }
+/* a digit set down in a cell rocks to a stop */
+@keyframes digit-land {
+  0% {
+    transform: scale(1.12) rotate(0);
+  }
+  25% {
+    transform: scale(0.96) rotate(-9deg);
+  }
+  50% {
+    transform: scale(1.02) rotate(6deg);
+  }
+  75% {
+    transform: scale(1) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* the displaced digit crosses over to the freed cell (translate) while it rises and falls (transform) */
+@keyframes swap-across {
+  from {
+    translate: var(--swap-x) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes swap-arc {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(var(--swap-y)) rotate(-8deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+@utility anim-land {
+  animation: digit-land 0.42s ease-out;
+  transform-origin: 50% 80%;
+}
+@utility anim-swap {
+  animation:
+    swap-across 0.36s ease-in-out both,
+    swap-arc 0.36s both,
+    digit-land 0.42s ease-out 0.36s;
+  transform-origin: 50% 80%;
+}
 @utility anim-miss {
   animation:
     row-in 0.35s ease-out,

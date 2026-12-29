@@ -9,7 +9,7 @@ import { DIGITS, isMiss, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
-import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell } from "@/components/game/digit-drag";
+import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell, swapsInto } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
@@ -37,8 +37,10 @@ type Drag = {
   side: 1 | -1;
   /** where the card rises from, relative to its first carried position */
   rise: { x: number; y: number };
-  settle?: { x: number; y: number; fade: boolean };
+  settle?: { x: number; y: number; fade: boolean; placed: boolean };
 };
+/** how the digits placed last arrive: written by the pen, set down, or flying over from `x` px away */
+type Arrival = { cell: number; how: "write" | "land"; swap?: { cell: number; x: number; y: number } };
 type DragStart = (d: string, src: Src, x: number, y: number, el: HTMLElement, ev: PointerEvent) => void;
 type Menu = { kind: "digit" | "mark"; x: number; y: number; drag: boolean; cell?: number; digit?: string; top?: boolean };
 
@@ -149,6 +151,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
   const t = useT();
   const [cells, setCells] = useState<(string | null)[]>([null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [arrival, setArrival] = useState<Arrival | null>(null);
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [rules, setRules] = useState(false);
@@ -262,10 +265,24 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
           ? p
           : { x: drag.ox, y: drag.oy };
       setHoverCell(target);
-      setDrag((d) => (d ? { ...d, settle: { ...to, fade: clear } } : d));
-      if (target !== null) haptic.tap();
-      window.setTimeout(() => {
+      setDrag((d) => (d ? { ...d, settle: { ...to, fade: clear, placed: target !== null } } : d));
+      if (target !== null) {
+        // the displaced digit sets off while the card is still settling, so the two cross
+        const back = swapsInto(cells, fromCell, target);
+        const home = back !== null ? boxes[back] : undefined;
+        setArrival({
+          cell: target,
+          how: "land",
+          // over the row; under it while the row is the first one and has no room above
+          ...(back !== null && box && home
+            ? { swap: { cell: back, x: box.left - home.left, y: home.height * (guesses.length ? -0.7 : 0.7) } }
+            : {}),
+        });
         setCells((prev) => applyDrop(prev, drag.digit, fromCell, target, far));
+        haptic.tap();
+      }
+      window.setTimeout(() => {
+        if (target === null) setCells((prev) => applyDrop(prev, drag.digit, fromCell, null, far));
         setDrag(null);
         setHoverCell(null);
       }, DRAG_SETTLE_MS);
@@ -300,6 +317,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       const minY = card / 2 + 4;
       const side = x < window.innerWidth / 2 ? 1 : -1; // towards the middle of the screen
       const at = dragCardCenter(x, y, lift, minY, side);
+      setArrival(null);
       setDrag({ digit: d, src, x, y, ox: o.x, oy: o.y, size, lift, minY, side, rise: { x: o.x - at.x, y: o.y - at.y } });
     },
     [playing],
@@ -338,6 +356,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     if (!menu) return;
     if (menu.kind === "digit") {
       const c = menu.cell!;
+      setArrival({ cell: c, how: "write" });
       setCells((prev) => {
         const next = [...prev];
         const k = next.indexOf(key);
@@ -458,7 +477,9 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   mark={c ? marks[c] : undefined}
                   hover={hoverCell === i}
                   preview={drag && hoverCell === i ? drag.digit : null}
-                  lifted={drag?.src.kind === "cell" && drag.src.index === i}
+                  lifted={drag?.src.kind === "cell" && drag.src.index === i && !drag.settle?.placed}
+                  arrive={arrival?.cell === i ? arrival.how : undefined}
+                  swap={arrival?.swap?.cell === i ? arrival.swap : undefined}
                   onMenu={setMenu}
                   onDrag={startDrag}
                 />
@@ -541,6 +562,8 @@ function Cell({
   hover,
   preview,
   lifted,
+  arrive,
+  swap,
   onMenu,
   onDrag,
 }: {
@@ -550,6 +573,8 @@ function Cell({
   hover: boolean;
   preview?: string | null;
   lifted?: boolean;
+  arrive?: Arrival["how"] | undefined;
+  swap?: Arrival["swap"] | undefined;
   onMenu: (m: Menu) => void;
   onDrag: DragStart;
 }) {
@@ -570,6 +595,7 @@ function Cell({
       className={cn(
         "relative flex aspect-square max-h-14 items-center justify-center text-3xl transition-transform",
         hover && "scale-110",
+        swap && "z-10",
       )}
     >
       <span aria-hidden className={cn("absolute inset-[5px] rounded-lg", hover ? "hatch" : "hatch-light")} />
@@ -579,8 +605,10 @@ function Cell({
           <DigitGlyph d={preview} />
         </span>
       ) : value ? (
-        <span key={value} className={cn("relative h-full w-full transition-opacity", lifted && "opacity-30")}>
-          <DigitGlyph d={value} mark={mark} write />
+        <span key={value} data-arrive={swap ? "swap" : arrive}
+          className={cn("relative h-full w-full transition-opacity", lifted && "opacity-30", swap ? "anim-swap" : arrive === "land" && "anim-land")}
+          style={swap && { ["--swap-x" as string]: `${swap.x}px`, ["--swap-y" as string]: `${swap.y}px` }}>
+          <DigitGlyph d={value} mark={mark} write={arrive === "write"} />
         </span>
       ) : null}
     </div>

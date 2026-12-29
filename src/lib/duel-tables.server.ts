@@ -22,7 +22,7 @@ type DuelRow = {
 type FriendshipRow = { low_id: string; high_id: string; created_at: string };
 type MoveRow = { id: number; duel_id: string; player_id: string; n: number; digits: string; bulls: number; cows: number; created_at: string };
 
-type DuelDb = {
+export type DuelDb = {
   public: {
     Tables: {
       players: {
@@ -58,7 +58,9 @@ type DuelDb = {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      friend_statistics: { Args: { me: string; friend: string }; Returns: unknown };
+    };
   };
 };
 

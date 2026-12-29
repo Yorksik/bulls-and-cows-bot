@@ -1,4 +1,5 @@
-import { duelDb } from "./duel-tables.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { duelDb, type DuelDb } from "./duel-tables.server";
 import { befriend, botInfo, DuelError, identify, insertDuel, playerId } from "./duel.server";
 import { ACTIVE_DUEL_MS, challengeOpen, invitePlayerId, inviteToken, sortFriends, type Friend, type FriendsState } from "./friends";
 import { telegramCall } from "./telegram-bot.server";
@@ -141,7 +142,8 @@ export async function getFriendStatistics(auth: string, friendId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { friendStatisticsSchema } = await import("./friend-statistics");
   const [stats, player] = await Promise.all([
-    supabaseAdmin.rpc("friend_statistics", { me, friend: friendId }),
+    // The generated database types do not list this function yet, so it is described in duel-tables.server.ts.
+    (supabaseAdmin as unknown as SupabaseClient<DuelDb>).rpc("friend_statistics", { me, friend: friendId }),
     duelDb().from("players").select("name").eq("id", friendId).single(),
   ]);
   if (stats.error) throw stats.error;

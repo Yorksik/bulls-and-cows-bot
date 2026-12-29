@@ -37,3 +37,4 @@
 - [x] Ring menus: lifting the finger after the hold that opened the menu, without choosing, closes it at once; a tap-opened menu still waits for the next touch. Checked with touch at 360 px.
 - [x] Finished moves: rows shrink as before (cells 56 -> 40 px, gaps 8 -> 4 px, then the list scrolls). Bulls and cows always stand in two lines and follow the row height: the gap between the lines closes first (3 -> 0 px), then the icons shrink to fill the row exactly (24 -> 20 px).
 - [x] Digit landing and swap: a dropped digit rocks to a stop in its cell; when two digits trade places the displaced one flies to the freed cell in an arc (over the row, under it on the first move). Off with reduced motion. Checked at 360 px.
+- [x] Send button: when the fourth digit is in place, the arrow turns from grey to blue and the pen hatches it stroke by stroke, tail to tip. Off with reduced motion.

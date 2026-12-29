@@ -90,13 +90,29 @@ export const IconGame = (p: P) => (
   </Svg>
 );
 
+const SEND_ARROW =
+  "M4 12.6 C10 12.4 15 12.5 18.2 12.3 L17.8 6.2 C21.6 9.6 25 12.6 28.4 16.1 C25 19.4 21.6 22.6 17.9 26 L18.2 19.8 C13.6 19.6 9 19.7 4.2 19.8 C3.8 17.4 3.8 15 4 12.6 Z";
+// Slanted pen strokes from the tail to the tip; each value is x + y along its stroke.
+const SEND_HATCH = [18, 21.6, 25.2, 28.8, 32.4, 36, 39.6, 43.2];
+
+/** when it turns active the pen hatches it stroke by stroke */
 export const IconSendArrow = ({ active, ...p }: P & { active?: boolean }) => (
   <Svg {...p}>
-    <Hatch id={hatchId("sa")} gap={2.6} />
-    <path
-      d="M4 12.6 C10 12.4 15 12.5 18.2 12.3 L17.8 6.2 C21.6 9.6 25 12.6 28.4 16.1 C25 19.4 21.6 22.6 17.9 26 L18.2 19.8 C13.6 19.6 9 19.7 4.2 19.8 C3.8 17.4 3.8 15 4 12.6 Z"
-      fill={active ? `url(#${hatchId("sa")})` : "none"}
-    />
+    <clipPath id={hatchId("sa")}>
+      <path d={SEND_ARROW} />
+    </clipPath>
+    {active && (
+      <g data-testid="send-hatch" clipPath={`url(#${hatchId("sa")})`}>
+        {SEND_HATCH.map((c, i) => {
+          const [top, bottom] = c < 24 ? [12, 20] : [6, 26];
+          return (
+            <path key={c} d={`M${c - top} ${top} L${c - bottom} ${bottom}`} pathLength={1} strokeWidth={1.1} strokeLinecap="butt"
+              style={{ strokeDasharray: "1 1.2", animation: `strike-in 170ms ease-out ${i * 55}ms both` }} />
+          );
+        })}
+      </g>
+    )}
+    <path d={SEND_ARROW} />
     <path d="M5.3 13.8 C10 13.6 14 13.7 19.4 13.5 L19.3 9" opacity={0.5} />
   </Svg>
 );

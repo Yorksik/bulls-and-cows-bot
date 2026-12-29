@@ -488,7 +488,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
             <button
               onClick={submit}
               disabled={!full}
-              className={cn("relative flex h-12 w-11 shrink-0 items-center justify-center transition-colors", full ? "text-ink" : "text-ink-soft")}
+              className={cn("relative flex h-12 w-11 shrink-0 items-center justify-center transition-colors duration-300", full ? "text-ink" : "text-ink-soft")}
               aria-label="submit"
             >
               <SketchFrame seed="send" round={22} key={String(full)} animate={full} />

@@ -30,6 +30,17 @@ const pop = (delay: number): CSSProperties => ({
   animation: `mark-pop 220ms ease-out ${delay}ms both`,
 });
 
+// The "maybe" sign, drawn with the pen (not typed) so it stays crisp and bold at any size;
+// it sits in the top right corner and keeps clear of the cell's frame, the pop overshoot included.
+function QuestionMark() {
+  return (
+    <g stroke="var(--cow)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d="M27.6 8.6 C27.8 5.2 33.8 4.8 33.8 8.6 C33.8 11.2 30.8 11.4 30.8 14" />
+      <path d="M30.8 17.6 L30.8 17.7" strokeWidth={2.8} />
+    </g>
+  );
+}
+
 // The pen marks themselves. `delay` (ms) makes them draw in; without it they are simply there.
 function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) {
   const on = delay !== undefined;
@@ -44,9 +55,9 @@ function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) 
   }
   if (mark === "maybe") {
     return (
-      <text x="33" y="12" fontSize="14" fill="var(--cow)" stroke="none" textAnchor="middle" style={{ fontFamily: "var(--font-hand)", fontWeight: 700, ...(on ? pop(delay) : {}) }}>
-        ?
-      </text>
+      <g style={on ? pop(delay) : undefined}>
+        <QuestionMark />
+      </g>
     );
   }
   return (
@@ -153,7 +164,9 @@ export function MarkIcon({ mark, digit }: { mark: Mark | "cancel"; digit: string
       {mark === "maybe" && (
         <>
           <text x="17" y="28" fontSize="22" textAnchor="middle" fill="currentColor" stroke="none" style={{ fontFamily: "var(--font-hand)" }}>{digit}</text>
-          <text x="31" y="17" fontSize="18" textAnchor="middle" fill="var(--cow)" stroke="none" style={{ fontFamily: "var(--font-hand)", fontWeight: 700 }}>?</text>
+          <g transform="translate(-6.5 -1.5) scale(1.22)">
+            <QuestionMark />
+          </g>
         </>
       )}
       {mark === "place" && (

@@ -45,8 +45,8 @@ function QuestionMark() {
 function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) {
   const on = delay !== undefined;
   if (mark === "no") {
-    // one thin stroke that lies under the digit (see DigitGlyph), so the digit stays readable
-    return <path d="M7 32 C15 24 25 15 33 7" strokeWidth={1.8} stroke="var(--destructive)" opacity={0.75} {...(on ? pen(260, delay) : {})} />;
+    // one thin stroke, drawn from the top down, that lies under the digit (see DigitGlyph), so the digit stays readable
+    return <path d="M33 7 C25 15 15 24 7 32" strokeWidth={1.8} stroke="var(--destructive)" opacity={0.75} {...(on ? pen(260, delay) : {})} />;
   }
   if (mark === "yes") {
     return (

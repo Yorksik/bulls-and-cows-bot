@@ -1,3 +1,4 @@
+import { isTelegramConfigured } from "./app-mode.server";
 import { duelDb } from "./duel-tables.server";
 import { chatMessages } from "./chat-table.server";
 import { duelOutcome, makeDuelCode, type DuelMove, type DuelResult, type DuelState } from "./duel";
@@ -26,7 +27,7 @@ export async function botInfo() {
   const id = process.env["TELEGRAM_BOT_ID"] ?? process.env["TELEGRAM_BOT_TOKEN"]?.split(":")[0];
   const username = process.env["TELEGRAM_BOT_USERNAME"];
   if (id && username) return (bot = { id, username });
-  if (!process.env["TELEGRAM_API_KEY"]) return null;
+  if (!isTelegramConfigured()) return null;
   try {
     const me = (await telegramCall("getMe", {})) as unknown as { result?: { id: number; username: string } };
     if (me.result) bot = { id: String(me.result.id), username: me.result.username };

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSelfHosted } from "./app-mode.server";
+import { pgDb } from "./pg-client.server";
 
 // The chat table is described here because the generated database types do not list it yet
 // (its migration has not been applied). Once they do, call supabaseAdmin.from("chat_messages") directly.
@@ -28,4 +30,4 @@ type ChatDb = {
   };
 };
 
-export const chatMessages = () => (supabaseAdmin as unknown as SupabaseClient<ChatDb>).from("chat_messages");
+export const chatMessages = () => ((isSelfHosted() ? pgDb() : supabaseAdmin) as unknown as SupabaseClient<ChatDb>).from("chat_messages");

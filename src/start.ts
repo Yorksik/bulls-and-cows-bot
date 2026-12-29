@@ -25,7 +25,11 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// A self-hosted build (VITE_APP_SELFHOSTED=selfhosted, set by the Dockerfile) has no Lovable Cloud
+// session to attach; players are identified by Telegram launch data only.
+const selfHostedBuild = import.meta.env["VITE_APP_SELFHOSTED"] === "selfhosted";
+
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: selfHostedBuild ? [] : [attachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isSelfHosted, isTelegramConfigured } from "./app-mode.server";
 import { duelDb, type DuelDb } from "./duel-tables.server";
 import { befriend, botInfo, DuelError, identify, insertDuel, playerId } from "./duel.server";
 import { ACTIVE_DUEL_MS, challengeOpen, invitePlayerId, inviteToken, sortFriends, type Friend, type FriendsState } from "./friends";
@@ -80,7 +81,7 @@ async function between(me: string, friend: string) {
 // The bot tells the friend about the call; the call itself never depends on it.
 async function notify(telegramId: number, text: string, path: string) {
   const gameUrl = process.env["TELEGRAM_GAME_URL"];
-  if (telegramId <= 0 || !gameUrl?.startsWith("https://") || !process.env["TELEGRAM_API_KEY"]) return;
+  if (telegramId <= 0 || !gameUrl?.startsWith("https://") || !isTelegramConfigured()) return;
   try {
     await telegramCall("sendMessage", { chat_id: telegramId, text, reply_markup: { inline_keyboard: [[{ text: "Играть", web_app: { url: gameUrl.replace(/\/+$/, "") + path } }]] } });
   } catch (error) {
@@ -139,11 +140,12 @@ export async function removeFriend(auth: string, friendId: string) {
 export async function getFriendStatistics(auth: string, friendId: string) {
   const me = await playerId(await identify(auth));
   if (!(await isFriend(me, friendId))) throw new DuelError("not_friend");
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { friendStatisticsSchema } = await import("./friend-statistics");
   const [stats, player] = await Promise.all([
     // The generated database types do not list this function yet, so it is described in duel-tables.server.ts.
-    (supabaseAdmin as unknown as SupabaseClient<DuelDb>).rpc("friend_statistics", { me, friend: friendId }),
+    isSelfHosted()
+      ? import("./pg-client.server").then((pg) => pg.friendStatistics(me, friendId))
+      : import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) => (supabaseAdmin as unknown as SupabaseClient<DuelDb>).rpc("friend_statistics", { me, friend: friendId })),
     duelDb().from("players").select("name").eq("id", friendId).single(),
   ]);
   if (stats.error) throw stats.error;

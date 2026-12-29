@@ -2,6 +2,10 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { assertSelfHostedConfig } from "./lib/app-mode.server";
+
+// Fail fast: a self-hosted server with missing settings stops while starting, not on the first request.
+assertSelfHostedConfig();
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;

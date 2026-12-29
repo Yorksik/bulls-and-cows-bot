@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isSelfHosted } from "./app-mode.server";
+import { pgDb } from "./pg-client.server";
 
 // The duel tables are described here because the generated database types do not list them
 // (their migration has not been applied to this database). Once they do, use supabaseAdmin directly.
@@ -64,4 +66,5 @@ export type DuelDb = {
   };
 };
 
-export const duelDb = () => supabaseAdmin as unknown as SupabaseClient<DuelDb>;
+// Self-hosted servers answer the same calls from PostgreSQL; nothing is connected until the first query.
+export const duelDb = () => (isSelfHosted() ? pgDb() : supabaseAdmin) as unknown as SupabaseClient<DuelDb>;

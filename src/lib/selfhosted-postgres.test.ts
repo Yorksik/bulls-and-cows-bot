@@ -1,4 +1,3 @@
-// @vitest-environment node
 // Runs the real duel, friends, chat and bot-receipt code against PostgreSQL in the self-hosted mode.
 // Skipped unless TEST_DATABASE_URL points to a throwaway database already migrated with scripts/migrate.mjs:
 //   TEST_DATABASE_URL=postgres://postgres:pw@localhost:5432/bulls_test bunx vitest run src/lib/selfhosted-postgres.test.ts

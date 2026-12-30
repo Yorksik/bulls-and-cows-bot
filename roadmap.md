@@ -45,3 +45,4 @@
 - [ ] Bottom menu: outline redrawn around the chosen item; notification dot pulses once on a new event
 - [x] Theme change: the old sheet fades away over the new one (0.7 s); instant with reduced motion or in webviews without view transitions.
 - [x] Language change: the chosen flag floats up from the list onto the language button while the old one fades; instant with reduced motion.
+- [x] Home screen: on first open the bull and cow walk up to each other from the edges of the paper, then settle in their drawn places; checked at 320 and 360 px, dark theme and reduced motion.

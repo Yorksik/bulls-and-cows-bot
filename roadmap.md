@@ -43,3 +43,4 @@
 - [ ] Opponent sheet: curled corner while pulling; crown animation over the opponent's winning move
 - [ ] Home screen: bull and cow blink / twitch ears (now the whole picture only sways)
 - [ ] Bottom menu: outline redrawn around the chosen item; notification dot pulses once on a new event
+- [x] Theme change: the old sheet fades away over the new one (0.7 s); instant with reduced motion or in webviews without view transitions.

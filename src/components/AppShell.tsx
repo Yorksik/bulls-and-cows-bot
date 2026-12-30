@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { actions, useAppState } from "@/lib/store";
 import { translate, type Key } from "@/lib/i18n";
 import { initTelegram, syncTelegramTheme, tg, watchTelegramInsets } from "@/lib/telegram";
+import { fadeTheme } from "@/lib/theme-fade";
 import { DUEL_CODE } from "@/lib/duel";
 import { FRIEND_INVITE } from "@/lib/friends";
 import { useFriends } from "@/hooks/use-friends";
@@ -45,8 +46,10 @@ function ThemeSync() {
       syncTelegramTheme();
     };
     apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    if (theme !== "system") return;
+    const follow = () => fadeTheme(apply);
+    mq.addEventListener("change", follow);
+    return () => mq.removeEventListener("change", follow);
   }, [theme]);
   return null;
 }

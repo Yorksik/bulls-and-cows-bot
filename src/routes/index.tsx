@@ -4,6 +4,7 @@ import { Screen, useT } from "@/components/AppShell";
 import { Flag, IconAuto, IconMoon, IconQuestion, IconSun } from "@/components/sketch/Icons";
 import { SketchBox, SketchFrame } from "@/components/sketch/Sketch";
 import { actions, useAppState, type Theme } from "@/lib/store";
+import { fadeTheme } from "@/lib/theme-fade";
 import { LANGS } from "@/lib/i18n";
 import { haptic } from "@/lib/telegram";
 import { RulesDialog } from "@/components/game/Rules";
@@ -83,7 +84,7 @@ function Home() {
         </div>
         <div className="relative flex shrink-0 gap-1" aria-label={t("theme")}>
           {THEMES.map(({ id, Icon }) => (
-            <button key={id} onClick={() => actions.setTheme(id)} className="relative flex h-11 w-8 min-[360px]:w-9 items-center justify-center" aria-label={id} aria-pressed={theme === id}>
+            <button key={id} onClick={() => id !== theme && fadeTheme(() => actions.setTheme(id))} className="relative flex h-11 w-8 min-[360px]:w-9 items-center justify-center" aria-label={id} aria-pressed={theme === id}>
               {theme === id && <SketchFrame seed={"th" + id} round={30} />}
               <Icon size={24} />
             </button>

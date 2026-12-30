@@ -476,6 +476,25 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   animation: pulse-once 0.5s ease-out;
 }
 
+/* Theme change: the old sheet lies on top and its ink and paper fade away, uncovering the new one. */
+@keyframes theme-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+html[data-theme-fade]::view-transition {
+  pointer-events: none;
+}
+html[data-theme-fade]::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: theme-fade-out 0.7s ease-in-out both;
+}
+html[data-theme-fade]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

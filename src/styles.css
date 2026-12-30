@@ -181,6 +181,36 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   }
 }
 /* A chart column is hatched from the bottom up. */
+/* victory: the pen circles the guessed number, then drawn stars and confetti fly out */
+.win-loops path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-in 1.25s ease-in-out 0.2s forwards;
+}
+@keyframes win-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  12% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 14px)) rotate(var(--rot)) scale(1);
+  }
+}
+.win-piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  animation: win-burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) var(--delay, 0ms) both;
+}
+
 @keyframes bar-fill {
   from {
     clip-path: inset(100% 0 0 0);
@@ -453,7 +483,8 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     animation: none !important;
     transition: none !important;
   }
-  .draw-in path {
+  .draw-in path,
+  .win-loops path {
     stroke-dashoffset: 0;
   }
   .mark-out {

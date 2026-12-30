@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton } from "@/components/sketch/Sketch";
+import { WinFlourish } from "@/components/sketch/WinFlourish";
 import { GameBoard } from "@/components/game/GameBoard";
 import { actions, useAppState } from "@/lib/store";
 
@@ -66,9 +67,11 @@ function GamePage() {
               <Dialog.Description id="win-description" asChild>
                 <div className="mt-2">
                   <div className="text-lg">{t("answer")}</div>
-                  <SketchBox seed="win-answer" hatched className="mx-auto mt-1 w-fit px-5 py-1">
-                    <span data-testid="win-answer" className="font-hand text-5xl font-bold tracking-[0.2em] text-ink">{game.secret}</span>
-                  </SketchBox>
+                  <div className="mt-1">
+                    <WinFlourish seed={game.id}>
+                      <span data-testid="win-answer" className="font-hand text-5xl font-bold tracking-[0.2em] text-ink">{game.secret}</span>
+                    </WinFlourish>
+                  </div>
                   <div className="mt-2 font-hand text-2xl">{game.guesses.length} {t("inMoves")}</div>
                 </div>
               </Dialog.Description>

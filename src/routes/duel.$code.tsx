@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton, SketchFrame } from "@/components/sketch/Sketch";
 import { GameBoard } from "@/components/game/GameBoard";
+import { WinFlourish } from "@/components/sketch/WinFlourish";
 import { FriendSheet } from "@/components/game/FriendSheet";
 import { SecretPicker } from "@/components/game/SecretPicker";
 import { DUEL_CODE, type DuelState } from "@/lib/duel";
@@ -249,7 +250,16 @@ function DuelPage() {
                 <div className="mt-2 font-hand text-2xl">
                   <div>{t("duelMyMoves")}: {state.myMoves.length}</div>
                   <div>{t("duelFriendMoves")}: {state.opponentMoves.length}</div>
-                  {state.opponentSecret && <div>{t("duelFriendNumber")}: <span className="tracking-widest">{state.opponentSecret}</span></div>}
+                  {state.opponentSecret && (
+                    <div>
+                      {t("duelFriendNumber")}:{" "}
+                      {state.outcome === "win" ? (
+                        <WinFlourish seed={code} className="px-4 py-1"><span className="tracking-widest">{state.opponentSecret}</span></WinFlourish>
+                      ) : (
+                        <span className="tracking-widest">{state.opponentSecret}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </Dialog.Description>
               <div className="mt-4 grid grid-cols-2 gap-2">

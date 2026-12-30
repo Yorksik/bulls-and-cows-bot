@@ -67,3 +67,27 @@ export function wobblyCircle(seed: string, rad = 45, j = 0.9) {
   }
   return `M${pts[0]} T${pts.slice(1).join(" ")}`;
 }
+
+/** One unbroken pen line that goes round the box several times, each pass a little off the last. */
+export function wobblyLoops(seed: string, turns = 3) {
+  const r = rng(seed);
+  const pts: string[] = [];
+  const n = 24;
+  const start = Math.PI * (0.9 + r() * 0.2);
+  const total = Math.round(n * (turns + 0.12));
+  let rx = 46;
+  let ry = 43;
+  let cx = 50;
+  let cy = 50;
+  for (let i = 0; i <= total; i++) {
+    if (i % n === 0) {
+      rx = 44 + r() * 5;
+      ry = 40 + r() * 7;
+      cx = 50 + (r() - 0.5) * 3;
+      cy = 50 + (r() - 0.5) * 5;
+    }
+    const a = start + (i / n) * Math.PI * 2;
+    pts.push(`${f(cx + Math.cos(a) * (rx + (r() - 0.5) * 0.5))},${f(cy + Math.sin(a) * (ry + (r() - 0.5) * 0.5))}`);
+  }
+  return `M${pts[0]} T${pts.slice(1).join(" ")}`;
+}

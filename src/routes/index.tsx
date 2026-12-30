@@ -93,7 +93,7 @@ function Home() {
     }>
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
         <h1 className="w-80 max-w-full shrink-0" aria-label={t("title")}>
-          <svg viewBox="0 0 320 90" className="w-full" aria-hidden>
+          <svg viewBox="0 0 320 90" className="write-in w-full" aria-hidden>
             <path id="title-arc" d="M20,82 Q160,-10 300,82" fill="none" />
             <text className="font-hand" fill="currentColor" fontSize="42" fontWeight="700" textAnchor="middle">
               <textPath href="#title-arc" startOffset="50%">{t("title")}</textPath>
@@ -102,9 +102,9 @@ function Home() {
         </h1>
         <img src={bullCow} alt="" width={1024} height={768} className="sketch-img anim-wiggle min-h-0 w-72 max-w-full shrink object-contain" />
         <button onClick={play} className="anim-breathe flex shrink-0 flex-col items-center text-ink" aria-label={t("play")}>
-          <svg width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 4.5 C8.3 12 8.2 20 8 27.6 C14.6 23.8 21 20 27.4 16 C21 12.2 14.6 8.4 8 4.5 Z" strokeWidth={1.4} />
-            <path d="M10.6 9.2 C10.8 14 10.7 18.4 10.6 23 C15 20.6 19 18.2 23 16 C19 13.8 14.8 11.4 10.6 9.2 Z" strokeWidth={1} />
+          <svg className="draw-in" width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 4.5 C8.3 12 8.2 20 8 27.6 C14.6 23.8 21 20 27.4 16 C21 12.2 14.6 8.4 8 4.5 Z" pathLength={1} strokeWidth={1.4} />
+            <path d="M10.6 9.2 C10.8 14 10.7 18.4 10.6 23 C15 20.6 19 18.2 23 16 C19 13.8 14.8 11.4 10.6 9.2 Z" pathLength={1} strokeWidth={1} />
           </svg>
           <span className="font-hand text-4xl">{t("play")}</span>
         </button>

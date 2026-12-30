@@ -28,7 +28,7 @@ export function FriendStats({ friendId }: { friendId: string }) {
   const locale = { ru: "ru-RU", en: "en-US", nl: "nl-NL", fr: "fr-FR" }[lang];
   const average = (value: number | null) => value === null ? "—" : value.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const hasChart = s && Object.keys(mergeHistograms(s.me.histogram, s.friend.histogram)).length > 0;
-  return <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navStats")}</h1>}>
+  return <Screen header={<h1 className="write-in flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navStats")}</h1>}>
     <div className="flex flex-col gap-3 pb-4 pt-3">
       <Link to="/friends" search={{}} className="flex min-h-11 items-center justify-center gap-2 font-hand text-xl"><IconFriends size={24} />{t("navFriends")}</Link>
       {!s && !query.isError && auth !== null && <p role="status" className="text-center font-hand text-xl">{t("statsLoading")}</p>}

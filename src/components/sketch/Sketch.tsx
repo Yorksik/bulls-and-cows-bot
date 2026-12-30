@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { wobblyCircle, wobblyRect } from "@/lib/sketch";
 
@@ -26,6 +26,7 @@ export function SketchFrame({
   round = 10,
   className,
   animate,
+  delay,
 }: {
   seed: string;
   variant?: Variant | undefined;
@@ -33,6 +34,8 @@ export function SketchFrame({
   round?: number | undefined;
   className?: string;
   animate?: boolean;
+  /** ms before the pen starts, so neighbouring outlines are not drawn in unison */
+  delay?: number | undefined;
 }) {
   const p1 = useMemo(() => wobblyRect(seed, 3, 1.3, round), [seed, round]);
   const p2 = useMemo(() => wobblyRect(seed + "b", 4, 1.6, round), [seed, round]);
@@ -41,7 +44,8 @@ export function SketchFrame({
       aria-hidden
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible", animate && "draw-in", className)}
+      className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible", animate && variant !== "dashed" && "draw-in", className)}
+      style={animate && delay ? ({ "--draw-delay": `${delay}ms` } as CSSProperties) : undefined}
     >
       <path
         d={p1}
@@ -116,6 +120,13 @@ export const SketchBox = forwardRef<HTMLDivElement, BoxProps>(function SketchBox
   );
 });
 
+/** A small, stable per-button pause (0–200 ms) so a screen's buttons are drawn one after another. */
+function drawDelay(seed: string) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 5;
+  return h * 50;
+}
+
 export function SketchButton({
   seed,
   className,
@@ -133,7 +144,8 @@ export function SketchButton({
       {...rest}
     >
       {hatched && <span aria-hidden className="hatch-light absolute inset-[5px] rounded-lg" />}
-      <SketchFrame seed={seed} />
+      {/* the outline is drawn with the pen when the button appears */}
+      <SketchFrame seed={seed} animate delay={drawDelay(seed)} />
       <span className="relative inline-flex items-center gap-2">{children}</span>
     </button>
   );

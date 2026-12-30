@@ -173,8 +173,24 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   & path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: draw-in 0.45s ease-out forwards;
+    animation: draw-in 0.45s ease-out var(--draw-delay, 0ms) forwards;
   }
+  /* the second, lighter pass of the pen follows the first */
+  & path + path {
+    animation-delay: calc(var(--draw-delay, 0ms) + 0.14s);
+  }
+}
+/* A heading appears from left to right, as if written by hand. */
+@keyframes write-in {
+  from {
+    clip-path: inset(-20% 100% -20% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+@utility write-in {
+  animation: write-in 0.6s ease-out both;
 }
 
 @keyframes breathe {

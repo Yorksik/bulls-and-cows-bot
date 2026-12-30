@@ -101,7 +101,7 @@ function Chat() {
   }, [last]);
 
   const title = (
-    <h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">
+    <h1 className="write-in flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">
       {chat?.opponent?.name ?? t("navChat")}
     </h1>
   );

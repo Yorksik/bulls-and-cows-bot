@@ -19,7 +19,7 @@ describe.skipIf(!url)("self-hosted PostgreSQL", () => {
   const base = 5_000_000_000 + Math.floor(Math.random() * 1_000_000_000);
   const anna = launchData(base, "Анна");
   const max = launchData(base + 1, "Максим");
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+  const fetchMock = vi.fn(async (_url?: unknown, _init?: unknown) => new Response(JSON.stringify({ ok: true }), { status: 200 }));
 
   beforeAll(() => {
     vi.stubEnv("APP_MODE", "selfhosted");

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/duel/$code")({
 function Plain({ children }: { children: ReactNode }) {
   const t = useT();
   return (
-    <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("duel")}</h1>}>
+    <Screen header={<h1 className="write-in flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("duel")}</h1>}>
       <div className="flex flex-col gap-4 pb-3 pt-3">{children}</div>
     </Screen>
   );

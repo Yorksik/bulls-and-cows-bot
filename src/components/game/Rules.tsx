@@ -22,7 +22,7 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4" onClick={onClose}>
       <SketchBox seed="rules" paper role="dialog" aria-modal="true" aria-labelledby="rules-title" className="anim-pop w-full max-w-sm p-4" onClick={(e) => e.stopPropagation()}>
-        <h2 id="rules-title" className="text-center font-hand text-3xl font-bold">{t("rules")}</h2>
+        <h2 id="rules-title" className="write-in text-center font-hand text-3xl font-bold">{t("rules")}</h2>
         <div className="mt-1 max-h-[62dvh] overflow-y-auto pr-1 text-base leading-snug">
           {SECTIONS.map((s) => (
             <section key={s.title} className="mt-3">

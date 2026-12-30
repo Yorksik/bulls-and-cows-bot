@@ -103,7 +103,7 @@ function Friends() {
   const action = (f: Friend) => (f.state === "called" ? t("friendsAccept") : f.state === "idle" ? t("friendsPlay") : t("friendsContinue"));
 
   return (
-    <Screen header={<h1 className="flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navFriends")}</h1>}>
+    <Screen header={<h1 className="write-in flex h-11 min-w-0 items-center justify-center truncate font-hand text-2xl font-bold leading-none">{t("navFriends")}</h1>}>
       <div className="flex flex-col gap-3 pb-3 pt-3">
         {import.meta.env.DEV && auth?.startsWith("dev:") && <SketchBox seed="fr-test" paper className="p-3">
           <h2 className="text-center font-hand text-xl font-bold">{t("friendsTestTitle")} · {testPlayer(auth.slice(4))?.name}</h2>

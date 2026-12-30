@@ -16,7 +16,7 @@ export function SecretPicker({ busy, onSubmit }: { busy: boolean; onSubmit: (sec
   };
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-center font-hand text-2xl font-bold">{t("duelPickSecret")}</h2>
+      <h2 className="write-in text-center font-hand text-2xl font-bold">{t("duelPickSecret")}</h2>
       <div className="mx-auto grid w-full max-w-[15rem] grid-cols-4 gap-2 rounded-2xl bg-marker p-2">
         {[0, 1, 2, 3].map((i) => {
           const d = picked[i];

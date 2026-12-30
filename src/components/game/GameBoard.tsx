@@ -372,7 +372,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
 
   return (
     <Screen className="px-3" header={
-      <h1 className="flex h-11 min-w-0 items-center justify-center gap-1 font-hand text-xl min-[360px]:text-2xl font-bold leading-none">
+      <h1 className="write-in flex h-11 min-w-0 items-center justify-center gap-1 font-hand text-xl min-[360px]:text-2xl font-bold leading-none">
         <span className="shrink-0">{t("hello")}</span>
         {name?.photo && (
           <span className="relative inline-block h-6 w-6 shrink-0">

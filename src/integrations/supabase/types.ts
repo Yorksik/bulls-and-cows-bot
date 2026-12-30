@@ -31,7 +31,7 @@ export type Database = {
           created_at?: string
           duel_id: string
           high_id: string
-          id?: number
+          id?: never
           kind: string
           low_id: string
           sender_id: string
@@ -41,7 +41,7 @@ export type Database = {
           created_at?: string
           duel_id?: string
           high_id?: string
-          id?: number
+          id?: never
           kind?: string
           low_id?: string
           sender_id?: string
@@ -84,7 +84,7 @@ export type Database = {
           created_at: string
           digits: string
           duel_id: string
-          id: number
+          id: string
           n: number
           player_id: string
         }
@@ -95,7 +95,7 @@ export type Database = {
           created_at?: string
           digits: string
           duel_id: string
-          id?: number
+          id?: string
           n: number
           player_id: string
         }
@@ -105,7 +105,7 @@ export type Database = {
           created_at?: string
           digits?: string
           duel_id?: string
-          id?: number
+          id?: string
           n?: number
           player_id?: string
         }
@@ -296,7 +296,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      friend_statistics: { Args: { friend: string; me: string }; Returns: Json }
+      [_ in never]: never
     }
     Enums: {
       [_ in never]: never

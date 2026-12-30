@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { Flag, IconAuto, IconMoon, IconQuestion, IconSun } from "@/components/sketch/Icons";
 import { SketchBox, SketchFrame } from "@/components/sketch/Sketch";
 import { actions, useAppState, type Theme } from "@/lib/store";
 import { fadeTheme } from "@/lib/theme-fade";
-import { LANGS } from "@/lib/i18n";
+import { LANGS, type Lang } from "@/lib/i18n";
 import { haptic } from "@/lib/telegram";
 import { RulesDialog } from "@/components/game/Rules";
 import bullCow from "@/assets/bull-cow.png";
@@ -37,6 +37,24 @@ function Home() {
   const [langOpen, setLangOpen] = useState(false);
   const [rules, setRules] = useState(false);
   const langMenu = useRef<HTMLDivElement>(null);
+  const langButton = useRef<HTMLButtonElement>(null);
+  // The chosen flag travels from its place in the list (x, y from the button) up onto the button.
+  const [rise, setRise] = useState<{ id: number; from: Lang; x: number; y: number } | null>(null);
+  const chooseLang = (next: Lang, row: HTMLElement) => {
+    setLangOpen(false);
+    if (next === lang) return;
+    const start = row.getBoundingClientRect();
+    const end = langButton.current?.getBoundingClientRect();
+    if (end) {
+      setRise((r) => ({
+        id: (r?.id ?? 0) + 1,
+        from: lang,
+        x: start.left + start.width / 2 - end.left - end.width / 2,
+        y: start.top + start.height / 2 - end.top - end.height / 2,
+      }));
+    }
+    actions.setLang(next);
+  };
   useEffect(() => {
     if (!langOpen) return;
     const outside = (event: PointerEvent) => {
@@ -61,18 +79,26 @@ function Home() {
     <Screen header={
       <div className="flex items-center justify-center gap-[0.1px] min-[360px]:gap-[0.8px]">
         <div className="relative shrink-0" ref={langMenu}>
-          <button onClick={() => setLangOpen((v) => !v)} className="relative flex h-11 w-11 items-center justify-center" aria-label="language" aria-expanded={langOpen} aria-controls="language-list">
-            <Flag lang={lang} size={40} />
+          <button ref={langButton} onClick={() => setLangOpen((v) => !v)} className="relative flex h-11 w-11 items-center justify-center" aria-label="language" aria-expanded={langOpen} aria-controls="language-list">
+            {rise && (
+              <span key={"old-" + rise.id} aria-hidden className="flag-leave absolute inset-0 flex items-center justify-center">
+                <Flag lang={rise.from} size={40} />
+              </span>
+            )}
+            <span
+              key={rise?.id ?? 0}
+              className={rise ? "flag-rise relative z-10" : "relative"}
+              style={rise ? ({ "--rise-x": `${rise.x}px`, "--rise-y": `${rise.y}px` } as CSSProperties) : undefined}
+            >
+              <Flag lang={lang} size={40} />
+            </span>
           </button>
           {langOpen && (
             <SketchBox seed="langs" id="language-list" role="group" aria-label="Languages" className="absolute left-0 top-12 z-20 flex flex-col bg-card p-1">
               {LANGS.map((l) => (
                 <button
                   key={l}
-                  onClick={() => {
-                    actions.setLang(l);
-                    setLangOpen(false);
-                  }}
+                  onClick={(event) => chooseLang(l, event.currentTarget)}
                   aria-label={l}
                   className="flex h-11 w-12 items-center justify-center"
                 >

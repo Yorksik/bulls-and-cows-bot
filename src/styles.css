@@ -477,6 +477,33 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
 }
 
 /* Theme change: the old sheet lies on top and its ink and paper fade away, uncovering the new one. */
+/* The chosen flag floats up from the language list onto the button; the old one fades beneath it. */
+@keyframes flag-rise {
+  0% {
+    transform: translate(var(--rise-x), var(--rise-y));
+  }
+  35% {
+    transform: translate(var(--rise-x), calc(var(--rise-y) * 0.7)) rotate(-7deg) scale(1.12);
+  }
+  75% {
+    transform: translate(0, -5px) rotate(5deg) scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+@utility flag-rise {
+  animation: flag-rise 0.6s ease-in-out both;
+}
+@keyframes flag-leave {
+  from {
+    opacity: 1;
+  }
+}
+@utility flag-leave {
+  opacity: 0;
+  animation: flag-leave 0.35s ease-in 0.1s backwards;
+}
 @keyframes theme-fade-out {
   to {
     opacity: 0;

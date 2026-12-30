@@ -44,3 +44,4 @@
 - [ ] Home screen: bull and cow blink / twitch ears (now the whole picture only sways)
 - [ ] Bottom menu: outline redrawn around the chosen item; notification dot pulses once on a new event
 - [x] Theme change: the old sheet fades away over the new one (0.7 s); instant with reduced motion or in webviews without view transitions.
+- [x] Language change: the chosen flag floats up from the list onto the language button while the old one fades; instant with reduced motion.

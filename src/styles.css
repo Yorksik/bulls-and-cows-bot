@@ -522,6 +522,29 @@ html[data-theme-fade]::view-transition-new(root) {
   animation: none;
 }
 
+/* Brief, staggered blinks; the original eyes return unchanged between blinks. */
+@keyframes animal-blink {
+  0%, 43%, 47%, 100% { transform: scaleY(1); }
+  44.5%, 45.5% { transform: scaleY(0.04); }
+}
+@keyframes animal-lid {
+  0%, 43%, 47%, 100% { opacity: 0; }
+  44.5%, 45.5% { opacity: 1; }
+}
+@keyframes animal-ear {
+  0%, 68%, 77%, 100% { transform: rotate(0); }
+  70% { transform: rotate(-5deg); }
+  72% { transform: rotate(3deg); }
+  74% { transform: rotate(-2deg); }
+}
+.home-animals { aspect-ratio: 4 / 3; height: auto; overflow: visible; }
+.animal-eye, .animal-ear { transform-box: view-box; }
+.animal-eye { animation: animal-blink 7s ease-in-out infinite; }
+.animal-lid { opacity: 0; animation: animal-lid 7s ease-in-out infinite; }
+.animal-eye-cow, .animal-lid-cow { animation-duration: 9s; animation-delay: 1.2s; }
+.animal-ear { animation: animal-ear 11s ease-in-out infinite; }
+.animal-ear-cow { animation-duration: 13s; animation-delay: 2s; animation-direction: reverse; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

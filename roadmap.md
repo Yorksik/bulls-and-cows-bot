@@ -41,7 +41,7 @@
 - [x] Victory: the pen circles the guessed number three times in red, then drawn stars and confetti fly out and fade (solo win dialog; in a duel, around the friend's number when I win). With reduced motion only the finished circle shows. Checked in the solo dialog at 320 and 393 px; the duel dialog was not opened.
 - [ ] Giving up: the secret number is struck through by the pen (now a plain line-through)
 - [ ] Opponent sheet: curled corner while pulling; crown animation over the opponent's winning move
-- [ ] Home screen: bull and cow blink / twitch ears (now the whole picture only sways)
+- [x] Home screen: bull and cow blink at different times and occasionally twitch their outer ears; original drawing preserved, responsive SVG pieces, no motion with reduced motion.
 - [ ] Bottom menu: outline redrawn around the chosen item; notification dot pulses once on a new event
 - [x] Theme change: the old sheet fades away over the new one (0.7 s); instant with reduced motion or in webviews without view transitions.
 - [x] Language change: the chosen flag floats up from the list onto the language button while the old one fades; instant with reduced motion.

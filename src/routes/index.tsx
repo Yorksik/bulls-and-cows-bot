@@ -8,10 +8,12 @@ import { fadeTheme } from "@/lib/theme-fade";
 import { LANGS, type Lang } from "@/lib/i18n";
 import { haptic } from "@/lib/telegram";
 import { RulesDialog } from "@/components/game/Rules";
+import { HomeAnimals } from "@/components/sketch/HomeAnimals";
 import bullCow from "@/assets/bull-cow.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "preload", as: "image", href: bullCow, fetchPriority: "high" }],
     meta: [
       { title: "Быки и Коровы — игра в Телеграме" },
       { name: "description", content: "Угадай 4 цифры: быки и коровы, нарисованные шариковой ручкой." },
@@ -127,7 +129,7 @@ function Home() {
             </text>
           </svg>
         </h1>
-        <img src={bullCow} alt="" width={1024} height={768} className="sketch-img anim-wiggle min-h-0 w-72 max-w-full shrink object-contain" />
+        <HomeAnimals />
         <button onClick={play} className="anim-breathe flex shrink-0 flex-col items-center text-ink" aria-label={t("play")}>
           <svg className="draw-in" width="120" height="120" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
             <path d="M8 4.5 C8.3 12 8.2 20 8 27.6 C14.6 23.8 21 20 27.4 16 C21 12.2 14.6 8.4 8 4.5 Z" pathLength={1} strokeWidth={1.4} />

@@ -31,7 +31,7 @@ export type Database = {
           created_at?: string
           duel_id: string
           high_id: string
-          id?: never
+          id?: number
           kind: string
           low_id: string
           sender_id: string
@@ -41,7 +41,7 @@ export type Database = {
           created_at?: string
           duel_id?: string
           high_id?: string
-          id?: never
+          id?: number
           kind?: string
           low_id?: string
           sender_id?: string
@@ -84,7 +84,7 @@ export type Database = {
           created_at: string
           digits: string
           duel_id: string
-          id: string
+          id: number
           n: number
           player_id: string
         }
@@ -95,7 +95,7 @@ export type Database = {
           created_at?: string
           digits: string
           duel_id: string
-          id?: string
+          id?: number
           n: number
           player_id: string
         }
@@ -105,7 +105,7 @@ export type Database = {
           created_at?: string
           digits?: string
           duel_id?: string
-          id?: string
+          id?: number
           n?: number
           player_id?: string
         }
@@ -130,6 +130,7 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          finished_at: string | null
           guest_id: string | null
           guest_result: string | null
           guest_secret: string | null
@@ -137,12 +138,15 @@ export type Database = {
           host_result: string | null
           host_secret: string | null
           id: string
+          invited_id: string | null
           rematch_code: string | null
+          winner_id: string | null
         }
         ComputedFields: never
         Insert: {
           code: string
           created_at?: string
+          finished_at?: string | null
           guest_id?: string | null
           guest_result?: string | null
           guest_secret?: string | null
@@ -150,11 +154,14 @@ export type Database = {
           host_result?: string | null
           host_secret?: string | null
           id?: string
+          invited_id?: string | null
           rematch_code?: string | null
+          winner_id?: string | null
         }
         Update: {
           code?: string
           created_at?: string
+          finished_at?: string | null
           guest_id?: string | null
           guest_result?: string | null
           guest_secret?: string | null
@@ -162,7 +169,9 @@ export type Database = {
           host_result?: string | null
           host_secret?: string | null
           id?: string
+          invited_id?: string | null
           rematch_code?: string | null
+          winner_id?: string | null
         }
         Relationships: [
           {
@@ -175,6 +184,54 @@ export type Database = {
           {
             foreignKeyName: "duels_host_id_fkey"
             columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_invited_id_fkey"
+            columns: ["invited_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          high_id: string
+          low_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          high_id: string
+          low_id: string
+        }
+        Update: {
+          created_at?: string
+          high_id?: string
+          low_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_high_id_fkey"
+            columns: ["high_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_low_id_fkey"
+            columns: ["low_id"]
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]
@@ -239,7 +296,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      friend_statistics: { Args: { friend: string; me: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

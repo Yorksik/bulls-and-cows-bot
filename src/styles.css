@@ -192,6 +192,35 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
 @utility bar-fill {
   animation: bar-fill 0.7s ease-out both;
 }
+/* The hatching of the chosen menu item is laid down left to right after its outline. */
+@keyframes hatch-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@utility hatch-in {
+  animation: hatch-in 0.4s ease-out 0.15s both;
+}
+/* A new-message dot swells once and sends out one fading ring. */
+@keyframes dot-pulse {
+  0% {
+    transform: scale(0.3);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pen-red) 70%, transparent);
+  }
+  45% {
+    transform: scale(1.7);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+@utility dot-pulse {
+  animation: dot-pulse 0.7s ease-out;
+}
 /* A heading appears from left to right, as if written by hand. */
 @keyframes write-in {
   from {

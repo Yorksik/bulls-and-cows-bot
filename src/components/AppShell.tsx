@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { actions, useAppState } from "@/lib/store";
 import { translate, type Key } from "@/lib/i18n";
 import { initTelegram, syncTelegramTheme, tg, watchTelegramInsets } from "@/lib/telegram";
@@ -58,8 +58,24 @@ const NAV: { to: "/" | "/friends" | "/stats" | "/chat"; key: Key; Icon: typeof I
   { to: "/chat", key: "navChat", Icon: IconChat, match: ["/chat"] },
 ];
 
+/** What the dots last showed, kept across screen changes so a dot pulses once per new event, not on every screen. */
+const dotShown = { chat: 0, friends: 0 };
+
+/** Returns a counter that grows each time `value` rises above what the dot has already shown. */
+function useDotPulse(kind: keyof typeof dotShown, value: number, ready: boolean) {
+  const [pulse, setPulse] = useState(0);
+  useEffect(() => {
+    // while the data is still loading the dot is unknown, not gone
+    if (!ready) return;
+    if (value > dotShown[kind]) setPulse((n) => n + 1);
+    dotShown[kind] = value;
+  }, [kind, value, ready]);
+  return pulse;
+}
+
 function useFriendsCalled() {
-  return useFriends().query.data?.friends.some((f) => f.state === "called") ?? false;
+  const data = useFriends().query.data;
+  return { calledNow: data?.friends.some((f) => f.state === "called") ?? false, friendsReady: data !== undefined };
 }
 
 export function BottomNav() {
@@ -67,9 +83,11 @@ export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { game, chatSeen, chatMuted } = useAppState();
   const chat = useChat().query.data;
-  const calledNow = useFriendsCalled();
+  const { calledNow, friendsReady } = useFriendsCalled();
   const called = path !== "/friends" && calledNow;
   const unread = chat && path !== "/chat" && chat.code !== chatMuted ? unreadCount(chat.messages, chatSeen) : 0;
+  const chatPulse = useDotPulse("chat", unread, chat !== undefined);
+  const friendsPulse = useDotPulse("friends", called ? 1 : 0, friendsReady);
   return (
     <nav className="relative mx-3 mb-3 grid grid-cols-4 gap-1 px-1 py-1 text-ink" style={{ paddingBottom: "max(0.25rem, env(safe-area-inset-bottom))" }}>
       <SketchFrame seed="nav" round={14} />
@@ -84,14 +102,14 @@ export function BottomNav() {
           >
             {active && (
               <>
-                <span aria-hidden className="hatch-light absolute inset-1 rounded-xl" />
+                <span aria-hidden key={"hatch-" + path} className="hatch-light hatch-in absolute inset-1 rounded-xl" />
                 <SketchFrame seed={"nav-" + key} round={18} animate key={path} />
               </>
             )}
             <span className="relative">
               <Icon size={26} />
-              {to === "/friends" && called && <span data-testid="friends-new" role="status" aria-label={t("friendsNew")} className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]" />}
-              {to === "/chat" && unread > 0 && <span data-testid="chat-unread" role="status" aria-label={t("chatNew")} className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]" />}
+              {to === "/friends" && called && <span key={friendsPulse} data-testid="friends-new" role="status" aria-label={t("friendsNew")} className={cn(friendsPulse > 0 && "dot-pulse", "absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]")} />}
+              {to === "/chat" && unread > 0 && <span key={chatPulse} data-testid="chat-unread" role="status" aria-label={t("chatNew")} className={cn(chatPulse > 0 && "dot-pulse", "absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--pen-red)]")} />}
             </span>
             <span className="relative leading-none">{t(key)}</span>
           </Link>

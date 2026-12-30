@@ -186,13 +186,17 @@ export function Chart({ histogram, comparison, labels }: { histogram: Record<num
             }
           >
             {v > 0 && (
-              <g style={{ transformOrigin: `0 ${H}px`, animation: `row-in 0.5s ease-out ${i * 0.06}s both` }}>
-                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-h"})`} stroke="none" />
-                <rect x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-cross"})`} stroke="none" opacity={0.55} />
+              <g data-testid="chart-bar">
+                {/* the pen hatches the column from the bottom up, then goes over it a second time */}
+                <rect className="bar-fill" style={{ animationDelay: `${i * 0.09}s` }} x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-h"})`} stroke="none" />
+                <rect className="bar-fill" style={{ animationDelay: `${i * 0.09 + 0.25}s` }} x={x} y={H - h} width={w} height={h} fill={`url(#${patternId}-${comparison ? `pair-${series}` : "bar-cross"})`} stroke="none" opacity={0.55} />
                 <path
                   d={`${wobblyLine(x, H, x, H - h, r, 0.8)} ${wobblyLine(x, H - h, x + w, H - h, r, 0.8)} ${wobblyLine(x + w, H - h, x + w, H, r, 0.8)}`}
                   stroke={comparison ? (series === 0 ? "var(--bull)" : "var(--cow)") : "currentColor"}
                   strokeWidth={isSelected ? 2.4 : 1.6}
+                  pathLength={1}
+                  strokeDasharray={1}
+                  style={{ animation: `draw-in 0.55s ease-out ${i * 0.09}s both` }}
                 />
               </g>
             )}

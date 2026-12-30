@@ -180,6 +180,18 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     animation-delay: calc(var(--draw-delay, 0ms) + 0.14s);
   }
 }
+/* A chart column is hatched from the bottom up. */
+@keyframes bar-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@utility bar-fill {
+  animation: bar-fill 0.7s ease-out both;
+}
 /* A heading appears from left to right, as if written by hand. */
 @keyframes write-in {
   from {

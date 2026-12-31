@@ -45,8 +45,6 @@ export function HomeAnimals() {
           </g>
         </mask>
       </defs>
-      {/* Use the drawing's own paper/ink palette before the shared dark-theme filter. */}
-      <rect width="1024" height="768" fill="white" />
       {(["bull", "cow"] as const).map((animal) => (
         <g key={animal} clipPath={`url(#${id}-${animal})`} className={`animal-approach animal-approach-${animal}`}>
           <use href={drawing} mask={body} />

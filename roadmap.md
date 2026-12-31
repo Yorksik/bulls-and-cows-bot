@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Top digit-strip eraser: sharp rightward swipe from anywhere, reversible live erasure in strip and all moves, full clear or full restore on release; check gestures and persistence.
+
 - [x] Friend statistics: icon beside deletion, private pair-only totals, two-color winning-move chart and latest 20 results. Checked real guessed win from both players, surrender/empty states, tap values and 320/393/1280 px; 74 tests passed. Existing games/results unchanged; one new real preview test game completed.
 
 - [x] Friends screen: explicit loading, retryable errors, invitation sharing state, helpful empty/Telegram states and incoming-call count; existing friend actions preserved.

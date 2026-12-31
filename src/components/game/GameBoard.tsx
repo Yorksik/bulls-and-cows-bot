@@ -13,6 +13,7 @@ import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SET
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
+import { DigitEraser, useDigitEraser } from "./use-digit-eraser";
 
 // bulls and cows of a finished move stay full size while the digits shrink
 
@@ -105,6 +106,7 @@ function DraggableDigit({
   onDrag,
   onMenu,
   className,
+  reveal,
   children,
 }: {
   d: string;
@@ -115,6 +117,7 @@ function DraggableDigit({
   onDrag: DragStart;
   onMenu: (m: Menu) => void;
   className?: string;
+  reveal?: number | undefined;
   children?: ReactNode;
 }) {
   const press = usePress({
@@ -123,9 +126,9 @@ function DraggableDigit({
     onDragStart: (x, y, el, ev) => onDrag(d, src, x, y, el, ev),
   });
   return (
-    <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
+    <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} data-strip-digit={src.kind === "row" ? d : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
       {children}
-      <DigitGlyph d={d} mark={mark} strike={strike} write={write} />
+      <DigitGlyph d={d} mark={mark} strike={strike} write={write} reveal={reveal} />
     </div>
   );
 }
@@ -137,6 +140,7 @@ export type BoardProps = {
   playing: boolean;
   onGuess: (digits: string) => void;
   onMark: (digit: string, mark: Mark | null) => void;
+  onClearMarks: () => void;
   /** Opponent sheet; space is reserved for it only when present. */
   sheet?: ReactNode;
   /** Shown in place of the current-move row once the player can no longer move. */
@@ -147,7 +151,7 @@ export type BoardProps = {
 };
 
 // The playing field shared by the solo game and duels: digits, dragging, marks, history.
-export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sheet, ended, actions, children }: BoardProps) {
+export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, onClearMarks, sheet, ended, actions, children }: BoardProps) {
   const t = useT();
   const [cells, setCells] = useState<(string | null)[]>([null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -370,6 +374,15 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
     setMenu(null);
   };
 
+  const eraser = useDigitEraser({
+    gameId, marks, onClear: onClearMarks,
+    onMenu: (digit, el, hold) => setMenu({ kind: "mark", ...center(el), drag: hold, digit, top: true }),
+    onDrag: (digit, x, y, el, ev) => {
+      setMenu(null);
+      startDrag(digit, { kind: "row", index: 0 }, x, y, el, ev);
+    },
+  });
+
   return (
     <Screen className="px-3" header={
       <h1 className="write-in flex h-11 min-w-0 items-center justify-center gap-1 font-hand text-xl min-[360px]:text-2xl font-bold leading-none">
@@ -384,14 +397,15 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
       </h1>
     }>
       {/* digit row */}
-      <div className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
+      <div data-testid="digit-strip" onPointerDownCapture={eraser.press} style={{ touchAction: "none" }} className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
         {/* written one after another when the screen opens and when a new game starts */}
         {DIGITS.map((d, i) => (
           <DraggableDigit
             key={gameId + d}
             d={d}
             write={writeRow ? i * 70 : undefined}
-            mark={marks[d]}
+            mark={eraser.marks[d]}
+            reveal={eraser.reveal(d)}
             strike={strikes[d]}
             src={{ kind: "row", index: 0 }}
             onDrag={startDrag}
@@ -436,7 +450,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   <DraggableDigit
                     key={j}
                     d={d}
-                    mark={marks[d]}
+                    mark={eraser.marks[d]}
+                    reveal={eraser.reveal(d)}
                     strike={strikes[d]}
                     src={{ kind: "history", index: i }}
                     onDrag={startDrag}
@@ -474,7 +489,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
                   key={i}
                   index={i}
                   value={c}
-                  mark={c ? marks[c] : undefined}
+                  mark={c ? eraser.marks[c] : undefined}
+                  reveal={c ? eraser.reveal(c) : undefined}
                   hover={hoverCell === i}
                   preview={drag && hoverCell === i ? drag.digit : null}
                   lifted={drag?.src.kind === "cell" && drag.src.index === i && !drag.settle?.placed}
@@ -536,6 +552,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, sh
         </div>
       )}
 
+      <DigitEraser preview={eraser.preview} />
+
       {menu && (
         <RadialMenu
           x={menu.x}
@@ -559,6 +577,7 @@ function Cell({
   index,
   value,
   mark,
+  reveal,
   hover,
   preview,
   lifted,
@@ -570,6 +589,7 @@ function Cell({
   index: number;
   value: string | null;
   mark?: Mark | undefined;
+  reveal?: number | undefined;
   hover: boolean;
   preview?: string | null;
   lifted?: boolean;
@@ -608,7 +628,7 @@ function Cell({
         <span key={value} data-arrive={swap ? "swap" : arrive}
           className={cn("relative h-full w-full transition-opacity", lifted && "opacity-30", swap ? "anim-swap" : arrive === "land" && "anim-land")}
           style={swap && { ["--swap-x" as string]: `${swap.x}px`, ["--swap-y" as string]: `${swap.y}px` }}>
-          <DigitGlyph d={value} mark={mark} write={arrive === "write"} />
+          <DigitGlyph d={value} mark={mark} write={arrive === "write"} reveal={reveal} />
         </span>
       ) : null}
     </div>

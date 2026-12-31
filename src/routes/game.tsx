@@ -42,6 +42,7 @@ function GamePage() {
       playing={playing}
       onGuess={(digits) => actions.guess(digits)}
       onMark={(digit, mark) => actions.setMark(digit, mark)}
+      onClearMarks={() => actions.clearMarks()}
       ended={game.status === "gave_up" ? (
         <SketchBox seed="result" className="anim-pop mt-2 p-4 text-center">
           <div className="font-hand text-4xl font-bold">{t("over")}</div>

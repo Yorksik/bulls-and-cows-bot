@@ -220,6 +220,7 @@ function DuelPage() {
       playing={playing}
       onGuess={sendGuess}
       onMark={setMark}
+      onClearMarks={() => changeMarks(() => ({}))}
       sheet={<FriendSheet name={state.opponent.name} secret={state.mySecret} moves={state.opponentMoves} />}
       ended={
         <SketchBox seed="duel-end" className="anim-pop mt-2 p-4 text-center" role="status">

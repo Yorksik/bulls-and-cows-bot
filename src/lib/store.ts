@@ -100,6 +100,10 @@ export const actions = {
       history: [...state.history, { id: g.id, moves: g.guesses.length, result: "gave_up", at: Date.now() }],
     });
   },
+  clearMarks() {
+    const g = state.game;
+    if (g) set({ game: { ...g, marks: {} } });
+  },
   setMark(digit: string, mark: Mark | null) {
     const g = state.game;
     if (!g) return;

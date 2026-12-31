@@ -72,14 +72,17 @@ function MarkShape({ mark, delay }: { mark: Mark; delay?: number | undefined }) 
 // marks already there are written together with a newly written digit.
 // `strike` (ms) delays the "no" stroke, `write` makes the digit itself get written when it appears
 // (a number is how long, in ms, the pen waits first — used to write a row digit after digit).
-export function DigitGlyph({ d, mark, className, strike, write }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined; write?: boolean | number | undefined }) {
+export function DigitGlyph({ d, mark, className, strike, write, reveal }: { d: string; mark?: Mark | undefined; className?: string; strike?: number | undefined; write?: boolean | number | undefined; reveal?: number | undefined }) {
   const [seen, setSeen] = useState<{ mark: Mark | undefined; prev: Mark | undefined; fresh: boolean }>({ mark, prev: undefined, fresh: false });
   if (seen.mark !== mark) setSeen({ mark, prev: seen.mark, fresh: true });
   const fresh = seen.mark === mark && seen.fresh;
-  const prev = fresh ? seen.prev : undefined;
+  const prev = fresh && reveal === undefined ? seen.prev : undefined;
   const writeDelay = typeof write === "number" ? write : 0;
   const [writing, setWriting] = useState(write !== undefined && write !== false);
-  const delay = strike ?? (writing ? writeDelay : fresh ? 0 : undefined);
+  const delay = reveal !== undefined ? undefined : strike ?? (writing ? writeDelay : fresh ? 0 : undefined);
+  // The mark itself is unchanged during wiping; the visible slice follows the finger
+  // in both directions, so its original shape returns without a timer restarting.
+  const wipeStyle: CSSProperties | undefined = reveal === undefined ? undefined : { clipPath: `inset(-25% -25% -25% ${(1 - reveal) * 100}%)`, opacity: reveal === 0 ? 0 : 1 };
   useEffect(() => {
     if (!writing) return;
     const timer = window.setTimeout(() => setWriting(false), writeDelay + WRITE_MS + 40);
@@ -94,9 +97,9 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
   const frontPrev = prev === "no" ? undefined : prev;
 
   return (
-    <span className={cn("relative inline-flex h-full w-full items-center justify-center font-hand", className)}>
+    <span data-digit={d} data-mark-reveal={reveal === undefined ? undefined : reveal.toFixed(3)} className={cn("relative inline-flex h-full w-full items-center justify-center font-hand", className)}>
       {(mark === "no" || prev === "no") && (
-        <svg viewBox="0 0 40 40" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round">
+        <svg viewBox="0 0 40 40" style={wipeStyle} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round">
           {prev === "no" && (
             <g key="out-no" className="mark-out" style={{ animation: "mark-out 160ms ease-out both" }}>
               <MarkShape mark="no" />
@@ -109,7 +112,7 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
           )}
         </svg>
       )}
-      <span data-struck={mark === "no" ? "" : undefined} className={cn("digit-ink relative", writing && path && "invisible")} style={{ transitionDelay: `${dimDelay}ms` }}>{d}</span>
+      <span data-struck={mark === "no" ? "" : undefined} className={cn("digit-ink relative", writing && path && "invisible")} style={{ transitionDelay: `${dimDelay}ms`, ...(reveal !== undefined ? { transitionProperty: "none", color: mark === "no" ? `color-mix(in oklab, currentColor ${100 - 40 * reveal}%, var(--paper))` : undefined } : {}) }}>{d}</span>
       {writing && path && (
         <span aria-hidden data-testid="digit-writing" className="pointer-events-none absolute left-1/2 top-1/2 size-[1em] -translate-x-1/2 -translate-y-1/2">
           <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
@@ -122,7 +125,7 @@ export function DigitGlyph({ d, mark, className, strike, write }: { d: string; m
         </span>
       )}
       {(frontMark || frontPrev) && (
-        <svg viewBox="0 0 40 40" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round">
+        <svg viewBox="0 0 40 40" style={wipeStyle} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round">
           {frontPrev && (
             <g key={"out-" + frontPrev} className="mark-out" style={{ animation: "mark-out 160ms ease-out both" }}>
               <MarkShape mark={frontPrev} />

@@ -48,3 +48,34 @@
 - [x] Theme change: the old sheet fades away over the new one (0.7 s); instant with reduced motion or in webviews without view transitions.
 - [x] Language change: the chosen flag floats up from the list onto the language button while the old one fades; instant with reduced motion.
 - [x] Home screen: on first open the bull and cow walk up to each other from the edges of the paper, then settle in their drawn places; checked at 320 and 360 px, dark theme and reduced motion.
+
+## Future animation ideas (owner asked to keep them as future tasks; all in ballpoint-pen style)
+
+Playing field
+- [ ] Four bulls: before the win dialog the last row is ticked with green check marks, cell by cell
+- [ ] Score written by the pen: bull and cow numbers are drawn with a stroke, bulls first, then cows
+- [ ] Yellow marker: the current-row highlight is drawn by a marker from left to right
+- [ ] Invalid input: sending an incomplete move makes the row rock briefly, empty cells get a dashed outline
+- [ ] New game: old moves are rubbed out with an eraser top to bottom, leaving a pale trace on the paper
+- [ ] First-move hint: a dash cursor blinks in the empty cell, like a pen tip above the paper
+
+Game with a friend
+- [ ] Opponent is thinking: three dots on their sheet that the pen puts down and erases in turn
+- [ ] Opponent moved: the edge of the collapsed sheet twitches, the new move-number circle is drawn
+- [ ] Choosing the secret: after confirming, the number is hidden by quick pen hatching over the cells
+- [ ] Waiting for the friend: a drawn hourglass turns over
+- [ ] Loss and draw: on a loss the number gets one limp circle and the paper crumples slightly; on a draw an equals sign is drawn between the two scores
+
+Other screens
+- [ ] Statistics: card numbers count up from zero; a new record is circled in red pen
+- [ ] Friends: a new friend is written into the list as a line, a removed one is struck through and disappears; an invitation flies off as a paper plane
+- [ ] Chat: the message bubble is outlined by the pen when sent; stickers bounce slightly; the "read" tick is drawn
+- [ ] Theme change: the sheet is recoloured by a fill spreading from the pressed button, like spilled ink
+- [ ] Language change: the flag is re-hatched in the new colours instead of switching at once
+- [ ] Loading: instead of an empty screen the pen draws a spiral, or the bull and cow are traced along their outline
+
+Small touches
+- [ ] Button press: the outline gets thicker for a moment, as if the pen were pressed harder
+- [ ] Blots: now and then, during fast input, a small ink dot stays on the paper
+
+Suggested first: Four bulls, Score written by the pen, Opponent is thinking (seen in every game).

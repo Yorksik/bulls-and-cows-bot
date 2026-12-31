@@ -49,6 +49,8 @@
 - [x] Language change: the chosen flag floats up from the list onto the language button while the old one fades; instant with reduced motion.
 - [x] Home screen: on first open the bull and cow walk up to each other from the edges of the paper, then settle in their drawn places; checked at 320 and 360 px, dark theme and reduced motion.
 
+- [ ] Interactive tutorial on the playing field: starts once on first open, each step passes by doing the action or tapping Next, pen-drawn cross at the top right closes it, a button beside "Got it" in the ? dialog restarts it; runs on a practice game so statistics are untouched. Detailed plan: docs/tutorial-plan.md
+
 ## Future animation ideas (owner asked to keep them as future tasks; all in ballpoint-pen style)
 
 Playing field

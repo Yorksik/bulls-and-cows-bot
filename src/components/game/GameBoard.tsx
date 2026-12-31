@@ -13,6 +13,7 @@ import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SET
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
+import { eraseBlur } from "./digit-eraser";
 import { DigitEraser, useDigitEraser } from "./use-digit-eraser";
 
 // bulls and cows of a finished move stay full size while the digits shrink
@@ -125,8 +126,10 @@ function DraggableDigit({
     onLong: (el) => onMenu({ kind: "mark", ...center(el), drag: true, digit: d, top: src.kind === "row" }),
     onDragStart: (x, y, el, ev) => onDrag(d, src, x, y, el, ev),
   });
+  // the eraser smudges the top row up to where it stands
+  const blur = src.kind === "row" && reveal !== undefined ? eraseBlur(reveal) : 0;
   return (
-    <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} data-strip-digit={src.kind === "row" ? d : undefined} onPointerDown={press} style={{ touchAction: "none" }} className={cn("relative cursor-grab", className)}>
+    <div data-testid={src.kind === "row" ? `row-digit-${d}` : undefined} data-strip-digit={src.kind === "row" ? d : undefined} onPointerDown={press} style={{ touchAction: "none", ...(blur ? { filter: `blur(${blur.toFixed(2)}px)` } : {}) }} className={cn("relative cursor-grab", src.kind === "row" && reveal === undefined && "transition-[filter] duration-200 motion-reduce:transition-none", className)}>
       {children}
       <DigitGlyph d={d} mark={mark} strike={strike} write={write} reveal={reveal} />
     </div>

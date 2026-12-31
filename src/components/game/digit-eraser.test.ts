@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitsErase, eraseProgress, markReveal, startsEraser, stripGesture } from "./digit-eraser";
+import { commitsErase, eraseBlur, eraseProgress, ERASER_LEAD, eraserX, markReveal, startsEraser, stripGesture } from "./digit-eraser";
 
 describe("reversible strip eraser", () => {
   it("requires a sharp rightward swipe, not slow drift or a leftward swipe", () => {
@@ -24,6 +24,16 @@ describe("reversible strip eraser", () => {
     expect(markReveal(154, 138, 32)).toBe(0.5);
     expect(markReveal(138, 138, 32)).toBe(1);
     expect(markReveal(10, 10, 32)).toBe(1);
+  });
+  it("runs left of the finger but still reaches both ends of the row", () => {
+    expect(eraserX(150, 10, 320)).toBe(150 - ERASER_LEAD);
+    expect(eraserX(12, 10, 320)).toBe(10);
+    expect(eraserX(330, 10, 320)).toBe(330);
+    for (let x = 11; x <= 330; x++) expect(eraserX(x, 10, 320)).toBeGreaterThanOrEqual(eraserX(x - 1, 10, 320));
+  });
+  it("blurs passed digits and sharpens them again on the way back", () => {
+    expect(eraseBlur(markReveal(200, 138, 32))).toBeGreaterThan(0);
+    expect(eraseBlur(markReveal(138, 138, 32))).toBe(0);
   });
   it("commits only a full wipe, never partial clearing, and cancels safely", () => {
     expect(commitsErase(0.69)).toBe(false);

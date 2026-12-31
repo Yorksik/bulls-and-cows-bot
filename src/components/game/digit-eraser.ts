@@ -13,6 +13,18 @@ export function startsEraser(dx: number, dy: number, elapsed: number): boolean {
 export function eraseProgress(x: number, left: number, width: number): number {
   return Math.max(0, Math.min(1, (x - left) / Math.max(1, width)));
 }
+/** How far left of the finger the eraser runs, so that the finger does not hide it. */
+export const ERASER_LEAD = 18;
+/** Where the eraser rubs for a finger at `x`; it catches up near the right end so the last digit can be erased too. */
+export function eraserX(x: number, left: number, width: number): number {
+  const right = left + width;
+  const finger = Math.max(left, Math.min(right, x));
+  return Math.max(left, finger - Math.min(ERASER_LEAD, (right - finger) / 2));
+}
+/** Blur in px of a top-row digit: grows as the eraser passes over it and goes back with it. */
+export function eraseBlur(reveal: number): number {
+  return (1 - reveal) * 1.4;
+}
 /** Visible fraction of the original mark to the right of the moving eraser. */
 export function markReveal(x: number, left: number, width: number): number {
   return 1 - eraseProgress(x, left, width);

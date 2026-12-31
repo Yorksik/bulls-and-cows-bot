@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emphasizeLatestMove, gestureAxis, sheetReveal, settleSheet } from "./friend-sheet-gesture";
+import { emphasizeLatestMove, gestureAxis, sheetCurl, sheetReveal, settleSheet } from "./friend-sheet-gesture";
 
 describe("opponent sheet gestures", () => {
   it("enlarges only the latest move when the collapsed list overflows", () => {
@@ -39,5 +39,11 @@ describe("opponent sheet gestures", () => {
     expect(settleSheet(0, 0, 100)).toBe(1);
     expect(settleSheet(1, 0, 100)).toBe(2);
     expect(settleSheet(2, 0, 100)).toBe(0);
+  });
+  it("folds the corner further as the sheet is pulled, up to a small fold", () => {
+    expect(sheetCurl(0)).toBe(0);
+    expect(sheetCurl(20)).toBe(0.5);
+    expect(sheetCurl(-20)).toBe(0.5);
+    expect(sheetCurl(300)).toBe(1);
   });
 });

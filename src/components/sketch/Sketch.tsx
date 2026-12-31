@@ -74,12 +74,12 @@ export function SketchFrame({
   );
 }
 
-export function SketchRing({ seed, className, double = true }: { seed: string; className?: string; double?: boolean }) {
+export function SketchRing({ seed, className, double = true, animate }: { seed: string; className?: string; double?: boolean; animate?: boolean }) {
   const p1 = useMemo(() => wobblyCircle(seed, 44), [seed]);
   const p2 = useMemo(() => wobblyCircle(seed + "b", 41, 2.5), [seed]);
   return (
-    <svg aria-hidden viewBox="0 0 100 100" className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible", className)}>
-      <path d={p1} fill="none" stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+    <svg aria-hidden viewBox="0 0 100 100" className={cn("pointer-events-none absolute inset-0 h-full w-full overflow-visible", animate && "draw-in", className)}>
+      <path d={p1} pathLength={1} fill="none" stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
       {double && (
         <path d={p2} fill="none" stroke="currentColor" strokeWidth={1} opacity={0.5} vectorEffect="non-scaling-stroke" />
       )}

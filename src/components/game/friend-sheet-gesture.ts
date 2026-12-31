@@ -24,3 +24,8 @@ export function settleSheet(position: number, dx: number, duration: number, stop
   return stops.reduce<number>((best, stop, i) =>
     Math.abs(stop - width) < Math.abs((stops[best] ?? SHEET_STOPS[0]) - width) ? i : best, 0);
 }
+
+// How far the top corner of the sheet folds over: grows with the pull and stops at a small fold.
+export function sheetCurl(dx: number) {
+  return Math.max(0, Math.min(1, Math.abs(dx) / 40));
+}

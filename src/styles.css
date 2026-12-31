@@ -187,6 +187,12 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
   stroke-dashoffset: 1;
   animation: draw-in 1.25s ease-in-out 0.2s forwards;
 }
+/* Giving up: the pen crosses the number out, stroke after stroke. */
+.pen-strike path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-in 0.32s ease-out forwards;
+}
 @keyframes win-burst {
   0% {
     opacity: 0;
@@ -569,6 +575,7 @@ html[data-theme-fade]::view-transition-new(root) {
     transition: none !important;
   }
   .draw-in path,
+  .pen-strike path,
   .win-loops path {
     stroke-dashoffset: 0;
   }

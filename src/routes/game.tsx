@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
 import { SketchBox, SketchButton } from "@/components/sketch/Sketch";
+import { PenStrike } from "@/components/sketch/PenStrike";
 import { WinFlourish } from "@/components/sketch/WinFlourish";
 import { GameBoard } from "@/components/game/GameBoard";
 import { actions, useAppState } from "@/lib/store";
@@ -45,7 +46,7 @@ function GamePage() {
         <SketchBox seed="result" className="anim-pop mt-2 p-4 text-center">
           <div className="font-hand text-4xl font-bold">{t("over")}</div>
           <div className="mt-1 text-lg">
-            {t("answer")}: <span className="relative inline-block px-2 font-hand text-3xl tracking-widest line-through">{game.secret}</span>
+            {t("answer")}: <PenStrike seed={"gave-up-" + game.id} className="px-2 font-hand text-3xl tracking-widest">{game.secret}</PenStrike>
           </div>
         </SketchBox>
       ) : null}

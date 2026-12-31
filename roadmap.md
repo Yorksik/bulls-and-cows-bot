@@ -39,7 +39,7 @@
 - [x] Digit landing and swap: a dropped digit rocks to a stop in its cell; when two digits trade places the displaced one flies to the freed cell in an arc (over the row, under it on the first move). Off with reduced motion. Checked at 360 px.
 - [x] Send button: when the fourth digit is in place, the arrow turns from grey to blue and the pen hatches it stroke by stroke, tail to tip. Off with reduced motion.
 - [x] Victory: the pen circles the guessed number three times in red, then drawn stars and confetti fly out and fade (solo win dialog; in a duel, around the friend's number when I win). With reduced motion only the finished circle shows. Checked in the solo dialog at 320 and 393 px; the duel dialog was not opened.
-- [ ] Giving up: the secret number is struck through by the pen (now a plain line-through)
+- [x] Giving up: the pen crosses the secret number out with two red strokes, one after the other (solo game); finished strokes at once with reduced motion.
 - [ ] Opponent sheet: curled corner while pulling; crown animation over the opponent's winning move
 - [x] Home screen: bull and cow blink at different times and occasionally twitch their outer ears; original drawing preserved, responsive SVG pieces, no motion with reduced motion.
 - [ ] Bottom menu: outline redrawn around the chosen item; notification dot pulses once on a new event

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { SketchFrame } from "@/components/sketch/Sketch";
 import { DigitGlyph } from "./DigitGlyph";
 import { DRAG_SCALE } from "./digit-drag";
-import { tossAt, TOSS_CRUMPLE_MS, type TossPlan } from "./toss";
+import { tossStart, tossStep, tossView, TOSS_CRUMPLE_MS, type TossPlan } from "./toss";
 
 export type Toss = { id: number; digit: string; size: number; plan: TossPlan };
 
@@ -19,10 +19,14 @@ export function CrumpleToss({ toss, onDone }: { toss: Toss; onDone: (id: number)
 
   useEffect(() => {
     const start = performance.now();
+    let previous = start;
+    let state = tossStart(toss.plan);
     let frame = 0;
     const step = (now: number) => {
       const ms = now - start;
-      const s = tossAt(toss.plan, ms);
+      state = tossStep(toss.plan, state, now - previous);
+      previous = now;
+      const s = tossView(toss.plan, state);
       const crumple = Math.min(ms / TOSS_CRUMPLE_MS, 1);
       const scale = (DRAG_SCALE + (BALL_SCALE - DRAG_SCALE) * crumple) * (1 + 0.45 * s.lift);
       if (root.current) root.current.style.transform = `translate(${s.x - toss.plan.x}px, ${s.y - toss.plan.y}px)`;
@@ -32,7 +36,7 @@ export function CrumpleToss({ toss, onDone }: { toss: Toss; onDone: (id: number)
         shadow.current.style.transform = `translate(${6 * s.lift}px, ${4 + 14 * s.lift}px) scale(${BALL_SCALE * (1 + 0.25 * s.lift)})`;
         shadow.current.style.opacity = String(crumple * (0.3 - 0.18 * s.lift));
       }
-      if (s.done) onDone(toss.id);
+      if (state.done) onDone(toss.id);
       else frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

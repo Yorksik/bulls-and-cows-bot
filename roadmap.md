@@ -1,6 +1,9 @@
 # Roadmap
 
-- [ ] Top digit-strip eraser: sharp rightward swipe from anywhere, reversible live erasure in strip and all moves, full clear or full restore on release; check gestures and persistence.
+- [x] Eraser appearance: covers 75% of the digit height, with a rubbing animation; measured in the browser at 320/360/1280 px and verified reduced motion disables it.
+- [x] Restore the game preview: connected the throw animation to its existing physics functions and fixed frame-time accumulation; all tests pass and eraser touch checks pass.
+
+- [x] Top digit-strip eraser: sharp rightward swipe from anywhere, reversible live erasure in strip and all moves, full clear or full restore on release. Checked cancellation, persistence, tap/hold menus and downward drag at 320/360/1280 px, dark theme and reduced motion. Real Telegram and a live duel were not exercised for this gesture.
 
 - [x] Friend statistics: icon beside deletion, private pair-only totals, two-color winning-move chart and latest 20 results. Checked real guessed win from both players, surrender/empty states, tap values and 320/393/1280 px; 74 tests passed. Existing games/results unchanged; one new real preview test game completed.
 

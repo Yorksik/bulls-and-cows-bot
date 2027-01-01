@@ -3,9 +3,9 @@ import type { Mark } from "@/lib/game";
 import { haptic } from "@/lib/telegram";
 import { commitsErase, eraseProgress, eraserX, markReveal, startsEraser, stripGesture, type StripGesture } from "./digit-eraser";
 
-type ErasePreview = { x: number; y: number; progress: number; snapshot: Record<string, Mark>; boxes: Record<string, { left: number; width: number }> };
-/** Lower edge of the eraser from the middle of the row: a quarter of the digit's height is covered. */
-const ERASER_BOTTOM = -5;
+type ErasePreview = { x: number; y: number; size: number; progress: number; snapshot: Record<string, Mark>; boxes: Record<string, { left: number; width: number }> };
+/** The eraser's lower edge covers three quarters of the digit row. */
+const ERASER_OVERLAP = 0.75;
 
 export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
   gameId: string;
@@ -52,7 +52,7 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
     function update(finger: number) {
       const x = eraserX(finger, rect.left, rect.width);
       progress = eraseProgress(x, rect.left, rect.width);
-      setPreview({ x, y: rect.top + rect.height / 2 + ERASER_BOTTOM, progress, snapshot, boxes });
+      setPreview({ x, y: rect.top + rect.height * ERASER_OVERLAP, size: Math.max(42, rect.height), progress, snapshot, boxes });
       const step = Math.floor(progress * 10);
       if (step !== lastStep) { haptic.tap(); lastStep = step; }
     }
@@ -114,7 +114,7 @@ export function DigitEraser({ preview }: { preview: ErasePreview | null }) {
   if (!preview) return null;
   return <div data-testid="digit-eraser" data-progress={preview.progress.toFixed(3)} aria-hidden className="pointer-events-none fixed z-40 text-ink"
     style={{ left: preview.x, top: preview.y, transform: "translate(-50%, -100%)" }}>
-    <svg width="48" height="42" viewBox="0 0 48 42" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="eraser-rub" width={preview.size * 48 / 42} height={preview.size} viewBox="0 0 48 42" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8 27 Q6 25 8 22 L25 5 Q27 3 30 5 L42 15 Q44 17 42 20 L25 37 Q23 39 20 37 Z" fill="var(--paper)" />
       <path d="M17 13 L34 29 M20 10 L37 26 M9 29 L22 39 M6 41 Q17 40 28 41" />
       <path d="M24 8 L37 19 M27 7 L39 17 M21 11 L34 22" opacity=".45" />

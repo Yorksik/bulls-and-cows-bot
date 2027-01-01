@@ -39,6 +39,8 @@ export type TossPlan = {
 };
 export type TossState = {
   ms: number;
+  /** Remaining fractional frame time, carried into the next fixed physics step. */
+  pending: number;
   /** the shadow: px travelled along the table and the speed left */
   travel: number; speed: number;
   /** the ball: px above the table and vertical speed */
@@ -97,17 +99,17 @@ export function tossPlan(o: { from: Point; at: Point; velocity: number; width: n
 }
 
 export function tossStart(plan: TossPlan): TossState {
-  return { ms: 0, travel: 0, speed: plan.speed, z: 0, vz: launch(plan.height), turn: 0, spin: plan.spin, hits: 0, hitMs: -Infinity, rest: -1, done: false };
+  return { ms: 0, pending: 0, travel: 0, speed: plan.speed, z: 0, vz: launch(plan.height), turn: 0, spin: plan.spin, hits: 0, hitMs: -Infinity, rest: -1, done: false };
 }
 
 /** The flight `dt` ms later. Steps internally in small slices, so any frame rate gives the same flight. */
 export function tossStep(plan: TossPlan, state: TossState, dt: number): TossState {
   const s = { ...state };
-  let left = Math.max(dt, 0);
-  while (left > 0 && !s.done) {
-    const ms = Math.min(left, STEP_MS);
+  s.pending += Math.max(dt, 0);
+  while (s.pending >= STEP_MS && !s.done) {
+    const ms = STEP_MS;
     const h = ms / 1000;
-    left -= ms;
+    s.pending -= ms;
     s.ms += ms;
     if (s.rest >= 0) {
       s.rest += ms;

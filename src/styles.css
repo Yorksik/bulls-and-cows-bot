@@ -660,3 +660,17 @@ html[data-theme-fade]::view-transition-new(root) {
 .fan-ink {
   animation: fan-fade 0.14s ease-out calc(var(--fan-delay, 0ms) + 60ms) both;
 }
+
+/* A short rubbing stroke while the player holds the eraser, without moving its contact point. */
+@keyframes eraser-rub {
+  from { transform: rotate(-6deg) translateX(-1px); }
+  to { transform: rotate(6deg) translateX(1px); }
+}
+.eraser-rub {
+  display: block;
+  transform-origin: 50% 88%;
+  animation: eraser-rub 180ms ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eraser-rub { animation: none; }
+}

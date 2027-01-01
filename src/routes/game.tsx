@@ -77,7 +77,7 @@ function GamePage() {
                   <div className="mt-2 font-hand text-2xl">{game.guesses.length} {t("inMoves")}</div>
                 </div>
               </Dialog.Description>
-              <SketchButton seed="win-close" className="mt-4 w-full" onClick={() => setDismissedWin(game.id)}>{t("close")}</SketchButton>
+              <SketchButton seed="win-close" className="mt-4 w-full" onClick={() => actions.newGame()}>{t("close")}</SketchButton>
             </SketchBox>
           </Dialog.Content>
         </Dialog.Portal>

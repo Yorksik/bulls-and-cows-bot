@@ -12,6 +12,7 @@ export type Game = {
 };
 export type Theme = "light" | "dark" | "system";
 export type State = {
+  tutorialSeen: boolean;
   theme: Theme;
   lang: Lang;
   game: Game | null;
@@ -23,7 +24,7 @@ export type State = {
 };
 
 const KEY = "bc-state-v1";
-const DEFAULT: State = { theme: "system", lang: "ru", game: null, history: [], chatSeen: 0, chatMuted: null };
+const DEFAULT: State = { tutorialSeen: false, theme: "system", lang: "ru", game: null, history: [], chatSeen: 0, chatMuted: null };
 
 let state: State = DEFAULT;
 let loaded = false;
@@ -66,6 +67,7 @@ export function useAppState(): State {
 }
 
 export const actions = {
+  setTutorialSeen: () => { load(); set({ tutorialSeen: true }); },
   setTheme: (theme: Theme) => set({ theme }),
   setLang: (lang: Lang) => set({ lang }),
   setChatSeen: (chatSeen: number) => {

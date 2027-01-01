@@ -6,6 +6,7 @@ import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { RulesDialog } from "@/components/game/Rules";
 import { DIGIT_RINGS, DIGIT_SECTORS_ORDER, MARK_RINGS, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { DIGITS, isMiss, type Mark } from "@/lib/game";
+import type { TutorialEvent } from "@/lib/tutorial";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
@@ -153,12 +154,16 @@ export type BoardProps = {
   /** The two wide buttons left of the rules button. */
   actions: ReactNode;
   children?: ReactNode;
+  initialCells?: (string | null)[];
+  onCellsChange?: (cells: (string | null)[]) => void;
+  onTutorialEvent?: (event: TutorialEvent) => void;
+  onStartTutorial?: (() => void) | undefined;
 };
 
 // The playing field shared by the solo game and duels: digits, dragging, marks, history.
-export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, onClearMarks, sheet, ended, actions, children }: BoardProps) {
+export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, onClearMarks, sheet, ended, actions, children, initialCells, onCellsChange, onTutorialEvent, onStartTutorial }: BoardProps) {
   const t = useT();
-  const [cells, setCells] = useState<(string | null)[]>([null, null, null, null]);
+  const [cells, setCells] = useState<(string | null)[]>(initialCells ?? [null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   // thrown-out digits still on their way off the screen; several can fly at once and none of them blocks play
@@ -227,7 +232,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
   }, []);
 
   useEffect(() => {
-    setCells([null, null, null, null]);
+    setCells(initialCells ?? [null, null, null, null]);
   }, [gameId]);
 
   useEffect(() => {
@@ -291,7 +296,10 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         tossId.current += 1;
         const thrown: Toss = { id: tossId.current, digit: drag.digit, size: drag.size, plan };
         setTosses((list) => [...list, thrown]);
-        setCells((prev) => applyDrop(prev, drag.digit, fromCell, null, true));
+        const next = applyDrop(cells, drag.digit, fromCell, null, true);
+        setCells(next);
+        onCellsChange?.(next);
+        onTutorialEvent?.("clear");
         setDrag(null);
         setHoverCell(null);
         haptic.tap();
@@ -311,7 +319,10 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
             ? { swap: { cell: back, x: box.left - home.left, y: home.height * (guesses.length ? -0.7 : 0.7) } }
             : {}),
         });
-        setCells((prev) => applyDrop(prev, drag.digit, fromCell, target, far));
+        const next = applyDrop(cells, drag.digit, fromCell, target, far);
+        setCells(next);
+        onCellsChange?.(next);
+        if (next.some((d, i) => d !== cells[i])) onTutorialEvent?.(back !== null ? "swap" : "place");
         haptic.tap();
       }
       window.setTimeout(() => {
@@ -360,6 +371,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
     if (!full || !playing) return;
     onGuess(cells.join(""));
     setCells([null, null, null, null]);
+    onTutorialEvent?.("send");
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);
     haptic.success();
@@ -390,15 +402,17 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
     if (menu.kind === "digit") {
       const c = menu.cell!;
       setArrival({ cell: c, how: "write" });
-      setCells((prev) => {
-        const next = [...prev];
-        const k = next.indexOf(key);
-        if (k >= 0) next[k] = null;
-        next[c] = key;
-        return next;
-      });
+      const next = [...cells];
+      const k = next.indexOf(key);
+      if (k >= 0) next[k] = null;
+      next[c] = key;
+      setCells(next);
+      onCellsChange?.(next);
+      if (cells[c] !== key) onTutorialEvent?.("place");
     } else if (menu.digit) {
-      onMark(menu.digit, key === "cancel" ? null : (key as Mark));
+      const nextMark = key === "cancel" ? null : (key as Mark);
+      onMark(menu.digit, nextMark);
+      if ((marks[menu.digit] ?? null) !== nextMark) onTutorialEvent?.("mark");
     }
     setMenu(null);
   };
@@ -426,7 +440,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
       </h1>
     }>
       {/* digit row */}
-      <div data-testid="digit-strip" onPointerDownCapture={eraser.press} style={{ touchAction: "none" }} className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
+      <div data-tutorial="digits" data-testid="digit-strip" onPointerDownCapture={eraser.press} style={{ touchAction: "none" }} className="mt-0.5 grid shrink-0 grid-cols-10 gap-1">
         {/* written one after another when the screen opens and when a new game starts */}
         {DIGITS.map((d, i) => (
           <DraggableDigit
@@ -467,7 +481,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         {guesses.map((g, i) => {
           const last = i === guesses.length - 1;
           return (
-            <div key={i} data-miss={miss === i || undefined} className={cn("flex items-center gap-2", miss === i ? "anim-miss" : last && justAdded && "anim-row")}>
+            <div key={i} data-tutorial={i === guesses.length - 1 ? "result" : undefined} data-miss={miss === i || undefined} className={cn("flex items-center gap-2", miss === i ? "anim-miss" : last && justAdded && "anim-row")}>
               <div className="flex w-9 shrink-0 items-center justify-center">
                 <div className="relative flex size-[calc(var(--move-cell)*0.643)] items-center justify-center font-hand text-[length:calc(var(--move-cell)*0.357)] opacity-50">
                   <SketchRing seed={"h" + i} double={false} />
@@ -507,7 +521,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         })}
 
         {playing ? (
-          <div className="relative flex items-center gap-2 rounded-2xl bg-marker px-1 py-2">
+          <div data-tutorial="current" className="relative flex items-center gap-2 rounded-2xl bg-marker px-1 py-2">
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center font-hand text-xl font-bold">
               <SketchRing seed="cur" />
               {guesses.length + 1}
@@ -534,6 +548,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
               onClick={submit}
               disabled={!full}
               className={cn("relative flex h-12 w-11 shrink-0 items-center justify-center transition-colors duration-300", full ? "text-ink" : "text-ink-soft")}
+              data-tutorial="send"
               aria-label="submit"
             >
               <SketchFrame seed="send" round={22} key={String(full)} animate={full} />
@@ -599,7 +614,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         />
       )}
 
-      {rules && <RulesDialog onClose={() => setRules(false)} />}
+      {rules && <RulesDialog onClose={() => setRules(false)} onStartTutorial={onStartTutorial ? () => { setRules(false); onStartTutorial(); } : undefined} />}
     </Screen>
   );
 }

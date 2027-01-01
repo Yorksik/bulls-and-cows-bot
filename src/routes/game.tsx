@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useHydrated } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { Screen, useT } from "@/components/AppShell";
@@ -6,9 +6,11 @@ import { SketchBox, SketchButton } from "@/components/sketch/Sketch";
 import { PenStrike } from "@/components/sketch/PenStrike";
 import { WinFlourish } from "@/components/sketch/WinFlourish";
 import { GameBoard } from "@/components/game/GameBoard";
+import { TutorialGame } from "@/components/game/TutorialGame";
 import { actions, useAppState } from "@/lib/store";
 
 export const Route = createFileRoute("/game")({
+  validateSearch: (search: Record<string, unknown>): { tutorial?: boolean } => search["tutorial"] === true || search["tutorial"] === "true" ? { tutorial: true } : {},
   head: () => ({
     meta: [
       { title: "Партия — Быки и Коровы" },
@@ -24,7 +26,20 @@ export const Route = createFileRoute("/game")({
 
 function GamePage() {
   const t = useT();
-  const { game } = useAppState();
+  const { game, tutorialSeen } = useAppState();
+  const hydrated = useHydrated();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [training, setTraining] = useState(false);
+  const startTutorial = () => { actions.setTutorialSeen(); setTraining(true); };
+  useEffect(() => {
+    if (!hydrated) return;
+    if (search.tutorial || !tutorialSeen) {
+      actions.setTutorialSeen();
+      setTraining(true);
+      if (search.tutorial) navigate({ to: "/game", search: {}, replace: true });
+    }
+  }, [hydrated, search.tutorial, tutorialSeen]);
   const [dismissedWin, setDismissedWin] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,7 +50,10 @@ function GamePage() {
   const playing = game.status === "playing";
 
   return (
+    <>
+    <div style={training ? { display: "none" } : undefined}>
     <GameBoard
+      onStartTutorial={startTutorial}
       gameId={game.id}
       guesses={game.guesses}
       marks={game.marks}
@@ -60,7 +78,7 @@ function GamePage() {
         </SketchButton>
       </>}
     >
-      <Dialog.Root open={game.status === "won" && dismissedWin !== game.id} onOpenChange={(open) => { if (!open) setDismissedWin(game.id); }}>
+      <Dialog.Root open={!training && game.status === "won" && dismissedWin !== game.id} onOpenChange={(open) => { if (!open) setDismissedWin(game.id); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-game-scrim" />
           <Dialog.Content asChild aria-describedby="win-description">
@@ -83,5 +101,8 @@ function GamePage() {
         </Dialog.Portal>
       </Dialog.Root>
     </GameBoard>
+    </div>
+    {training && <TutorialGame onClose={() => setTraining(false)} />}
+    </>
   );
 }

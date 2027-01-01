@@ -24,3 +24,18 @@ describe("clearing game annotations", () => {
     save.mockRestore();
   });
 });
+
+describe("tutorial preference", () => {
+  beforeEach(() => { vi.resetModules(); localStorage.clear(); });
+  it("remembers dismissal without changing a saved game or statistics", async () => {
+    const game = { id: "saved", secret: "9876", guesses: [{ digits: "1234", bulls: 0, cows: 0 }], marks: { "1": "no" }, status: "playing" };
+    const history = [{ id: "past", moves: 4, result: "won", at: 1 }];
+    localStorage.setItem("bc-state-v1", JSON.stringify({ game, history }));
+    const { actions } = await import("./store");
+    actions.setTutorialSeen();
+    const saved = JSON.parse(localStorage.getItem("bc-state-v1") ?? "null");
+    expect(saved.tutorialSeen).toBe(true);
+    expect(saved.game).toEqual(game);
+    expect(saved.history).toEqual(history);
+  });
+});

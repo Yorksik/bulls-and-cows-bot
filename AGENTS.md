@@ -27,3 +27,5 @@
 - Friend statistics share the solo chart/cards; aggregate all completed pair games in a service-only, security-invoker SQL function after Telegram identity and friendship checks, without returning secrets — keeps totals complete and private without loading game history into server memory.
 - Two server modes: only `src/lib/app-mode.server.ts` reads `APP_MODE`; `selfhosted` uses PostgreSQL through `src/lib/pg-client.server.ts` and calls Telegram directly, anything else keeps Lovable Cloud and the connector gateway — the preview must never change when the server kit does.
 - The server schema lives in `db/migrations/` and changes only by adding numbered files; `drizzle/` is frozen for Lovable Cloud, and `node scripts/check-schema-sync.mjs` must pass — applied files are checksummed on the server.
+
+- Tutorial runs on an isolated practice GameBoard with transitions in src/lib/tutorial.ts; keep the real board mounted but hidden so training cannot alter the saved game or its unfinished move.

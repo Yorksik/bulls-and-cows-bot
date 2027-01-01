@@ -144,7 +144,7 @@ function Home() {
           <IconQuestion size={30} />
         </button>
       </div>
-      {rules && <RulesDialog onClose={() => setRules(false)} />}
+      {rules && <RulesDialog onClose={() => setRules(false)} onStartTutorial={() => { setRules(false); nav({ to: "/game", search: { tutorial: true } }); }} />}
     </Screen>
   );
 }

@@ -134,7 +134,7 @@ export function FriendSheet({ name, secret, moves }: { name: string; secret: str
     <button type="button" aria-label={t("close")} disabled={width <= 36}
       onClick={() => settle(0)} style={{ opacity: results * 0.9, pointerEvents: width > 36 ? "auto" : "none" }}
       className="absolute inset-0 z-20 bg-game-scrim" />
-    <aside ref={sheetRef} aria-label={t("friendSheet")} data-position={pos} data-testid="opponent-sheet" tabIndex={0}
+    <aside data-tutorial="sheet" ref={sheetRef} aria-label={t("friendSheet")} data-position={pos} data-testid="opponent-sheet" tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "Escape") settle(0);
         if (e.key === "ArrowLeft") { e.preventDefault(); settle(Math.min(2, pos + 1)); }

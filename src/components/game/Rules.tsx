@@ -17,7 +17,7 @@ const MARKS: [Mark, Key][] = [
 ];
 
 /** The "how to play" note, shared by the home screen and the playing field. */
-export function RulesDialog({ onClose }: { onClose: () => void }) {
+export function RulesDialog({ onClose, onStartTutorial }: { onClose: () => void; onStartTutorial?: (() => void) | undefined }) {
   const t = useT();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4" onClick={onClose}>
@@ -49,7 +49,10 @@ export function RulesDialog({ onClose }: { onClose: () => void }) {
             <p className="mt-1">{t("duelIntro")}</p>
           </section>
         </div>
-        <SketchButton seed="rules-ok" className="mt-3 w-full" onClick={onClose}>{t("close")}</SketchButton>
+        <div className="mt-3 flex gap-2">
+          <SketchButton seed="rules-ok" className="min-w-0 flex-1" onClick={onClose}>{t("close")}</SketchButton>
+          {onStartTutorial && <SketchButton seed="rules-tutorial" className="min-w-0 flex-1" onClick={onStartTutorial}>{t("tutorial")}</SketchButton>}
+        </div>
       </SketchBox>
     </div>
   );

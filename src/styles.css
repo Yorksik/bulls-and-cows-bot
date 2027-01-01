@@ -579,8 +579,12 @@ html[data-theme-fade]::view-transition-new(root) {
   .win-loops path {
     stroke-dashoffset: 0;
   }
-  .mark-out {
+  .mark-out,
+  .toss {
     display: none;
+  }
+  .fan-draw {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -611,4 +615,80 @@ html[data-theme-fade]::view-transition-new(root) {
   to {
     transform: none;
   }
+}
+
+/* A digit thrown out of its cell crumples into a paper ball, then flies off the side of the screen. */
+@keyframes toss-across {
+  0%,
+  36% {
+    translate: 0 0;
+  }
+  100% {
+    translate: var(--toss-x) 0;
+  }
+}
+@keyframes toss-crumple {
+  0% {
+    transform: scale(var(--toss-scale, 1.15));
+  }
+  12% {
+    transform: scale(0.92, 1) rotate(-8deg);
+  }
+  24% {
+    transform: scale(0.72, 0.62) rotate(7deg);
+  }
+  36% {
+    transform: scale(0.5) rotate(-4deg);
+    animation-timing-function: ease-out;
+  }
+  62% {
+    transform: translateY(-28px) scale(0.5) rotate(150deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(70px) scale(0.42) rotate(400deg);
+  }
+}
+@keyframes toss-paper {
+  0%,
+  22% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes toss-ball {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The fan menu is ruled sector by sector: the outline is drawn, then the paper and the sign appear. */
+@keyframes fan-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fan-fade {
+  from {
+    opacity: 0;
+  }
+}
+.fan-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fan-draw 0.17s ease-out var(--fan-delay, 0ms) forwards;
+}
+.fan-fill {
+  animation: fan-fade 0.12s ease-out var(--fan-delay, 0ms) both;
+}
+.fan-ink {
+  animation: fan-fade 0.14s ease-out calc(var(--fan-delay, 0ms) + 60ms) both;
 }

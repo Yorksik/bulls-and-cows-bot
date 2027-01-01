@@ -54,6 +54,8 @@
 ## Future animation ideas (owner asked to keep them as future tasks; all in ballpoint-pen style)
 
 Playing field
+- [x] Digit thrown out of a cell crumples into a paper ball and flies off the nearer side of the screen
+- [x] Fan menu sectors are ruled one by one when the menu opens
 - [ ] Four bulls: before the win dialog the last row is ticked with green check marks, cell by cell
 - [ ] Score written by the pen: bull and cow numbers are drawn with a stroke, bulls first, then cows
 - [ ] Yellow marker: the current-row highlight is drawn by a marker from left to right

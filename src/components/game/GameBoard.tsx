@@ -9,12 +9,13 @@ import { DIGITS, isMiss, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
-import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell, swapsInto } from "@/components/game/digit-drag";
+import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell, swapsInto, tossFlight, TOSS_MS } from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
 import { eraseBlur } from "./digit-eraser";
 import { DigitEraser, useDigitEraser } from "./use-digit-eraser";
+import { CrumpleToss, type Toss } from "./CrumpleToss";
 
 // bulls and cows of a finished move stay full size while the digits shrink
 
@@ -159,6 +160,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
   const [cells, setCells] = useState<(string | null)[]>([null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [arrival, setArrival] = useState<Arrival | null>(null);
+  const [toss, setToss] = useState<Toss | null>(null);
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [rules, setRules] = useState(false);
@@ -271,6 +273,17 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         : clear
           ? p
           : { x: drag.ox, y: drag.oy };
+      if (clear) {
+        // thrown out of its cell: the card crumples where it was let go and flies off the screen
+        const id = Date.now();
+        setToss({ id, digit: drag.digit, x: p.x, y: p.y, size: drag.size, flight: tossFlight(p.x, window.innerWidth, drag.size) });
+        window.setTimeout(() => setToss((now) => (now?.id === id ? null : now)), TOSS_MS + 40);
+        setCells((prev) => applyDrop(prev, drag.digit, fromCell, null, true));
+        setDrag(null);
+        setHoverCell(null);
+        haptic.tap();
+        return;
+      }
       setHoverCell(target);
       setDrag((d) => (d ? { ...d, settle: { ...to, fade: clear, placed: target !== null } } : d));
       if (target !== null) {
@@ -554,6 +567,8 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
           <DigitGlyph d={drag.digit} mark={marks[drag.digit]} />
         </div>
       )}
+
+      {toss && <CrumpleToss toss={toss} />}
 
       <DigitEraser preview={eraser.preview} />
 

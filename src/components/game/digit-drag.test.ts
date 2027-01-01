@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyDrop, dragCardCenter, dragLift, isFarFromCells, pickDropCell, swapsInto, type Box } from "./digit-drag";
+import { applyDrop, dragCardCenter, dragLift, isFarFromCells, pickDropCell, swapsInto, type Box, tossFlight } from "./digit-drag";
 
 // four 50px cells in a row, 4px apart, top at y=300
 const boxes: Box[] = [0, 1, 2, 3].map((i) => ({ left: 40 + i * 54, top: 300, width: 50, height: 50 }));
@@ -67,5 +67,12 @@ describe("digit drag", () => {
     expect(swapsInto(cells, 0, 2)).toBeNull(); // moved to an empty cell
     expect(swapsInto(cells, 0, 0)).toBeNull(); // put back
     expect(swapsInto(cells, null, 1)).toBeNull(); // came from the digit row
+  });
+});
+
+describe("tossFlight", () => {
+  it("throws the digit past the nearer side edge", () => {
+    expect(tossFlight(100, 360, 56)).toBe(-156);
+    expect(tossFlight(300, 360, 56)).toBe(116);
   });
 });

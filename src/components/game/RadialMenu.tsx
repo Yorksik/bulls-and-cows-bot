@@ -5,6 +5,8 @@ import { fanLayout, fanSectorPath, fanTargetAt, type FanPrefer } from "./fan-men
 import { dragCardCenter, dragLift } from "./digit-drag";
 
 const PREVIEW = 60;
+/** Sectors are ruled one after another, this far apart, when the fan opens. */
+const FAN_STEP_MS = 24;
 
 // The menu acts on release and may disappear at once; the click that follows must not reach the button or link under it.
 function swallowClick() {
@@ -127,12 +129,12 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
           </pattern>
         </defs>
         {layout.sectors.map((s, i) => (
-          <g key={i}>
+          <g key={i} style={{ ["--fan-delay" as string]: `${i * FAN_STEP_MS}ms` }}>
             {/* A taken digit keeps solid paper under it, so the field never shows through; only its ink is paler. */}
-            <path d={fanSectorPath(layout, s)} fill="var(--card)" stroke="none" />
-            <path d={fanSectorPath(layout, s)} strokeWidth="1.7" opacity={disabled[i] ? 0.5 : 1} />
+            <path className="fan-fill" d={fanSectorPath(layout, s)} fill="var(--card)" stroke="none" />
+            <path className="fan-draw" pathLength={1} d={fanSectorPath(layout, s)} strokeWidth="1.7" opacity={disabled[i] ? 0.5 : 1} />
             {hover === i && <path d={fanSectorPath(layout, s)} fill="url(#fan-hatch)" stroke="none" data-testid="fan-hatch" />}
-            <path d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity={disabled[i] ? 0.2 : 0.45} />
+            <path className="fan-draw" pathLength={1} d={fanSectorPath(layout, s, i % 2 ? 1.6 : -1.4)} strokeWidth="0.9" opacity={disabled[i] ? 0.2 : 0.45} />
           </g>
         ))}
       </svg>
@@ -144,7 +146,8 @@ export function RadialMenu({ x, y, sectors, rings, prefer, center, dragMode, onP
           style={{ left: target.cx - 22, top: target.cy - 22, width: 44, height: 44 }}
           onFocus={() => setHover(i)} onBlur={() => setHover(null)}
           onClick={(e) => { e.stopPropagation(); if (!dragging && !s.disabled && live(e)) { haptic.tap(); onPick(s.key); } }}>
-          <span className="relative flex h-10 w-10 items-center justify-center transition-transform duration-100" style={hover === i ? { transform: "scale(1.25)" } : undefined}>{s.content}</span>
+          <span className="fan-ink relative flex h-10 w-10 items-center justify-center transition-transform duration-100"
+            style={{ ["--fan-delay" as string]: `${i * FAN_STEP_MS}ms`, ...(hover === i ? { transform: "scale(1.25)" } : {}) }}>{s.content}</span>
         </button>;
       })}
       <button type="button" aria-label={t("menuClose")} onClick={(e) => { e.stopPropagation(); if (live(e)) onClose(); }}

@@ -83,3 +83,5 @@ Small touches
 - [ ] Blots: now and then, during fast input, a small ink dot stays on the paper
 
 Suggested first: Four bulls, Score written by the pen, Opponent is thinking (seen in every game).
+- [ ] Top digit row: sideways swipe is an eraser (icon follows the finger, marks vanish along the way, pulling back redraws them, swiping on to the end confirms clearing all marks); a downward pull still drags the digit
+- [ ] Paper ball throw: separate shadow and ball layers, asymmetric crumpled shape with 3 drawings switched on each bounce, spin that changes at every hit, parabolic height with 3 fading bounces (100% / ~35% / ~10%), ball scale 1 -> 1.45 and shadow scale 1 -> 0.65 / opacity 0.5 -> 0.2 with height, squash and dust on impact, deltaTime loop, tunable constants at the top of the file

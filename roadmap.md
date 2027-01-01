@@ -20,7 +20,7 @@
 - [x] Friends list, direct invitation acceptance, challenges and head-to-head score; fictional friends seeded for preview testing.
 - [x] 5. Duel chat: one conversation with the current duel opponent (kept after the game and across rematches), text, ready phrases, four stickers, game events, switch-off per game, new-message dot. Checked in the preview with two test players.
 - [ ] Telegram notification for a chat message received while the game is closed (needs the bot connected)
-- [ ] 6. Docker deploy kit (Dockerfile, compose, guide)
+- [x] 6. Self-hosted server kit: APP_MODE=selfhosted (PostgreSQL + direct Telegram), db/migrations, migrate/webhook scripts, Dockerfile, compose, Caddy, docs/DEPLOY.md. Checked here on PostgreSQL 16 without Docker; the Docker build, HTTPS and the real bot still need a run on the owner's server.
 - [x] Compact screens: remove game back/ellipsis buttons, center titles at the top, raise content, place New game / Give up / ? in one row
 - [x] Place player greeting between Telegram controls and raise the digit row to leave more space for guesses; checked at 320, 393, 430 and 1280 px with simulated Telegram insets
 - [x] Place Friends, Statistics and Chat titles in the Telegram header space; show the winning result in a centered, dismissible pen-style dialog rather than after the guesses

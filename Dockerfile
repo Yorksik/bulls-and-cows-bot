@@ -38,4 +38,6 @@ COPY --chown=node:node db ./db
 COPY --chown=node:node scripts/migrate.mjs scripts/set-webhook.mjs ./scripts/
 USER node
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+# --import loads the server bundle before the listener starts, so a missing required setting
+# (see assertSelfHostedConfig in src/lib/app-mode.server.ts) stops the container at once.
+CMD ["node", "--import", "./.output/server/_ssr/ssr.mjs", ".output/server/index.mjs"]

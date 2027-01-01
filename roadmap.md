@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Bidirectional top-row eraser: sharp swipe in either direction, mirrored blur and reversible marks; touch checks passed at 320/360/1280 px and 107 tests passed. Real Telegram not checked.
 - [x] Eraser appearance: covers 75% of the digit height, with a rubbing animation; measured in the browser at 320/360/1280 px and verified reduced motion disables it.
 - [x] Restore the game preview: connected the throw animation to its existing physics functions and fixed frame-time accumulation; all tests pass and eraser touch checks pass.
 

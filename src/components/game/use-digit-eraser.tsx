@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Mark } from "@/lib/game";
 import { haptic } from "@/lib/telegram";
-import { commitsErase, eraseProgress, eraserX, markReveal, startsEraser, stripGesture, type StripGesture } from "./digit-eraser";
+import { commitsErase, eraseProgress, eraserX, markReveal, startsEraser, stripGesture, type StripGesture, type EraseDirection } from "./digit-eraser";
 
-type ErasePreview = { x: number; y: number; size: number; progress: number; snapshot: Record<string, Mark>; boxes: Record<string, { left: number; width: number }> };
+type ErasePreview = { x: number; y: number; size: number; progress: number; direction: EraseDirection; snapshot: Record<string, Mark>; boxes: Record<string, { left: number; width: number }> };
 /** The eraser's lower edge covers three quarters of the digit row. */
 const ERASER_OVERLAP = 0.75;
 
@@ -43,6 +43,7 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
     });
     let axis: StripGesture = "pending", active = false, moved = false;
     let progress = 0, lastStep = -1;
+    let direction: EraseDirection = 1;
     const timer = window.setTimeout(() => {
       if (moved) return;
       cleanup();
@@ -51,8 +52,8 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
     }, 380);
     function update(finger: number) {
       const x = eraserX(finger, rect.left, rect.width);
-      progress = eraseProgress(x, rect.left, rect.width);
-      setPreview({ x, y: rect.top + rect.height * ERASER_OVERLAP, size: Math.max(42, rect.height), progress, snapshot, boxes });
+      progress = eraseProgress(x, rect.left, rect.width, direction);
+      setPreview({ x, y: rect.top + rect.height * ERASER_OVERLAP, size: Math.max(42, rect.height), progress, direction, snapshot, boxes });
       const step = Math.floor(progress * 10);
       if (step !== lastStep) { haptic.tap(); lastStep = step; }
     }
@@ -69,6 +70,7 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
         haptic.tap();
         onDrag(digit!, ev.clientX, ev.clientY, el!, ev);
       } else if (startsEraser(dx, dy, ev.timeStamp - start)) {
+        direction = dx < 0 ? -1 : 1;
         active = true;
         haptic.strong();
         update(ev.clientX);
@@ -77,7 +79,7 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
     function end(ev: PointerEvent) {
       if (ev.pointerId !== id) return;
       const cancelled = ev.type === "pointercancel";
-      if (active && !cancelled) progress = eraseProgress(eraserX(ev.clientX, rect.left, rect.width), rect.left, rect.width);
+      if (active && !cancelled) progress = eraseProgress(eraserX(ev.clientX, rect.left, rect.width), rect.left, rect.width, direction);
       cleanup();
       if (active) {
         setPreview(null);
@@ -105,7 +107,7 @@ export function useDigitEraser({ gameId, marks, onClear, onMenu, onDrag }: {
     marks: preview?.snapshot ?? marks,
     reveal: (digit: string) => {
       const box = preview?.boxes[digit];
-      return preview && box ? markReveal(preview.x, box.left, box.width) : undefined;
+      return preview && box ? markReveal(preview.x, box.left, box.width, preview.direction) : undefined;
     },
   };
 }

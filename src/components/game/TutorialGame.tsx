@@ -30,6 +30,7 @@ export function TutorialGame({ onClose }: { onClose: () => void }) {
         }}
         onClearMarks={() => update({ ...latest.current, marks: {} })}
         onTutorialEvent={advance}
+        beforeMoves={step === 5 ? <div aria-hidden className="h-[min(340px,45dvh)] shrink-0" /> : undefined}
         actions={<>
           <SketchButton seed="practice-restart" className="h-11 min-w-0 px-1 text-lg" onClick={() => { update(freshPractice()); setStep(0); }}>{t("newGame")}</SketchButton>
           <SketchButton seed="practice-close" className="h-11 min-w-0 px-1 text-lg" onClick={onClose}>{t("close")}</SketchButton>

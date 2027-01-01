@@ -10,14 +10,27 @@ const FAN_STEP_MS = 24;
 
 // The menu acts on release and may disappear at once; the click that follows must not reach the button or link under it.
 function swallowClick() {
-  const stop = (e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); };
+  let timer = 0;
+  const cleanup = () => {
+    window.removeEventListener("click", stop, true);
+    window.removeEventListener("pointerdown", cleanup, true);
+    window.clearTimeout(timer);
+  };
+  const stop = (e: MouseEvent) => {
+    cleanup();
+    if (e.detail === 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+  };
   window.addEventListener("click", stop, { capture: true, once: true });
-  window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 400);
+  // Only swallow the click belonging to this release, never the next deliberate action.
+  window.addEventListener("pointerdown", cleanup, { capture: true, once: true });
+  timer = window.setTimeout(cleanup, 400);
 }
 
 function measureViewport() {
   if (typeof window === "undefined") return { width: 393, height: 852, safeTop: 8 };
-  const header = document.querySelector(".notebook-greeting, .notebook-controls");
+  const header = Array.from(document.querySelectorAll(".notebook-greeting, .notebook-controls")).find((el) => el.getBoundingClientRect().height > 0);
   return { width: window.innerWidth, height: window.innerHeight, safeTop: Math.max(8, (header?.getBoundingClientRect().bottom ?? 0) + 4) };
 }
 

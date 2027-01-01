@@ -154,6 +154,8 @@ export type BoardProps = {
   /** The two wide buttons left of the rules button. */
   actions: ReactNode;
   children?: ReactNode;
+  /** Practice-only space for a note above the move area. */
+  beforeMoves?: ReactNode;
   initialCells?: (string | null)[];
   onCellsChange?: (cells: (string | null)[]) => void;
   onTutorialEvent?: (event: TutorialEvent) => void;
@@ -161,7 +163,7 @@ export type BoardProps = {
 };
 
 // The playing field shared by the solo game and duels: digits, dragging, marks, history.
-export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, onClearMarks, sheet, ended, actions, children, initialCells, onCellsChange, onTutorialEvent, onStartTutorial }: BoardProps) {
+export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, onClearMarks, sheet, ended, actions, children, beforeMoves, initialCells, onCellsChange, onTutorialEvent, onStartTutorial }: BoardProps) {
   const t = useT();
   const [cells, setCells] = useState<(string | null)[]>(initialCells ?? [null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -259,7 +261,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
   const settling = drag?.settle != null;
   useEffect(() => {
     if (!drag || settling) return;
-    const boxes = Array.from(document.querySelectorAll<HTMLElement>("[data-cell]")).map((el) => el.getBoundingClientRect());
+    const boxes = Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-cell]") ?? []).map((el) => el.getBoundingClientRect());
     const fromCell = drag.src.kind === "cell" ? drag.src.index : null;
     let last: number | null = null;
     const trail: Sample[] = [];
@@ -350,7 +352,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
       if (!playing) return;
       const o = center(el);
       // the card is as big as a cell, so it scales with the screen like the board does
-      const size = document.querySelector<HTMLElement>("[data-cell]")?.getBoundingClientRect().width || 56;
+      const size = listRef.current?.querySelector<HTMLElement>("[data-cell]")?.getBoundingClientRect().width || 56;
       const card = size * DRAG_SCALE;
       const lift = dragLift({
         touch: ev.pointerType === "touch",
@@ -464,6 +466,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
       </svg>
 
       {/* history + current */}
+      {beforeMoves}
       <div className={cn("relative flex min-h-0 flex-1", sheet && "pr-9")}>
       <div ref={listRef} data-testid="move-list" data-move-gap={sizes.gap.toFixed(2)} data-move-size={sizes.cell.toFixed(2)}
         style={{

@@ -35,4 +35,16 @@ describe("tutorial rules", () => {
     expect(practiceGuess(input, "4271").guesses).toEqual([{ digits: "4271", bulls: 4, cows: 0 }]);
     expect(input).toEqual(freshPractice());
   });
+  it("keeps the player's practice digits and marks when Next prepares the send step", () => {
+    const input = { ...freshPractice(), cells: ["9", null, "0", null], marks: { "9": "maybe" as const } };
+    const next = preparePractice(2, input);
+    expect(next.cells).toEqual(["9", "4", "0", "1"]);
+    expect(next.marks).toEqual({ "9": "maybe" });
+    expect(input.cells).toEqual(["9", null, "0", null]);
+  });
+  it("keeps an existing mixed result instead of adding another example", () => {
+    const input = practiceGuess(freshPractice(), "4123");
+    expect(preparePractice(3, input).guesses).toEqual(input.guesses);
+    expect(input.guesses).toHaveLength(1);
+  });
 });

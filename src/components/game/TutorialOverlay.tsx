@@ -12,12 +12,13 @@ const COPY: [Key, Key, string[]][] = [
   ["tutorialSheetTitle", "tutorialSheetText", ["sheet"]],
 ];
 type Box = { left: number; top: number; width: number; height: number };
-type Layout = { hole: Box; card: Box };
+type Layout = { hole: Box; card: Box; maxHeight: number };
 
 /** Only the note receives pointer input: the highlighted field and its gestures stay live. */
 export function TutorialOverlay({ step, onNext, onClose }: { step: number; onNext: () => void; onClose: () => void }) {
   const t = useT();
   const cardRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [title, text, zones] = COPY[step] ?? COPY[0]!;
   useEffect(() => {
@@ -36,13 +37,16 @@ export function TutorialOverlay({ step, onNext, onClose }: { step: number; onNex
       const bottom = Math.min(navTop, Math.max(...rects.map((r) => r.bottom)) + 4);
       const hole = { left, top, width: right - left, height: Math.max(0, bottom - top) };
       const cardWidth = Math.min(340, screen.width - 24);
-      const cardHeight = cardRef.current?.getBoundingClientRect().height ?? 230;
+      const naturalHeight = (cardRef.current?.getBoundingClientRect().height ?? 230) + Math.max(0, (textRef.current?.scrollHeight ?? 0) - (textRef.current?.clientHeight ?? 0));
+      const belowSpace = Math.max(0, navTop - bottom - 20);
+      const aboveSpace = Math.max(0, top - safeTop - 12);
+      const useBelow = naturalHeight <= belowSpace || belowSpace >= aboveSpace;
+      const maxHeight = useBelow ? belowSpace : aboveSpace;
+      const cardHeight = Math.min(naturalHeight, maxHeight);
       const below = bottom + 12;
-      let cardTop = below + cardHeight <= navTop - 8 ? below : top - cardHeight - 12;
-      if (step === 5) cardTop = safeTop + 56;
-      cardTop = Math.max(safeTop, Math.min(cardTop, navTop - cardHeight - 8));
+      const cardTop = useBelow ? below : top - cardHeight - 12;
       const card = { left: screen.left + (screen.width - cardWidth) / 2, top: cardTop, width: cardWidth, height: cardHeight };
-      setLayout((old) => old && JSON.stringify(old) === JSON.stringify({ hole, card }) ? old : { hole, card });
+      setLayout((old) => old && JSON.stringify(old) === JSON.stringify({ hole, card, maxHeight }) ? old : { hole, card, maxHeight });
     };
     const queue = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(queue);
@@ -72,20 +76,20 @@ export function TutorialOverlay({ step, onNext, onClose }: { step: number; onNex
       </>}
       <SketchBox ref={cardRef} seed="tutorial-note" paper role="dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-text"
         data-testid="tutorial-note" data-step={step + 1}
-        className="pointer-events-auto fixed max-h-[calc(100dvh-110px)] overflow-y-auto p-4 text-ink"
-        style={layout ? { left: layout.card.left, top: layout.card.top, width: layout.card.width } : { left: 12, top: "35%", width: "calc(100% - 24px)", maxWidth: 340 }}>
-        <div className="flex items-center justify-between gap-2">
+        className="pointer-events-auto fixed flex flex-col p-4 text-ink"
+        style={layout ? { left: layout.card.left, top: layout.card.top, width: layout.card.width, maxHeight: layout.maxHeight } : { visibility: "hidden", left: 12, width: "calc(100% - 24px)", maxWidth: 340 }}>
+        <div className="flex shrink-0 items-center justify-between gap-2">
           <span className="font-hand text-lg text-ink-soft">{t("tutorial")} · {step + 1} / 6</span>
           <button type="button" aria-label={t("tutorialClose")} onClick={onClose} className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 4 Q12 13 20 20 M20 4 Q13 13 4 20" /></svg>
           </button>
         </div>
-        <div aria-live="polite" aria-atomic="true">
+        <div ref={textRef} className="min-h-0 overflow-y-auto overscroll-contain" aria-live="polite" aria-atomic="true" tabIndex={0}>
           <h2 id="tutorial-title" className="font-hand text-3xl font-bold leading-tight">{t(title)}</h2>
           <p id="tutorial-text" className="mt-2 text-base leading-snug">{t(text)}</p>
         </div>
-        <p className="mt-3 text-sm text-ink-soft">{t("tutorialPractice")}</p>
-        <SketchButton seed="tutorial-next" className="mt-2 w-full" onClick={onNext}>{t(step === 5 ? "tutorialDone" : "tutorialNext")}</SketchButton>
+        <p className="mt-3 shrink-0 text-sm text-ink-soft">{t("tutorialPractice")}</p>
+        <SketchButton seed="tutorial-next" className="mt-2 w-full shrink-0" onClick={onNext}>{t(step === 5 ? "tutorialDone" : "tutorialNext")}</SketchButton>
       </SketchBox>
     </div>
   );

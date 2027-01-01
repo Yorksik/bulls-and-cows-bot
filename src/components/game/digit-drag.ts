@@ -9,12 +9,6 @@ export const DRAG_SWITCH = 9; // px another cell must be closer by to take over
 export const DRAG_CLEAR = 60; // px away from the row before a cell is emptied
 export const DRAG_SETTLE_MS = 140;
 export const DRAG_RISE_MS = 180;
-export const TOSS_MS = 680; // a thrown-out digit crumples and leaves the screen
-
-/** Horizontal flight of a thrown-out digit: past the nearer side edge, far enough for a card of `size` to leave the screen. */
-export function tossFlight(x: number, width: number, size: number): number {
-  return x < width / 2 ? -(x + size) : width - x + size;
-}
 
 /**
  * How far above the pointer the card's centre floats.

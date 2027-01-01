@@ -617,54 +617,22 @@ html[data-theme-fade]::view-transition-new(root) {
   }
 }
 
-/* A digit thrown out of its cell crumples into a paper ball, then flies off the side of the screen. */
-@keyframes toss-across {
-  0%,
-  36% {
-    translate: 0 0;
-  }
-  100% {
-    translate: var(--toss-x) 0;
-  }
-}
-@keyframes toss-crumple {
-  0% {
-    transform: scale(var(--toss-scale, 1.15));
-  }
-  12% {
-    transform: scale(0.92, 1) rotate(-8deg);
-  }
-  24% {
-    transform: scale(0.72, 0.62) rotate(7deg);
-  }
-  36% {
-    transform: scale(0.5) rotate(-4deg);
-    animation-timing-function: ease-out;
-  }
-  62% {
-    transform: translateY(-28px) scale(0.5) rotate(150deg);
-    animation-timing-function: ease-in;
-  }
-  100% {
-    transform: translateY(70px) scale(0.42) rotate(400deg);
-  }
-}
+/* A digit thrown out of its cell crumples into a paper ball; its flight is driven from CrumpleToss. */
 @keyframes toss-paper {
   0%,
-  22% {
+  45% {
     opacity: 1;
   }
-  36%,
   100% {
     opacity: 0;
   }
 }
 @keyframes toss-ball {
   0%,
-  14% {
+  25% {
     opacity: 0;
   }
-  34%,
+  90%,
   100% {
     opacity: 1;
   }

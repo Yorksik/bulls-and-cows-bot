@@ -9,13 +9,14 @@ import { DIGITS, isMiss, type Mark } from "@/lib/game";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
-import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell, swapsInto, tossFlight, TOSS_MS } from "@/components/game/digit-drag";
+import { applyDrop, dragCardCenter, dragLift, DRAG_RISE_MS, DRAG_SCALE, DRAG_SETTLE_MS, DRAG_START, isFarFromCells, pickDropCell, swapsInto} from "@/components/game/digit-drag";
 import bullIcon from "@/assets/bull-icon.png";
 import cowIcon from "@/assets/cow-icon.png";
 import { fitMoves, moveSizes } from "./move-spacing";
 import { eraseBlur } from "./digit-eraser";
 import { DigitEraser, useDigitEraser } from "./use-digit-eraser";
 import { CrumpleToss, type Toss } from "./CrumpleToss";
+import { releaseSpeed, tossPlan, type Sample } from "./toss";
 
 // bulls and cows of a finished move stay full size while the digits shrink
 
@@ -160,7 +161,10 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
   const [cells, setCells] = useState<(string | null)[]>([null, null, null, null]);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [arrival, setArrival] = useState<Arrival | null>(null);
-  const [toss, setToss] = useState<Toss | null>(null);
+  // thrown-out digits still on their way off the screen; several can fly at once and none of them blocks play
+  const [tosses, setTosses] = useState<Toss[]>([]);
+  const tossId = useRef(0);
+  const endToss = useCallback((id: number) => setTosses((list) => list.filter((t) => t.id !== id)), []);
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [rules, setRules] = useState(false);
@@ -253,7 +257,10 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
     const boxes = Array.from(document.querySelectorAll<HTMLElement>("[data-cell]")).map((el) => el.getBoundingClientRect());
     const fromCell = drag.src.kind === "cell" ? drag.src.index : null;
     let last: number | null = null;
+    const trail: Sample[] = [];
     const move = (e: PointerEvent) => {
+      trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+      if (trail.length > 12) trail.shift();
       setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY } : d));
       const c = pickDropCell(dragCardCenter(e.clientX, e.clientY, drag.lift, drag.minY, drag.side), boxes, last);
       if (c !== last) {
@@ -274,10 +281,16 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
           ? p
           : { x: drag.ox, y: drag.oy };
       if (clear) {
-        // thrown out of its cell: the card crumples where it was let go and flies off the screen
-        const id = Date.now();
-        setToss({ id, digit: drag.digit, x: p.x, y: p.y, size: drag.size, flight: tossFlight(p.x, window.innerWidth, drag.size) });
-        window.setTimeout(() => setToss((now) => (now?.id === id ? null : now)), TOSS_MS + 40);
+        // thrown out of its cell: it leaves along the line from the cell through the point of release,
+        // as fast as the finger was moving
+        const plan = tossPlan({
+          from: { x: drag.ox, y: drag.oy }, at: p,
+          velocity: releaseSpeed(trail, { t: e.timeStamp, x: e.clientX, y: e.clientY }),
+          width: window.innerWidth, height: window.innerHeight, size: drag.size,
+        });
+        tossId.current += 1;
+        const thrown: Toss = { id: tossId.current, digit: drag.digit, size: drag.size, plan };
+        setTosses((list) => [...list, thrown]);
         setCells((prev) => applyDrop(prev, drag.digit, fromCell, null, true));
         setDrag(null);
         setHoverCell(null);
@@ -568,7 +581,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
         </div>
       )}
 
-      {toss && <CrumpleToss toss={toss} />}
+      {tosses.map((toss) => <CrumpleToss key={toss.id} toss={toss} onDone={endToss} />)}
 
       <DigitEraser preview={eraser.preview} />
 

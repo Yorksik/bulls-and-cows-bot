@@ -1,22 +1,11 @@
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { Mark } from "@/lib/game";
 import { cn } from "@/lib/utils";
+import { WRITE_PATHS } from "@/components/sketch/PenNumber";
 
 const WRITE_MS = 300;
 // Where the pen goes when it writes each digit, in a 100-unit em box (baseline at 83).
 // Drawn as a fat stroke inside a mask, so the real glyph shows up along the pen's way.
-const WRITE_PATHS: Record<string, string> = {
-  "0": "M50 22 C34 22 30 44 32 62 C34 80 44 85 52 84 C66 83 70 62 68 44 C66 28 60 22 50 22",
-  "1": "M36 40 L52 24 L52 84",
-  "2": "M34 38 C38 20 66 20 64 38 C62 52 44 66 32 82 L70 80",
-  "3": "M34 28 C50 18 68 26 60 40 C56 48 46 50 46 51 C66 52 70 70 56 80 C48 85 38 82 32 76",
-  "4": "M56 24 L32 62 L72 60 L60 60 L60 36 L60 84",
-  "5": "M66 24 L40 26 L36 50 C52 42 68 52 64 68 C60 84 42 84 32 76",
-  "6": "M62 24 C42 34 32 56 36 72 C40 86 62 84 64 68 C64 54 46 50 36 64",
-  "7": "M32 26 L68 24 L44 84",
-  "8": "M50 51 C30 40 36 22 50 22 C64 22 70 40 50 51 C28 62 34 84 50 84 C66 84 72 62 50 51",
-  "9": "M64 40 C60 22 36 24 36 42 C36 56 58 54 64 38 L60 84",
-};
 
 // a stroke that draws itself from its start
 const pen = (ms: number, delay: number): { pathLength: number; style: CSSProperties } => ({

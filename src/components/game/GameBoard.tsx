@@ -6,6 +6,7 @@ import { DigitGlyph, MarkIcon } from "@/components/game/DigitGlyph";
 import { RulesDialog } from "@/components/game/Rules";
 import { DIGIT_RINGS, DIGIT_SECTORS_ORDER, MARK_RINGS, RadialMenu, type Sector } from "@/components/game/RadialMenu";
 import { DIGITS, isMiss, type Mark } from "@/lib/game";
+import { PenNumber } from "@/components/sketch/PenNumber";
 import type { TutorialEvent } from "@/lib/tutorial";
 import type { DuelMove } from "@/lib/duel";
 import { haptic, tgUser } from "@/lib/telegram";
@@ -177,6 +178,7 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
   const [rules, setRules] = useState(false);
   const [name, setName] = useState<{ name: string; photo?: string | undefined } | null>(null);
   const [justAdded, setJustAdded] = useState(false);
+  const [writtenMove, setWrittenMove] = useState<number | null>(null);
   // a clean miss (0 bulls, 0 cows) that has just arrived: its row waves it off while the digits get struck
   const [miss, setMiss] = useState<number | null>(null);
   const seenMoves = useRef({ game: gameId, count: guesses.length });
@@ -245,9 +247,10 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
     const seen = seenMoves.current;
     seenMoves.current = { game: gameId, count: guesses.length };
     const move = guesses[guesses.length - 1];
-    if (seen.game !== gameId || guesses.length !== seen.count + 1 || !move || !isMiss(move)) return;
-    setMiss(guesses.length - 1);
-    const timer = window.setTimeout(() => setMiss(null), MISS_MS);
+    if (seen.game !== gameId || guesses.length !== seen.count + 1 || !move) { setWrittenMove(null); return; }
+    setWrittenMove(guesses.length - 1);
+    if (isMiss(move)) setMiss(guesses.length - 1);
+    const timer = window.setTimeout(() => { setMiss(null); setWrittenMove(null); }, MISS_MS);
     return () => window.clearTimeout(timer);
   }, [gameId, guesses.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -512,11 +515,11 @@ export function GameBoard({ gameId, guesses, marks, playing, onGuess, onMark, on
                 className={cn("flex w-16 shrink-0 flex-col justify-center gap-(--move-result-gap)", miss !== i && last && justAdded && "anim-hop")}>
                 <div className="flex items-center gap-1">
                   <img src={bullIcon} alt="bulls" className="sketch-img size-(--move-icon)" />
-                  <span className={cn("font-hand font-bold text-bull text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}>{g.bulls}</span>
+                  <span className={cn("font-hand font-bold text-bull text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}><PenNumber value={g.bulls} animate={writtenMove === i} delay={100} /></span>
                 </div>
                 <div className="flex items-center gap-1">
                   <img src={cowIcon} alt="cows" className="sketch-img size-(--move-icon)" />
-                  <span className={cn("font-hand font-bold text-cow text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}>{g.cows}</span>
+                  <span className={cn("font-hand font-bold text-cow text-[length:var(--move-icon)] leading-none", miss === i && "anim-zero")}><PenNumber value={g.cows} animate={writtenMove === i} delay={420} /></span>
                 </div>
               </div>
             </div>

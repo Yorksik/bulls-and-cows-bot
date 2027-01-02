@@ -374,6 +374,23 @@ html[data-telegram-fullscreen="true"] .notebook-content-with-header {
     stroke-dashoffset: 0;
   }
 }
+
+@keyframes score-complete {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes score-hide {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}
+@keyframes record-circle {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.record-circle {
+  stroke-dasharray: 1;
+  animation: record-circle 650ms ease-in-out 850ms both;
+}
 /* a struck digit turns pale; opaque, so the stroke drawn under it does not show through */
 .digit-ink {
   transition: color 240ms ease-out;
@@ -586,6 +603,9 @@ html[data-theme-fade]::view-transition-new(root) {
   .fan-draw {
     stroke-dashoffset: 0;
   }
+  .score-complete { visibility: visible; }
+  .score-writing { display: none; }
+  .record-circle { stroke-dashoffset: 0; }
 }
 
 /* A carried digit rises out of the place it was picked from. */

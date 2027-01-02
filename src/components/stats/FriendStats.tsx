@@ -41,8 +41,8 @@ export function FriendStats({ friendId }: { friendId: string }) {
           <Card seed="pair-me" label={t("statsYourWins")} value={s.me.wins} tone="bull" />
           <Card seed="pair-friend" label={t("statsFriendWins")} value={s.friend.wins} tone="cow" />
           <Card seed="pair-draw" label={t("statsDraws")} value={s.draws} />
-          <Card seed="pair-myavg" label={t("statsYourAverage")} value={average(s.me.avg)} tone="bull" />
-          <Card seed="pair-friendavg" label={t("statsFriendAverage")} value={average(s.friend.avg)} tone="cow" />
+          <Card seed="pair-myavg" label={t("statsYourAverage")} value={average(s.me.avg)} numericValue={s.me.avg} locale={locale} tone="bull" />
+          <Card seed="pair-friendavg" label={t("statsFriendAverage")} value={average(s.friend.avg)} numericValue={s.friend.avg} locale={locale} tone="cow" />
         </div>
         {hasChart ? <SketchBox seed="pair-chart" paper className="px-3 py-3">
           <h3 className="text-center font-hand text-2xl font-bold leading-none">{t("chartTitle")}</h3>

@@ -58,10 +58,11 @@
 ## Future animation ideas (owner asked to keep them as future tasks; all in ballpoint-pen style)
 
 Playing field
+- [x] Pen-written bull/cow counts and statistics count-up/new-record circle: checked at 360/1280 px, exact decimal values, first/strictly improved win, no replay of old moves and reduced motion; 119 tests passed. Real Telegram not checked.
 - [x] Digit thrown out of a cell crumples into a paper ball and flies off the nearer side of the screen
 - [x] Fan menu sectors are ruled one by one when the menu opens
 - [ ] Four bulls: before the win dialog the last row is ticked with green check marks, cell by cell
-- [ ] Score written by the pen: bull and cow numbers are drawn with a stroke, bulls first, then cows
+- [x] Score written by the pen: bull and cow numbers are drawn with a stroke, bulls first, then cows
 - [ ] Yellow marker: the current-row highlight is drawn by a marker from left to right
 - [ ] Invalid input: sending an incomplete move makes the row rock briefly, empty cells get a dashed outline
 - [ ] New game: old moves are rubbed out with an eraser top to bottom, leaving a pale trace on the paper
@@ -75,7 +76,7 @@ Game with a friend
 - [ ] Loss and draw: on a loss the number gets one limp circle and the paper crumples slightly; on a draw an equals sign is drawn between the two scores
 
 Other screens
-- [ ] Statistics: card numbers count up from zero; a new record is circled in red pen
+- [x] Statistics: card numbers count up from zero; a new record is circled in red pen
 - [ ] Friends: a new friend is written into the list as a line, a removed one is struck through and disappears; an invitation flies off as a paper plane
 - [ ] Chat: the message bubble is outlined by the pen when sent; stickers bounce slightly; the "read" tick is drawn
 - [ ] Theme change: the sheet is recoloured by a fill spreading from the pressed button, like spilled ink

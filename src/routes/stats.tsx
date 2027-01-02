@@ -7,6 +7,7 @@ import { useAppState } from "@/lib/store";
 import { rng, wobblyLine } from "@/lib/sketch";
 import { Card, Chart } from "@/components/stats/Statistics";
 import { FriendStats } from "@/components/stats/FriendStats";
+import { isNewRecord } from "@/components/stats/new-record";
 
 export const Route = createFileRoute("/stats")({
   validateSearch: (search: Record<string, unknown>): { friend?: string } => ({ ...(typeof search["friend"] === "string" ? { friend: search["friend"] } : {}) }),
@@ -47,8 +48,8 @@ function Stats() {
           <Card seed="s-total" label={t("totalGames")} value={s.total} />
           <Card seed="s-wins" label={t("wins")} value={s.wins} tone="bull" />
           <Card seed="s-gu" label={t("gaveUp")} value={s.gaveUp} tone="cow" />
-          <Card seed="s-avg" label={t("avg")} value={average} />
-          <Card seed="s-sh" label={t("shortest")} value={s.shortest ?? dash} />
+          <Card seed="s-avg" label={t("avg")} value={average} numericValue={s.avg} locale={locale} />
+          <Card seed="s-sh" label={t("shortest")} value={s.shortest ?? dash} record={isNewRecord(history)} />
           <Card seed="s-lo" label={t("longest")} value={s.longest ?? dash} />
         </div>
         {s.wins > 0 ? (

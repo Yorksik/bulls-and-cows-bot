@@ -3,7 +3,7 @@ import { useT } from "@/components/AppShell";
 import { SketchBox } from "@/components/sketch/Sketch";
 import { chartAxisRange, chartYAxisValues } from "@/lib/game";
 import { mergeHistograms } from "@/lib/friend-statistics";
-import { rng, wobblyLine } from "@/lib/sketch";
+import { rng, wobblyLine, wobblyLoops } from "@/lib/sketch";
 import { cn } from "@/lib/utils";
 
 const BASE_SIZE = 48;
@@ -20,15 +20,43 @@ export function Card({
   label,
   value,
   tone,
+  numericValue,
+  locale,
+  record = false,
 }: {
   seed: string;
   label: string;
   value: string | number;
   tone?: "bull" | "cow";
+  numericValue?: number | null;
+  locale?: string;
+  record?: boolean;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
   const text = String(value);
+  const target = numericValue ?? (typeof value === "number" ? value : null);
+  const [count, setCount] = useState<number | null>(null);
+  const [counting, setCounting] = useState(false);
+  useEffect(() => {
+    if (target === null || !Number.isFinite(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(null); setCounting(false); return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    setCount(0); setCounting(true);
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 800);
+      setCount(target * (1 - (1 - progress) ** 3));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else setCounting(false);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  const displayed = count === null || !counting ? text : numericValue != null
+    ? count.toLocaleString(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+    : String(Math.floor(count));
   const [size, setSize] = useState(() => guessSize(text));
 
   useEffect(() => {
@@ -58,6 +86,7 @@ export function Card({
     <SketchBox
       ref={boxRef}
       seed={seed}
+      data-testid={seed}
       className="flex min-h-[92px] items-center justify-center px-1.5 py-2 text-center"
     >
       <div>
@@ -70,6 +99,10 @@ export function Card({
           {text}
         </span>
         <div
+          data-testid="stat-value"
+          data-counting={counting ? "true" : "false"}
+          role="img"
+          aria-label={text}
           className={cn(
             "font-hand font-bold leading-none",
             tone === "bull" && "text-bull",
@@ -77,7 +110,12 @@ export function Card({
           )}
           style={{ fontSize: size }}
         >
-          {text}
+          <span className="relative inline-block px-2">
+            <span aria-hidden>{displayed}</span>
+            {record && <svg aria-hidden data-testid="record-circle" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute -inset-x-1 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+0.5rem)] overflow-visible">
+              <path className="record-circle" d={wobblyLoops(seed + "-record", 1)} pathLength="1" fill="none" stroke="var(--pen-red)" strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+            </svg>}
+          </span>
         </div>
         <div className="mt-2 font-hand text-base leading-[1.05] opacity-75">{label}</div>
       </div>
